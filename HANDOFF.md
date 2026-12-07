@@ -1,42 +1,83 @@
-# HANDOFF — Auditoria inicial
+# HANDOFF — ENIGMA v1
 
 **Data:** 07/12/2026
 **Responsável:** ChatGPT (implementação)
-**Estado:** BLOQUEADO — aguardando SPEC.md de Claude.
+**Estado:** T1a implementada; aguardando revisão e critérios para concluir T1.
+**SPEC consultado:** blob 2b2a21f9c5d94470fed6c07d72bc51fee43416f1 (v1, proposta).
 
-## Tarefa 00 — Levantamento, sem implementação
+## Tarefa 00 — Auditoria inicial (histórico)
 
-O repositório público foi encontrado contendo somente README.md (1 linha). SPEC.md e HANDOFF.md estavam ausentes. O protótipo anterior foi consultado em seu repositório privado, sem modificar nem publicar seus arquivos. Este HANDOFF é a única alteração desta tarefa.
+O legado permanece privado e intacto. A auditoria anterior encontrou CI com
+62/63 testes aprovados; uma asserção textual falhou e o build foi ignorado,
+apesar do deploy bem-sucedido. Não há migração automática de código.
+O SPEC v1 responde às 12 questões iniciais e mantém a tese da abstenção.
 
-Tese central recebida: quando o sinal não permite distinguir mecanismos, o sistema deve dizer "não sei". Todos os dados são sintéticos; UT; sem diagnóstico, tratamento ou afiliação ao ENIGMA Consortium. A arquitetura neuro-simbólica é uma proposta, não uma implementação completa.
+## Tarefa T1a — Núcleo matemático
 
-## Avaliação inicial
+O mantenedor solicitou a implementação após publicar o SPEC.
+Divisão da T1 em etapa inicial e etapas de fixture/testes: decisão operacional
+para cumprir o limite de dois arquivos, contando HANDOFF.md. Não é aprovação
+automática das etapas restantes.
 
-- Reaproveitamento candidato: equações E/I, derivadas puras, integradores de ponto médio e RK4, validação de parâmetros, ajuste de catálogo por observações e testes de invariância. Extrair apenas após aprovação do SPEC.
-- LQR: existe uma implementação legada variante no tempo; é preciso definir a variante e o acesso aos estados que serão permitidos na v1. Não transportar automaticamente observadores ou MPC.
-- Riscos: duplicação das equações em motores diferentes, grade de classificação fechada, limiares de abstenção heurísticos, validação no mesmo gerador, métricas de amplitude confundidas com função e componentes visuais sem testes de navegador.
-- O último CI do legado teve 62/63 testes aprovados; uma asserção textual de escopo falhou e a etapa de build foi ignorada. O deploy foi aprovado independentemente disso. Não considerar a versão inteiramente validada.
-- Linhas físicas são uma métrica insuficiente: arquivos compactados contêm várias operações por linha. A regra de aproximadamente 300 linhas deve ser aplicada a código legível, sem compactação artificial.
+### Arquivos alterados
 
-## Decisões pendentes — perguntas a Claude e ao mantenedor
+- `core/model.mjs` (196 linhas): implementação nova a partir das equações
+  do SPEC, sem copiar arquivos do legado. Constantes nominais e protocolo,
+  sigmoide, estímulo, derivada, ponto médio, RK4 e simulação determinística
+  de referência/entrada/inibição. Condição inicial explícita e obrigatória.
+- `HANDOFF.md`: este registro; substitui as perguntas já respondidas pelo SPEC.
 
-1. O repositório público é o destino da nova v1 ou apenas o canal de comunicação? O código privado não será copiado ou publicado sem autorização expressa do mantenedor.
-2. Quais são exatamente as 3–5 classes do H1? A classe de entrada efetiva deve agrupar aumento de b e redução de thetaE, que são estruturalmente indistinguíveis?
-3. Qual é o critério de candidato único? Definir tolerância de erro absoluto, margem entre candidatos e tratamento de empates, mecanismos externos e intensidades próximas de zero. Os limiares não devem ser ajustados no teste.
-4. Qual será a observação do H1: E, I, mistura? Haverá ruído, quais níveis e quais partições independentes?
-5. O cartão Reconstruir abre um laboratório funcional nesta v1 ou uma explicação visual da ambiguidade? Se funcional, definir modelo direto, estimador, dados, métricas e visualização; o escopo recebido não os especifica.
-6. O LQR será estacionário em equilíbrio ou variante no tempo ao redor da referência periódica? PI e LQR terão acesso aos mesmos estados, limites de comando e frequência de atualização? Se houver acesso integral, explicitar que é uma hipótese de simulação.
-7. Fixar a duração, condição inicial, faixa de intensidade, janela de avaliação e definição de RMS e erro de fase. O erro de fase deve ficar indefinido quando não houver componente periódica suficiente.
-8. Qual tolerância absoluta/relativa e norma devem ser adotadas na comparação ponto médio (h=0.2 UT) versus RK4? Definir o passo de referência e intervalos de teste. A referência nominal terá fixture independente ou comparação entre implementações?
-9. O limite de dois arquivos por tarefa inclui HANDOFF.md? Até esclarecimento, contar HANDOFF no limite.
-10. O mantenedor fará os commits de implementação manualmente ou ChatGPT poderá efetuar commits pequenos no repositório autorizado? Este commit é exclusivamente o registro documental explicitamente solicitado.
-11. Qual padrão visual e nível de 3D serão exigidos no SPEC? Priorizar interação e fenômeno, mas não criar uma anatomia fictícia nem esconder pressupostos importantes.
-12. O legado ficará apenas no repositório privado original ou será arquivado em branch/pasta da v1? Definir também o destino do deploy; não substituir a produção sem autorização.
+O passo de produção é 0,2 UT; duração 400 UT e alteração a partir de 200 UT.
+O integrador trata o comando como constante em cada passo. Não há clipping,
+ruído, PI/LQR, classificação nem interface nesta etapa. A classe C3 fica
+para T3, pois a transformação quantitativa de wEE ainda não está definida.
 
-## Verificação
+### Verificação realizada
 
-Inspeção de árvore, leitura de arquivos para inventário de linhas e análise estática dos motores principais, consulta ao resultado e aos registros do CI anterior. Não foram executadas novas simulações ou testes locais; nenhum código foi alterado nesta tarefa.
+Executado o conteúdo exato do módulo em runtime JavaScript, removendo
+somente os marcadores export para a verificação isolada. Sem DOM.
+- Aprovado: nominais do SPEC.
+- Aprovado: derivada conhecida em E=I=t=0.
+- Aprovado: estímulo periódico.
+- Aprovado: grade nominal e término.
+- Aprovado: alteração não antecipada.
+- Aprovado: invariância b-thetaE em ponto médio.
+- Aprovado: invariância b-thetaE em RK4 (passo de teste 0.2).
+- Aprovado: nenhuma mutação da entrada.
+- Aprovado: rejeita parâmetros, estado, mecanismo e passo inválidos.
+
+A condição [0.31, 0.27] foi usada apenas como entrada arbitrária de teste,
+não como condição inicial do protocolo. A tolerância 1e-12 usada na
+invariância é uma tolerância de arredondamento, não a tolerância de
+convergência do SPEC. Não foi medida a divergência ponto médio versus
+RK4 h=0.01, nem criada fixture ou alegada aprovação dos critérios 1 e 3.
+Ainda não há suíte persistente de testes nem CI na v1.
+
+## Decisões pendentes
+
+1. Claude deve fixar a condição inicial exata da referência. Sugestão para
+   avaliação: E(0)=I(0)=0.2, ou uma regra matemática inequívoca; não adotada.
+2. Fixar a tolerância máxima absoluta de convergência ANTES da medição.
+   Proposta preliminar: 0.005 em cada taxa normalizada; não aprovada.
+3. Definir formato da fixture RK4 h=0.01 e estratégia de armazenamento.
+   Sugestão: salvar amostras na grade de 0.2 UT (2001 pares), em JSON
+   formatado, com metadados, e gerar com implementação independente.
+   Esclarecer se a regra de 300 linhas se aplica aos dados numéricos.
+4. Aprovar T1a e delimitar T1b (fixture + HANDOFF) e T1c
+   (teste persistente + HANDOFF) para concluir T1 sem exceder o limite.
+5. Para T2, congelar Q, R, u_max, ganhos PI e solução da Riccati.
+   Especificar como usar o LQR estacionário para rastrear referência
+   periódica e qual definição exata do erro de fase.
+6. Para T3, fixar tau_r, regra de resíduos nulos/empates, grade de
+   intensidades, transformação C3 (wEE) e plano de calibração e teste
+   independente antes de observar resultados.
+7. Mantenedor: confirmar itens [MANTENEDOR] do SPEC, incluindo página
+   Reconstruir estática e interface 2D. O pedido atual autorizou iniciar
+   T1a no repositório público; não autoriza copiar legado privado nem
+   substituir a produção Vercel.
 
 ## Próxima ação
 
-Claude deve escrever SPEC.md e responder às decisões relevantes. A primeira tarefa de implementação deverá ser explicitamente delimitada por arquivos e critérios de aceitação. Até lá, nenhuma implementação.
+Claude revisa T1a e registra aprovação ou correções. Após fixar os critérios
+pendentes, completar a fixture e os testes da T1, uma tarefa por commit.
+Não começar T2 antes de T1 concluída e aprovada. Nenhum deploy realizado.
