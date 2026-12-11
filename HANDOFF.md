@@ -2,7 +2,7 @@
 
 **Data:** 11/12/2026
 **Responsável:** ChatGPT (implementação)
-**Estado:** T1a e T1b aprovadas pelo revisor; ajuste de T1b entregue. T1c aguarda autorização explícita.
+**Estado:** T1a e T1b aprovadas pelo revisor. T1c autorizada pelo mantenedor.
 **SPEC consultado:** blob f73e20a4cf3055805bf5c76292d1377c3f3ca769, v1.1.
 
 ## T1a — Correções obrigatórias da seção 10
@@ -54,10 +54,10 @@ Permanecem pendentes, sem aprovação implícita:
 5. Reconstruir estático na v1.
 10. Autorização e processo de commits de implementação.
 12. Preservação do legado privado e deploy somente com autorização.
-13. Convenção do atrator A e verificação de robustez com B.
 
-O uso de A/B no módulo implementa a convenção técnica da seção 4,
-mas não substitui a confirmação formal do mantenedor.
+**Decisão 13 aprovada pelo mantenedor (11/12/2026):** A é a referência oficial (origem (0,0), aquecimento por ponto médio); B é verificação de robustez separada, conforme seções 4.7–4.8.
+
+A aprovação acima é explícita; não implica aprovação das demais decisões.
 
 ## Próxima ação
 
@@ -123,7 +123,7 @@ Python, não presumir igualdade byte a byte com JSON.stringify.
 
 T1b aprovada pelo revisor, com ajuste da condição inicial registrado abaixo. Aguardar autorização antes de executar --write-fixture
 e registrar T1c; não criar a suíte T1d até a etapa correspondente.
-Decisões 1, 5, 10, 12 e 13 da seção 11 continuam pendentes.
+Decisões 1, 5, 10 e 12 da seção 11 continuam pendentes.
 T2 bloqueada. Nenhuma alteração no SPEC, no legado ou na Vercel.
 
 ## T1b — Ajuste de condição inicial antes da T1c (11/12/2026)
@@ -163,4 +163,8 @@ continua pendente, assim como a verificação do formato final da fixture.
 
 NÃO executado --write-fixture. Nenhuma fixture criada, nem testes T1d.
 Aguardar autorização explícita do mantenedor para T1c.
-T1d e T2 bloqueadas. Decisões 1, 5, 10, 12 e 13 permanecem pendentes.
+T1d e T2 bloqueadas. Decisões 1, 5, 10 e 12 permanecem pendentes.
+
+## Autorização T1c e decisão 13 (11/12/2026)
+
+O mantenedor confirmou a aprovação de T1b, inclusive a correção de condição inicial, e aprovou a decisão 13 do SPEC v1.1: convenção do atrator A e verificação separada de robustez com B. Autorizou executar `python tools/gerar_fixture.py --write-fixture`, sem sobrescrever arquivo existente. A árvore consultada no commit d377323d26d1c8df78581133832252c59a9e8b18 não contém tests/fixtures/reference.json. Este commit registra a autorização antes da execução. T1d e T2 continuam bloqueadas. SPEC.md não alterado.
