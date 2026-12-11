@@ -1,7 +1,8 @@
-# ENIGMA · Especificação v1
+# ENIGMA · Especificação v1.1
 
-Status: proposta para aprovação. Itens marcados [MANTENEDOR] dependem de decisão do autor.
-Substitui SPEC.md v0. Responde às 12 decisões pendentes do HANDOFF de 07/12/2026.
+Status: substitui a v1. Muda o protocolo (seção 4) e a definição da inibição (seção 5).
+Itens [MANTENEDOR] pendentes estão na seção 11. Nenhuma tarefa de implementação deve
+usar o protocolo da v1, porque ele assumia um transitório que não decai.
 
 ## 1. Tese e natureza do projeto
 
@@ -10,117 +11,138 @@ Tese: "Quando o sinal não permite distinguir mecanismos, o sistema deve dizer '
 - Projeto estudantil independente. Sem afiliação ao ENIGMA Consortium (USC).
 - Dados sintéticos. Sem uso clínico, diagnóstico ou tratamento.
 - Arquitetura neuro-simbólica hierárquica: proposta de longo prazo, não implementada.
-- Modelo: taxas com duas populações (E, I), inspirado em Wilson–Cowan, simplificado e sem refratariedade. Não é de neurônios individuais nem de doença específica.
+- Modelo: taxas com duas populações (E, I), inspirado em Wilson–Cowan, simplificado e
+  sem refratariedade. Não é de neurônios individuais nem de doença específica.
 - Tempo em UT (unidades arbitrárias do modelo), nunca em milissegundos.
 
-## 2. Escopo da v1
+## 2. Escopo da v1 (inalterado em relação à v1)
 
-Entra:
-- Início: tese, figura da referência nominal, três cartões (Identificar, Reconstruir, Controlar).
-- Cartão Reconstruir: página explicativa estática sobre a ambiguidade b/θE. Sem laboratório espacial nesta versão.
-- Laboratório H1 (Identificação): quatro classes, observação E(t) com ruído, catálogo, candidato único ou abstenção.
-- Laboratório H2 (Controle): PI vs LQR com acesso completo ao estado, declarado como hipótese de simulação.
-- Metodologia e limites (texto e equações).
-- Referências.
+Entra: início com tese, figura da referência e três cartões (Identificar, Reconstruir,
+Controlar); laboratório H1 (quatro classes, abstenção); laboratório H2 (PI vs LQR com
+acesso completo ao estado, declarado como hipótese de simulação); metodologia e limites;
+referências.
 
-Fica fora da v1 (v2 ou arquivo/): rede neural no navegador e retreino; Fisher e perfis de verossimilhança; ADMM e MPC; observador EKF; H3 (transferência); reconstrução espacial e esferas condutoras; visualização 3D; exportação de JSON complexa; rótulos de revisão; notas de ambiente.
+Fora da v1: rede neural no navegador e retreino; Fisher e perfis de verossimilhança;
+ADMM e MPC; observador EKF; H3 (transferência); reconstrução espacial e esferas
+condutoras; visualização 3D; exportação de JSON complexa; rótulos de revisão; notas de
+ambiente.
 
-## 3. Modelo de referência (valores nominais)
+## 3. Modelo de referência
 
 τE·dE/dt = −E + σ(wEE·E − wEI·I + P(t) + b + u − θE)
 τI·dI/dt = −I + σ(wIE·E − wII·I − θI)
 σ(z) = 1/(1 + exp(−z)),  P(t) = P0 + A·sen(2πt/T)
-τE=10, τI=20, wEE=10, wEI=10, wIE=10, wII=2, θE=2.5, θI=3, P0=1.5, A=0.35, T=100 (UT)
+Nominais (UT): τE=10, τI=20, wEE=10, wEI=10, wIE=10, wII=2, θE=2.5, θI=3,
+P0=1.5, A=0.35, T=100, b=0.
 
-Referência: wEI=10, b=0.
-Alteração em t=200: aumenta b pela intensidade, OU reduz wEI para 10·(1 − 0,45·intensidade).
-Integração de produção: ponto médio, h=0.2 UT.
+## 4. Protocolo (alterado na v1.1)
 
-## 4. Respostas às decisões pendentes
+4.1 Integrador de produção: ponto médio, h = 0,2 UT. A referência RK4 (h = 0,01) é
+usada apenas como verificação.
 
-1. [MANTENEDOR] Este repositório é o destino da v1 e também o canal de comunicação. Código do legado privado não é copiado nem publicado sem autorização expressa do mantenedor, caso a caso.
+4.2 Aquecimento: a partir de E(0) = I(0) = 0, integrar 3000 UT com parâmetros nominais,
+sem alteração e sem controle. Como 3000 é múltiplo de T = 100, o estado em t = 3000 tem
+a mesma fase de P(t) que t = 0.
 
-2. Classes do H1 (quatro):
-   - C0: sem alteração;
-   - C1: entrada/limiar (aumento de b e redução de θE são fundidos em uma única classe, porque são exatamente indistinguíveis; isso é resultado, não limitação a esconder);
-   - C2: redução de wEI;
-   - C3: aumento de wEE.
-   Abstenção não é classe. É a saída quando nenhum candidato satisfaz o critério da decisão 3.
+4.3 Estado inicial oficial do protocolo: o estado obtido em 4.2. Esse estado é o
+ponto de partida em t = 0 da simulação de protocolo.
 
-3. Critério de candidato único:
-   - resíduo normalizado r_c = ‖y − ŷ_c‖ / ‖y‖, com ŷ_c a resposta do candidato c;
-   - aceita c* somente se r_c* ≤ τ_r e r_(2º) ≥ ρ · r_c*;
-   - empate ou nenhum candidato aceito: abstenção;
-   - ρ = 1,5 (proposta). τ_r a fixar.
-   Todos os limiares são fixados usando apenas as sementes de calibração (decisão 4). Não podem ser alterados depois de ver o teste.
+4.4 Duração da simulação de protocolo: 400 UT, de t = 0 a t = 400.
 
-4. Observação e partições:
-   - observa-se apenas E(t), com ruído gaussiano iid, σ ∈ {0,01; 0,02; 0,05}; I não é observado;
-   - calibração: sementes 0–99;
-   - teste: sementes ≥ 1000;
-   - geradores externos ao catálogo (refratariedade, ruído colorido, combinação de parâmetros): sementes ≥ 5000, usados somente na avaliação final.
+4.5 Alteração: exatamente a partir de t = 200 (amostra 1000 de 2001).
 
-5. Reconstruir: explicação estática na v1. A ambiguidade b/θE é o conteúdo do cartão. Laboratório funcional fica para v2. [MANTENEDOR confirma]
+4.6 Janela de avaliação de RMS e fase: [200, 400].
 
-6. LQR e PI:
-   - ambos recebem o estado completo (hipótese de simulação, declarada na interface);
-   - mesmo passo de amostragem (0,2 UT) e mesmo limite de comando u_max;
-   - LQR tempo-invariante, linearizado em torno do ponto fixo do modelo com P0 no lugar de P(t);
-   - Q, R e u_max: a fixar antes da primeira execução.
+4.7 Convenção de referência. Uma varredura de 36 condições iniciais (grade 6 × 6 com
+valores {0; 0,1; 0,2; 0,3; 0,5; 0,8}) encontrou dois atratores periódicos de período T:
+- atrator A, alcançado por 20 pontos, incluindo (0; 0): E = 0,43856182, I = 0,32347193;
+- atrator B, alcançado por 16 pontos, incluindo (0,1; 0,1): E = 0,17823759, I = 0,17714442.
 
-7. Protocolo de simulação:
-   - duração t ∈ [0, 400] UT;
-   - estado inicial: o estado da referência sem alteração em t = 0;
-   - alteração em t = 200; janela de avaliação [200, 400];
-   - RMS calculado sobre o sinal centrado;
-   - erro de fase: no bin dominante da referência; indefinido (exibido como "não definido") se esse bin tiver menos de 10% da potência total.
-   - intensidades de avaliação: 0,25; 0,5; 0,75; 1 (proposta).
+A referência do projeto é o atrator A, definido pela bacia de (0; 0). Essa escolha é
+uma convenção declarada, não uma otimização. Nenhum resultado pode ser apresentado
+como "a dinâmica do modelo" sem indicar que existe o atrator B.
 
-8. Integração:
-   - referência numérica: RK4 com h = 0,01, salva como fixture de teste;
-   - comparação: ponto médio com h = 0,2 contra a referência, no intervalo [0, 400];
-   - tolerância: máximo de |E_pm − E_RK4| e de |I_pm − I_RK4| — a fixar antes de medir;
-   - se a tolerância não for atingida, registrar a falha. Não ajustar o limite para passar.
+4.8 Verificação de robustez: H1 e H2 devem ser executados também a partir do atrator B
+e reportados separadamente. A referência continua sendo A.
 
-9. Sim. HANDOFF.md conta no limite de dois arquivos por tarefa.
+4.9 Limitação: a grade 6 × 6 não é exaustiva. A afirmação "dois atratores" vale para os
+pontos testados. A bacia completa não foi mapeada e não deve ser descrita como tal.
 
-10. [MANTENEDOR] Proposta: ChatGPT faz commits pequenos neste repositório, uma tarefa por commit, somente após aprovação do SPEC e da tarefa correspondente. O mantenedor revisa cada commit.
+## 5. Mecanismos (corrigidos na v1.1)
 
-11. Visualização 2D. Sem 3D e sem anatomia fictícia nesta versão.
+Intensidades de avaliação: k ∈ {0,25; 0,5; 0,75; 1}. Referência: b = 0, wEI = 10.
 
-12. [MANTENEDOR] O legado permanece no repositório privado original. A v1 não altera a produção (Vercel). Deploy só após aprovação explícita do mantenedor.
+- C0, sem alteração: parâmetros nominais.
+- C1, entrada/limiar: b = 0 + k. θE não muda.
+  Como só b − θE importa, C1 é indistinguível de uma redução de θE de magnitude k.
+  Esse é um resultado do projeto, não uma limitação a esconder.
+- C2, inibição: wEI = NOMINAL.wEI · (1 − 0,45·k). O 10 vem da constante nominal, não do
+  parâmetro de entrada. Se a entrada tiver wEI diferente, a inibição ainda usa 10 como base.
+- C3, excitação: wEE = NOMINAL.wEE · (1 + 0,45·k). Implementar na T3.
 
-## 5. Critérios de aceitação (core/)
+Intensidades que levam wEI a valor negativo são rejeitadas (para C2, k > 2,22).
 
-1. Referência nominal reproduzida, comparada à fixture RK4 dentro da tolerância da decisão 8.
-2. Invariância b − θE verificada numericamente: duas configurações com b' − θE' = b − θE produzem a mesma trajetória.
-3. Ponto médio e RK4 concordam dentro da tolerância declarada.
-4. H1: abstenção testada com geradores externos (sementes ≥ 5000). Relatório mostra cobertura e taxa de abstenção por classe e por intensidade.
-5. H2: PI e LQR recebem exatamente as mesmas entradas e o mesmo protocolo.
-6. Cada teste roda sem dependência de DOM.
+## 6. RMS e fase
 
-## 6. Critérios de interface
+- RMS: raiz da média quadrática de E − média(E) na janela [200, 400].
+- Fase: fase do coeficiente de Fourier de E na janela [200, 400], no bin de frequência 1/T.
+  A diferença entre a fase da alteração e a da referência é circular, em radianos, no
+  intervalo (−π, π].
+- Fase indefinida, exibida como "não definida", quando a potência do bin 1/T for menor
+  que 10% da potência total da janela.
 
-- Sem rótulos de versão nem notas de ambiente na página pública.
-- Cada laboratório: controles, um botão de executar, um gráfico principal e uma frase de resultado.
-- Detalhes técnicos recolhidos ou na página de Metodologia.
-- Nenhum texto afirma mais do que o código faz.
-- Textos em português do Brasil; identificadores em inglês.
+## 7. Tolerâncias (fixadas antes de qualquer teste da T1)
 
-## 7. Processo e ordem de tarefas
+- Ponto médio (h = 0,2) contra RK4 (h = 0,01), máximo absoluto de |E| e |I| em [0; 400]:
+  ≤ 0,005. Não alterar após a medição. Registro: 5,1 × 10⁻⁵ em t = 3000, no aquecimento.
+- Convergência do aquecimento: |estado(2000) − estado(3000)| ≤ 1 × 10⁻⁴.
+  Registro: 8,3 × 10⁻⁶.
+- Invariância b − θE: diferença ≤ 1 × 10⁻¹² em todo o tempo, com e sem alteração.
+  Registro: diferença exata, 0, nos dois casos.
 
-Cada tarefa altera no máximo dois arquivos, contando HANDOFF.md, e nenhum arquivo passa de ~300 linhas de código legível (não compactado).
+## 8. Critérios de aceitação da T1
 
-- T1: core/model — equações, integradores, fixture RK4 e testes 1–3.
-- T2: core/control — PI e LQR com protocolo da decisão 7 e teste 5.
-- T3: core/identify — catálogo de 4 classes, critério da decisão 3 e teste 4.
-- T4: ui/shell — início, três cartões e navegação.
-- T5: ui/h1 — laboratório de identificação.
-- T6: ui/h2 — laboratório de controle.
-- T7: docs/ — metodologia, limites e referências.
+1. Aquecimento a partir de (0; 0) reproduz o atrator A dentro da tolerância da seção 7.
+2. Invariância b − θE verificada no arquivo real.
+3. Ponto médio contra RK4 dentro de 0,005, com a fixture gerada na T1c.
+4. Parâmetros e intensidades inválidos são rejeitados.
+5. C2 usa NOMINAL.wEI como base, comprovado por teste com wEI de entrada diferente.
+6. Testes em `tests/`, executados com `node --test`, sem dependências, importando o
+   arquivo do repositório (não uma cópia).
 
-Nenhuma tarefa começa antes de a anterior ser aprovada e registrada no HANDOFF.
+## 9. Fixture (T1c)
 
-## 8. Registro do legado
+- Gerada por script independente, em `tools/`, escrito em Python com RK4 explícito
+  (h = 0,01), sem importar `core/`.
+- O aquecimento é recalculado pelo script com seu próprio RK4, a partir de (0; 0) durante
+  3000 UT, e o estado resultante é comparado ao valor da seção 4.7.
+- Saída em `tests/fixtures/reference.json`: grade de 0,2 UT, 2001 pares E e I, metadados
+  (parâmetros, condição de aquecimento, versão do SPEC, data, SHA-256 dos valores).
+- A regra de ~300 linhas se aplica a código legível. Dados numéricos ficam fora dela.
 
-O último CI do legado teve 62 de 63 testes aprovados. Uma asserção textual de escopo falhou, e a etapa de build foi ignorada. O deploy foi aprovado mesmo assim. O legado não é considerado validado. Nenhum teste ou componente do legado entra na v1 sem revisão explícita contra este SPEC.
+## 10. Tarefas e estado
+
+- T1a (`core/model.mjs`): revisada. Não aprovada. Correções obrigatórias:
+  (a) C2 deve usar NOMINAL.wEI como base;
+  (b) substituir o comentário "condição inicial obrigatória" pela convenção da seção 4;
+  (c) criar `warmUp()` separado de `simulate()`, conforme a seção 4.2.
+- T1b (`tools/gerar_fixture.py` + HANDOFF.md): script independente.
+- T1c (`tests/fixtures/reference.json` + HANDOFF.md): fixture gerada pelo script.
+- T1d (`tests/model.test.mjs` + HANDOFF.md): testes persistentes da seção 8.
+- T2 a T7: como na v1, sem alteração. T2 só começa após T1 aprovada.
+
+## 11. Decisões [MANTENEDOR] pendentes
+
+1. Destino da v1: este repositório é o destino e o canal de comunicação?
+5. Reconstruir na v1 é estático?
+10. Os commits de implementação serão feitos pela outra IA, uma tarefa por commit?
+12. O legado permanece no repositório privado, e a produção Vercel não muda sem aprovação?
+13. Aprovar a convenção do atrator A (seção 4.7) e a verificação com o atrator B (seção 4.8).
+
+## 12. Registro de observações
+
+- Varredura 6 × 6: 36 condições iniciais convergidas; dois atratores periódicos de período T.
+- De (0; 0), a convergência ocorre por volta de t ≈ 1600.
+- Erro ponto médio contra RK4 em t = 3000: 5,1 × 10⁻⁵.
+
+Estes são registros de observação, não aprovações de critério.
