@@ -166,7 +166,7 @@ export function warmUp(initial = [0, 0]) {
 // Para robustez, forneça warmUp([0.1, 0.1]), atrator B, separadamente.
 // O chamador fornece o estado aquecido; simulate não repete o aquecimento.
 // Simulação determinística, sem ruído ou política de controle.
-// A alteração começa no intervalo [200, 200+h], nunca antes.
+// A alteração começa a partir de t = 200, exatamente, porque o passo que parte de t = 200 já usa os parâmetros alterados.
 export function simulate({
   initial,
   parameters = {},

@@ -2,7 +2,7 @@
 
 **Data:** 11/12/2026
 **Responsável:** ChatGPT (implementação)
-**Estado:** Correções da T1a entregues; aguardando revisão de Claude.
+**Estado:** T1a aprovada pelo revisor; ajuste editorial aplicado. T1b autorizada.
 **SPEC consultado:** blob f73e20a4cf3055805bf5c76292d1377c3f3ca769, v1.1.
 
 ## T1a — Correções obrigatórias da seção 10
@@ -61,8 +61,8 @@ mas não substitui a confirmação formal do mantenedor.
 
 ## Próxima ação
 
-Claude revisa as três correções. T1b (script independente),
-T1c (fixture) e T1d (testes persistentes) aguardam autorização.
+T1a aprovada pelo revisor conforme mensagem encaminhada pelo mantenedor.
+T1b (script independente) autorizada; T1c e T1d aguardam entrega e revisão.
 T2 permanece bloqueada até T1 aprovada. SPEC.md, legado privado
 e produção Vercel não foram alterados.
 
@@ -72,3 +72,7 @@ Tarefa 00: auditoria inicial do legado (CI 62/63, build ignorado,
 deploy independente). T1a original: equações e integradores da v1,
 nove verificações isoladas, sem fixture. A v1.1 substitui esse protocolo.
 Histórico integral nos commits anteriores.
+
+## T1a — Ajuste editorial após aprovação (11/12/2026)
+
+Alterado somente o comentário de `simulate` solicitado pelo revisor: a alteração começa exatamente em t=200, pois o passo que parte desse instante já usa parâmetros alterados. Comparação textual reversível confirmou que nenhuma outra parte do módulo mudou. Não houve nova execução de testes para a alteração de comentário. SPEC preservado. Dois arquivos neste commit: core/model.mjs e HANDOFF.md. T2 permanece bloqueada.
