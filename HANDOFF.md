@@ -1,83 +1,74 @@
-# HANDOFF — ENIGMA v1
+# HANDOFF — ENIGMA v1.1
 
-**Data:** 07/12/2026
+**Data:** 11/12/2026
 **Responsável:** ChatGPT (implementação)
-**Estado:** T1a implementada; aguardando revisão e critérios para concluir T1.
-**SPEC consultado:** blob 2b2a21f9c5d94470fed6c07d72bc51fee43416f1 (v1, proposta).
+**Estado:** Correções da T1a entregues; aguardando revisão de Claude.
+**SPEC consultado:** blob f73e20a4cf3055805bf5c76292d1377c3f3ca769, v1.1.
 
-## Tarefa 00 — Auditoria inicial (histórico)
+## T1a — Correções obrigatórias da seção 10
 
-O legado permanece privado e intacto. A auditoria anterior encontrou CI com
-62/63 testes aprovados; uma asserção textual falhou e o build foi ignorado,
-apesar do deploy bem-sucedido. Não há migração automática de código.
-O SPEC v1 responde às 12 questões iniciais e mantém a tese da abstenção.
+Solicitação do mantenedor: executar somente (a), (b) e (c) da seção 10.
+A expressão "não corrija o código da T1a ainda" foi interpretada em conjunto
+com a ordem específica de fazer essas três correções: nenhuma outra tarefa
+ou alteração de escopo foi iniciada.
 
-## Tarefa T1a — Núcleo matemático
+Arquivos deste commit (2/2):
+- `core/model.mjs` (217 linhas): C2 usa NOMINAL.wEI (10), não p.wEI;
+  comentário da condição inicial atualizado conforme seção 4; função
+  pura `warmUp(initial = [0, 0])` integra 3000 UT com parâmetros nominais,
+  ponto médio h=0.2 e u=0, retornando o par E/I. O argumento opcional
+  permite reproduzir B a partir de [0.1, 0.1]. A simulação não aquece
+  implicitamente: use `simulate({initial: warmUp()})` para A ou
+  `simulate({initial: warmUp([0.1, 0.1])})` para B.
+- `HANDOFF.md`: registro das correções e decisões pendentes.
 
-O mantenedor solicitou a implementação após publicar o SPEC.
-Divisão da T1 em etapa inicial e etapas de fixture/testes: decisão operacional
-para cumprir o limite de dois arquivos, contando HANDOFF.md. Não é aprovação
-automática das etapas restantes.
+## Verificações isoladas
 
-### Arquivos alterados
+Executado o conteúdo exato do módulo proposto em JavaScript, retirando
+somente marcadores export para avaliação isolada; sem DOM. Ainda não
+é a suíte persistente exigida na seção 8, que pertence à T1d.
+- C2: entrada wEI=16 e k=0.5 resulta wEI=7.75; entrada não mutada.
+- C2: intensidade 2.23 rejeitada por produzir peso negativo.
+- A: E=0.438561815081, I=0.323471931711.
+  Máxima diferença para o par da seção 4.7: 4.919308e-9.
+- B: E=0.178237585423, I=0.177144419999.
+  Máxima diferença para o par da seção 4.7: 4.577493e-9.
+- Aquecimento A: máximo absoluto entre estados em 2000 e 3000 UT:
+  8.326020e-6 (limite 1e-4).
+- Protocolo: 2001 amostras, t=0 a 400, alteração não antecipada
+  em relação à amostra de t=200.
+- Invariância b−thetaE: máxima diferença sem alteração 0,
+  com C2 0 (limite 1e-12).
+- Verificações acima aprovadas. Nenhuma tolerância foi ajustada.
+  As diferenças para os pares da seção 4.7 são observações de comparação,
+  não uma validação independente nem aprovação formal da T1.
 
-- `core/model.mjs` (196 linhas): implementação nova a partir das equações
-  do SPEC, sem copiar arquivos do legado. Constantes nominais e protocolo,
-  sigmoide, estímulo, derivada, ponto médio, RK4 e simulação determinística
-  de referência/entrada/inibição. Condição inicial explícita e obrigatória.
-- `HANDOFF.md`: este registro; substitui as perguntas já respondidas pelo SPEC.
+Não foi criada fixture, não foi executada comparação com a fixture RK4
+independente, não foi feita nova varredura de bacias e não foi criada
+suíte node --test. Os valores A/B não estabelecem exaustividade de atratores.
 
-O passo de produção é 0,2 UT; duração 400 UT e alteração a partir de 200 UT.
-O integrador trata o comando como constante em cada passo. Não há clipping,
-ruído, PI/LQR, classificação nem interface nesta etapa. A classe C3 fica
-para T3, pois a transformação quantitativa de wEE ainda não está definida.
+## Decisões do mantenedor — seção 11 do SPEC
 
-### Verificação realizada
+Permanecem pendentes, sem aprovação implícita:
+1. Destino da v1 e canal de comunicação.
+5. Reconstruir estático na v1.
+10. Autorização e processo de commits de implementação.
+12. Preservação do legado privado e deploy somente com autorização.
+13. Convenção do atrator A e verificação de robustez com B.
 
-Executado o conteúdo exato do módulo em runtime JavaScript, removendo
-somente os marcadores export para a verificação isolada. Sem DOM.
-- Aprovado: nominais do SPEC.
-- Aprovado: derivada conhecida em E=I=t=0.
-- Aprovado: estímulo periódico.
-- Aprovado: grade nominal e término.
-- Aprovado: alteração não antecipada.
-- Aprovado: invariância b-thetaE em ponto médio.
-- Aprovado: invariância b-thetaE em RK4 (passo de teste 0.2).
-- Aprovado: nenhuma mutação da entrada.
-- Aprovado: rejeita parâmetros, estado, mecanismo e passo inválidos.
-
-A condição [0.31, 0.27] foi usada apenas como entrada arbitrária de teste,
-não como condição inicial do protocolo. A tolerância 1e-12 usada na
-invariância é uma tolerância de arredondamento, não a tolerância de
-convergência do SPEC. Não foi medida a divergência ponto médio versus
-RK4 h=0.01, nem criada fixture ou alegada aprovação dos critérios 1 e 3.
-Ainda não há suíte persistente de testes nem CI na v1.
-
-## Decisões pendentes
-
-1. Claude deve fixar a condição inicial exata da referência. Sugestão para
-   avaliação: E(0)=I(0)=0.2, ou uma regra matemática inequívoca; não adotada.
-2. Fixar a tolerância máxima absoluta de convergência ANTES da medição.
-   Proposta preliminar: 0.005 em cada taxa normalizada; não aprovada.
-3. Definir formato da fixture RK4 h=0.01 e estratégia de armazenamento.
-   Sugestão: salvar amostras na grade de 0.2 UT (2001 pares), em JSON
-   formatado, com metadados, e gerar com implementação independente.
-   Esclarecer se a regra de 300 linhas se aplica aos dados numéricos.
-4. Aprovar T1a e delimitar T1b (fixture + HANDOFF) e T1c
-   (teste persistente + HANDOFF) para concluir T1 sem exceder o limite.
-5. Para T2, congelar Q, R, u_max, ganhos PI e solução da Riccati.
-   Especificar como usar o LQR estacionário para rastrear referência
-   periódica e qual definição exata do erro de fase.
-6. Para T3, fixar tau_r, regra de resíduos nulos/empates, grade de
-   intensidades, transformação C3 (wEE) e plano de calibração e teste
-   independente antes de observar resultados.
-7. Mantenedor: confirmar itens [MANTENEDOR] do SPEC, incluindo página
-   Reconstruir estática e interface 2D. O pedido atual autorizou iniciar
-   T1a no repositório público; não autoriza copiar legado privado nem
-   substituir a produção Vercel.
+O uso de A/B no módulo implementa a convenção técnica da seção 4,
+mas não substitui a confirmação formal do mantenedor.
 
 ## Próxima ação
 
-Claude revisa T1a e registra aprovação ou correções. Após fixar os critérios
-pendentes, completar a fixture e os testes da T1, uma tarefa por commit.
-Não começar T2 antes de T1 concluída e aprovada. Nenhum deploy realizado.
+Claude revisa as três correções. T1b (script independente),
+T1c (fixture) e T1d (testes persistentes) aguardam autorização.
+T2 permanece bloqueada até T1 aprovada. SPEC.md, legado privado
+e produção Vercel não foram alterados.
+
+## Histórico resumido
+
+Tarefa 00: auditoria inicial do legado (CI 62/63, build ignorado,
+deploy independente). T1a original: equações e integradores da v1,
+nove verificações isoladas, sem fixture. A v1.1 substitui esse protocolo.
+Histórico integral nos commits anteriores.

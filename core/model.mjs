@@ -1,5 +1,5 @@
 // Modelo E/I simplificado, sem refratariedade.
-// Escrito a partir de SPEC.md v1; nenhuma dependência de DOM.
+// Escrito a partir de SPEC.md v1.1; nenhuma dependência de DOM.
 
 export const NOMINAL = Object.freeze({
   tauE: 10,
@@ -128,7 +128,7 @@ export function alteredParameters(p, mechanism, intensity) {
     case 'drive':
       return makeParameters({ ...p, b: p.b + intensity });
     case 'inhibition':
-      return makeParameters({ ...p, wEI: p.wEI * (1 - 0.45 * intensity) });
+      return makeParameters({ ...p, wEI: NOMINAL.wEI * (1 - 0.45 * intensity) });
     default:
       throw new RangeError('Mecanismo não definido nesta etapa.');
   }
@@ -143,7 +143,28 @@ function alignedSteps(time, h) {
   return count;
 }
 
-// Condição inicial obrigatória: o SPEC ainda não fixa seus valores.
+// Aquecimento nominal separado do protocolo: 3000 UT, ponto médio, h = 0.2.
+// A origem (0, 0) define A; (0.1, 0.1) permite verificar B separadamente.
+export function warmUp(initial = [0, 0]) {
+  if (!Array.isArray(initial) || initial.length !== 2
+      || !initial.every(v => Number.isFinite(v) && v >= 0 && v <= 1)) {
+    throw new RangeError('Estado inicial de aquecimento inválido.');
+  }
+
+  const h = PROTOCOL.step;
+  const total = alignedSteps(3000, h);
+  let state = [...initial];
+
+  for (let n = 0; n < total; n += 1) {
+    state = midpointStep(state, n * h, h, NOMINAL, 0);
+  }
+
+  return state;
+}
+
+// Referência oficial: initial = warmUp(), atrator A da seção 4 do SPEC.
+// Para robustez, forneça warmUp([0.1, 0.1]), atrator B, separadamente.
+// O chamador fornece o estado aquecido; simulate não repete o aquecimento.
 // Simulação determinística, sem ruído ou política de controle.
 // A alteração começa no intervalo [200, 200+h], nunca antes.
 export function simulate({
