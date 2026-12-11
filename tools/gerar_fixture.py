@@ -1,0 +1,142 @@
+"""Referência independente RK4 para o SPEC v1.1 do ENIGMA.
+
+Por padrão, verifica apenas o aquecimento, sem gravar arquivos.
+A opção --write-fixture é reservada à T1c, após autorização.
+"""
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import math
+from pathlib import Path
+
+
+PARAMETERS = {
+    "tauE": 10.0, "tauI": 20.0,
+    "wEE": 10.0, "wEI": 10.0, "wIE": 10.0, "wII": 2.0,
+    "thetaE": 2.5, "thetaI": 3.0,
+    "P0": 1.5, "A": 0.35, "T": 100.0, "b": 0.0,
+}
+STEP = 0.01
+WARMUP_STEPS = 300_000
+PROTOCOL_STEPS = 40_000
+SAMPLE_STRIDE = 20
+EXPECTED_A = (0.43856182, 0.32347193)
+REFERENCE_TOLERANCE = 0.005
+WARMUP_TOLERANCE = 1e-4
+
+
+def sigmoid(z):
+    return 1.0 / (1.0 + math.exp(-z))
+
+
+def rhs(t, e, i):
+    """Equações nominais sem alteração, sem controle e sem ruído."""
+    p = PARAMETERS
+    stimulus = p["P0"] + p["A"] * math.sin(2 * math.pi * t / p["T"])
+    excitation = p["wEE"] * e - p["wEI"] * i + stimulus + p["b"] - p["thetaE"]
+    inhibition = p["wIE"] * e - p["wII"] * i - p["thetaI"]
+    return ((sigmoid(excitation) - e) / p["tauE"],
+            (sigmoid(inhibition) - i) / p["tauI"])
+
+
+def rk4(t, state):
+    e, i = state
+    h = STEP
+    a, b = rhs(t, e, i)
+    c, d = rhs(t + h / 2, e + h * a / 2, i + h * b / 2)
+    f, g = rhs(t + h / 2, e + h * c / 2, i + h * d / 2)
+    j, k = rhs(t + h, e + h * f, i + h * g)
+    return (e + h * (a + 2 * c + 2 * f + j) / 6,
+            i + h * (b + 2 * d + 2 * g + k) / 6)
+
+
+def max_difference(a, b):
+    return max(abs(x - y) for x, y in zip(a, b))
+
+
+def warm_up():
+    state = (0.0, 0.0)
+    at_2000 = None
+    for n in range(WARMUP_STEPS):
+        state = rk4(n * STEP, state)
+        if n + 1 == 200_000:
+            at_2000 = state
+    return at_2000, state
+
+
+def check_warmup():
+    at_2000, at_3000 = warm_up()
+    error = max_difference(at_3000, EXPECTED_A)
+    convergence = max_difference(at_2000, at_3000)
+    print(f"RK4 em 3000 UT: E={at_3000[0]:.12f}, I={at_3000[1]:.12f}")
+    print(f"Diferença máxima para SPEC 4.7: {error:.12e}")
+    print(f"Diferença máxima 2000–3000 UT: {convergence:.12e}")
+    if not all(math.isfinite(x) for x in (*at_2000, *at_3000)):
+        raise SystemExit("Falha: estado não finito.")
+    if error > REFERENCE_TOLERANCE or convergence > WARMUP_TOLERANCE:
+        raise SystemExit("Falha: aquecimento fora das tolerâncias do SPEC.")
+    return at_3000, error, convergence
+
+
+def reference_values(initial):
+    """Reinicia o relógio em zero, na mesma fase do estímulo periódico."""
+    state = initial
+    values = [list(state)]
+    for n in range(PROTOCOL_STEPS):
+        state = rk4(n * STEP, state)
+        if (n + 1) % SAMPLE_STRIDE == 0:
+            values.append(list(state))
+    return values
+
+
+def write_fixture(initial, error, convergence):
+    values = reference_values(initial)
+    if len(values) != 2001 or not all(math.isfinite(x) for pair in values for x in pair):
+        raise SystemExit("Falha: grade de referência inválida.")
+    # SHA-256 dos pares E/I em JSON compacto UTF-8, sem espaços.
+    encoded = json.dumps(values, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    payload = {
+        "metadata": {
+            "spec_version": "1.1",
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "parameters": PARAMETERS,
+            "integrator": "RK4",
+            "integration_step_ut": STEP,
+            "sample_step_ut": 0.2,
+            "duration_ut": 400,
+            "warmup_duration_ut": 3000,
+            "warmup_initial": [0.0, 0.0],
+            "protocol_initial": list(initial),
+            "warmup_spec_error": error,
+            "warmup_convergence_error": convergence,
+            "columns": ["E", "I"],
+            "values_sha256": hashlib.sha256(encoded).hexdigest(),
+            "hash_encoding": "Python json.dumps(values, separators=(',', ':')), UTF-8",
+        },
+        "values": values,
+    }
+    target = Path(__file__).resolve().parents[1] / "tests/fixtures/reference.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # Não sobrescreve uma fixture existente.
+    with target.open("x", encoding="utf-8", newline="\n") as output:
+        json.dump(payload, output, ensure_ascii=False, indent=2, allow_nan=False)
+        output.write("\n")
+    print(f"Fixture gravada: {target}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write-fixture", action="store_true",
+                        help="Grava a fixture somente na T1c autorizada.")
+    args = parser.parse_args()
+    initial, error, convergence = check_warmup()
+    if args.write_fixture:
+        write_fixture(initial, error, convergence)
+    else:
+        print("Aquecimento verificado. Nenhuma fixture gravada.")
+
+
+if __name__ == "__main__":
+    main()

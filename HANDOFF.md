@@ -2,7 +2,7 @@
 
 **Data:** 11/12/2026
 **Responsável:** ChatGPT (implementação)
-**Estado:** T1a aprovada pelo revisor; ajuste editorial aplicado. T1b autorizada.
+**Estado:** T1a aprovada pelo revisor; T1b entregue, aguardando revisão.
 **SPEC consultado:** blob f73e20a4cf3055805bf5c76292d1377c3f3ca769, v1.1.
 
 ## T1a — Correções obrigatórias da seção 10
@@ -62,7 +62,7 @@ mas não substitui a confirmação formal do mantenedor.
 ## Próxima ação
 
 T1a aprovada pelo revisor conforme mensagem encaminhada pelo mantenedor.
-T1b (script independente) autorizada; T1c e T1d aguardam entrega e revisão.
+T1b entregue conforme seção abaixo. T1c e T1d aguardam revisão e autorização.
 T2 permanece bloqueada até T1 aprovada. SPEC.md, legado privado
 e produção Vercel não foram alterados.
 
@@ -76,3 +76,52 @@ Histórico integral nos commits anteriores.
 ## T1a — Ajuste editorial após aprovação (11/12/2026)
 
 Alterado somente o comentário de `simulate` solicitado pelo revisor: a alteração começa exatamente em t=200, pois o passo que parte desse instante já usa parâmetros alterados. Comparação textual reversível confirmou que nenhuma outra parte do módulo mudou. Não houve nova execução de testes para a alteração de comentário. SPEC preservado. Dois arquivos neste commit: core/model.mjs e HANDOFF.md. T2 permanece bloqueada.
+
+## T1b — Script de referência independente (11/12/2026)
+
+Arquivos deste commit (2/2): tools/gerar_fixture.py (142 linhas) e HANDOFF.md.
+O módulo core/model.mjs não foi modificado neste commit.
+
+Implementação Python usando apenas a biblioteca padrão, sem importar core/.
+RK4 explícito com h=0.01 UT, 300000 passos nominais desde (0,0), sem
+alteração, controle ou ruído. Tempo calculado pelo índice inteiro do passo.
+Compara o estado final com A na seção 4.7 usando limite 0.005 e verifica
+a diferença máxima 2000–3000 UT com limite 1e-4. Esses limites não foram
+ajustados após a medição.
+
+### Verificação executada
+
+Comando: python tools/gerar_fixture.py (cópia local do script proposto,
+em diretório temporário; nenhum teste persistente criado).
+Saída:
+- RK4 em 3000 UT: E=0.438525044007, I=0.323436300398.
+- Diferença máxima para SPEC 4.7: 3.677599297236e-05.
+- Diferença máxima 2000–3000 UT: 8.305103936013e-06.
+- Saída com código 0; nenhum arquivo de fixture gravado.
+
+SHA-256 da cópia local executada:
+33919468fc232bbcf883813686d5a5ea2b61cfd5a2395a36fdc84bb2435d9268.
+
+A diferença para o par do SPEC é uma comparação pontual de aquecimento,
+não a comparação completa das trajetórias exigida na T1d.
+
+### Preparação da T1c (não executada)
+
+A opção explícita --write-fixture calcula 400 UT adicionais, reiniciando
+o relógio na mesma fase do estímulo, e retém uma amostra a cada 20 passos
+(2001 pares E/I, grade 0.2 UT). Caminho tests/fixtures/reference.json.
+Metadados: SPEC, data UTC, parâmetros, estados de aquecimento e protocolo,
+passos, duração, colunas, erros e SHA-256 dos pares E/I serializados em
+JSON compacto UTF-8 pelo Python (receita registrada no arquivo).
+A opção não sobrescreve uma fixture existente. O modo padrão não grava
+arquivos. A rotina de escrita e a série completa ainda não foram executadas.
+O formato escolhido é proposta operacional conforme seção 9; Claude pode
+revisá-lo antes da geração. Para verificar o hash, usar a mesma serialização
+Python, não presumir igualdade byte a byte com JSON.stringify.
+
+### Pendências e próxima ação
+
+Claude revisa T1b. Aguardar autorização antes de executar --write-fixture
+e registrar T1c; não criar a suíte T1d até a etapa correspondente.
+Decisões 1, 5, 10, 12 e 13 da seção 11 continuam pendentes.
+T2 bloqueada. Nenhuma alteração no SPEC, no legado ou na Vercel.
