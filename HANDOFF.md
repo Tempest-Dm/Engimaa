@@ -2,7 +2,7 @@
 
 **Data:** 11/12/2026
 **Responsável:** ChatGPT (implementação)
-**Estado:** T1a e T1b aprovadas; T1c executada e entregue para revisão. T1d e T2 bloqueadas.
+**Estado:** T1a, T1b e T1c aprovadas. T1d executada e entregue para revisão; T2 bloqueada.
 **SPEC consultado:** blob f73e20a4cf3055805bf5c76292d1377c3f3ca769, v1.1.
 
 ## T1a — Correções obrigatórias da seção 10
@@ -203,3 +203,111 @@ Não foi executada a comparação integral contra o ponto médio nem criada
 a suíte T1d. Aguardar revisão/autorização para T1d. T2 bloqueada.
 Decisões 1, 5, 10 e 12 ainda pendentes; decisão 13 aprovada.
 SPEC, script, core, legado privado e produção Vercel preservados.
+
+## T1d — Testes persistentes do modelo (11/12/2026)
+
+T1c aprovada pelo mantenedor, que confirmou o SHA-256 dos valores.
+A fixture commitada em 51f753ccd1df8d38cb036d644d28a4c7162982df foi conferida pela conexão GitHub
+e pelo arquivo local de bytes idênticos:
+- git hash-object tests/fixtures/reference.json: a41070bd43ff961e38c929eba32b0439569cbf4a
+- wc -c tests/fixtures/reference.json: 131396
+- SHA-256 dos valores, previamente verificado em Python:
+  285af37b9046ad11757aa3244e10380726b6ff75abe75b1045a80d4868a64ae3
+Nenhum hash dos valores foi calculado em JavaScript.
+
+Arquivos deste commit (2/2): tests/model.test.mjs (169 linhas) e HANDOFF.md.
+A suíte importa diretamente ../core/model.mjs e usa apenas módulos nativos
+node:test, node:assert/strict e node:fs. Não há dependências nem DOM.
+Critérios 1–5 da seção 8 testados; critério 6 atendido pela estrutura e
+execução. Também verifica o início exato da alteração em t=200.
+A invariância é avaliada nos dois integradores, sem e com C1 e C2.
+A comparação de referência usa simulate({ initial: OFFICIAL_INITIAL }),
+com os defaults nominais de ponto médio, 2001 pares e grade 0.2 UT.
+Todos os limites foram mantidos conforme seção 7.
+
+### Execução real
+
+Node.js v22.16.0, comando node --test na raiz da árvore local.
+O acesso direto ao GitHub por DNS era indisponível; o módulo original
+foi recuperado pela conexão GitHub, materializado no caminho core/model.mjs
+e teve git hash-object verificado: 67da11351003c530ab7251f887e88bd3d149fa1c,
+igual ao blob remoto. A fixture local também teve blob idêntico ao remoto.
+O teste publicado tem blob e404d3c43a647d05cfb413e41f6c86c09d8fd3da,
+idêntico ao arquivo executado. Não foi executado CI remoto.
+
+Saída integral de node --test:
+
+```text
+TAP version 13
+# Subtest: 1: aquecimento nominal reproduz A e converge
+ok 1 - 1: aquecimento nominal reproduz A e converge
+  ---
+  duration_ms: 29.75169
+  type: 'test'
+  ...
+# Erro A: 4.9193084050713765e-9; convergencia: 0.000008326020381033139
+# Subtest: 2: invariancia b - thetaE sem e com alteracao
+ok 2 - 2: invariancia b - thetaE sem e com alteracao
+  ---
+  duration_ms: 43.75202
+  type: 'test'
+  ...
+# Maior erro de invariancia: 0
+# Subtest: 3: fixture tem grade, metadados e primeira amostra oficiais
+ok 3 - 3: fixture tem grade, metadados e primeira amostra oficiais
+  ---
+  duration_ms: 0.586438
+  type: 'test'
+  ...
+# Subtest: 3: ponto medio concorda com RK4 em todas as amostras
+ok 4 - 3: ponto medio concorda com RK4 em todas as amostras
+  ---
+  duration_ms: 3.271574
+  type: 'test'
+  ...
+# Maximo E: 0.000157365359999051; maximo I: 0.00012887141889117437
+# Subtest: 4: parametros e estados invalidos sao rejeitados
+ok 5 - 4: parametros e estados invalidos sao rejeitados
+  ---
+  duration_ms: 1.052214
+  type: 'test'
+  ...
+# Subtest: 4: intensidades e mecanismos invalidos sao rejeitados
+ok 6 - 4: intensidades e mecanismos invalidos sao rejeitados
+  ---
+  duration_ms: 0.375458
+  type: 'test'
+  ...
+# Subtest: 5: C2 usa peso nominal mesmo com wEI de entrada diferente
+ok 7 - 5: C2 usa peso nominal mesmo com wEI de entrada diferente
+  ---
+  duration_ms: 0.37621
+  type: 'test'
+  ...
+# Subtest: protocolo: alteracao aplicada no passo que parte de t=200
+ok 8 - protocolo: alteracao aplicada no passo que parte de t=200
+  ---
+  duration_ms: 6.465921
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 184.548633
+```
+
+Todos os testes passaram. A diferença máxima E/I foi
+0.000157365359999051, menor que 0.005; isto verifica a concordância
+numérica da trajetória nominal A, não uma validação biológica.
+A suíte não recalcula a fixture nem inclui H1/H2.
+
+### Próxima ação
+
+Aguardar revisão e aprovação formal da T1d/T1. T2 não iniciada.
+Decisões 1, 5, 10 e 12 continuam pendentes; decisão 13 aprovada.
+SPEC, core, script, fixture, legado e produção Vercel preservados.
