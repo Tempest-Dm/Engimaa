@@ -2,7 +2,7 @@
 
 **Data:** 11/12/2026
 **Responsável:** ChatGPT (implementação)
-**Estado:** T1a e T1b aprovadas pelo revisor. T1c autorizada pelo mantenedor.
+**Estado:** T1a e T1b aprovadas; T1c executada e entregue para revisão. T1d e T2 bloqueadas.
 **SPEC consultado:** blob f73e20a4cf3055805bf5c76292d1377c3f3ca769, v1.1.
 
 ## T1a — Correções obrigatórias da seção 10
@@ -168,3 +168,38 @@ T1d e T2 bloqueadas. Decisões 1, 5, 10 e 12 permanecem pendentes.
 ## Autorização T1c e decisão 13 (11/12/2026)
 
 O mantenedor confirmou a aprovação de T1b, inclusive a correção de condição inicial, e aprovou a decisão 13 do SPEC v1.1: convenção do atrator A e verificação separada de robustez com B. Autorizou executar `python tools/gerar_fixture.py --write-fixture`, sem sobrescrever arquivo existente. A árvore consultada no commit d377323d26d1c8df78581133832252c59a9e8b18 não contém tests/fixtures/reference.json. Este commit registra a autorização antes da execução. T1d e T2 continuam bloqueadas. SPEC.md não alterado.
+
+## T1c — Fixture RK4 gerada e entregue (11/12/2026)
+
+Decisão 13 previamente registrada no commit 8f6cd5528c7a0596f673f13987a53b1976644aec.
+Antes de executar, verificada ausência de tests/fixtures/reference.json
+na árvore remota e no diretório local de execução. Sem sobrescrita.
+
+Arquivos deste commit (2/2): tests/fixtures/reference.json e HANDOFF.md.
+Script aprovado recuperado pelo conector e reproduzido localmente com
+identidade Git conferida: blob c6216fc5c8d5bd4b9e81bd28b031f61957337042.
+Comando executado em Python no diretório temporário:
+`python tools/gerar_fixture.py --write-fixture`.
+Saída bem-sucedida; verificação independente do aquecimento RK4:
+- E(3000) = 0.43852504400702763; I(3000) = 0.3234363003983574.
+- Diferença para estado oficial: 3.677107366428789e-05 (limite 0.005).
+- Diferença máxima 2000–3000 UT: 8.305103936012692e-06 (limite 1e-4).
+- Primeira amostra: [0.4385618150806919, 0.32347193171140726], igual
+  ao estado oficial de ponto médio (OFFICIAL_INITIAL).
+- Última amostra: [0.43852509597347694, 0.3234307699534227].
+- 2001 pares E/I, intervalo [0,400] UT, grade de 0.2 UT, RK4 h=0.01.
+- Data UTC do script: 2026-12-11T18:03:07.241628+00:00.
+- SHA-256 dos valores: 285af37b9046ad11757aa3244e10380726b6ff75abe75b1045a80d4868a64ae3.
+- SHA-256 do arquivo: 0a9ea69601b02fb3544331b08b36a381ee52272e31a332a502afe3b0fb8ad3d5.
+- Tamanho: 131396 bytes; blob Git: a41070bd43ff961e38c929eba32b0439569cbf4a.
+
+Validação local: leitura JSON, 2001 pares, primeira amostra idêntica aos
+metadados e recomputação do SHA-256 dos valores. Devido à indisponibilidade
+de DNS no ambiente local, a transferência ao conector foi feita por
+reconstrução sem perdas dos bytes, confirmada pela identidade do blob Git
+com o arquivo produzido pelo script Python. A fixture publicada é idêntica.
+
+Não foi executada a comparação integral contra o ponto médio nem criada
+a suíte T1d. Aguardar revisão/autorização para T1d. T2 bloqueada.
+Decisões 1, 5, 10 e 12 ainda pendentes; decisão 13 aprovada.
+SPEC, script, core, legado privado e produção Vercel preservados.
