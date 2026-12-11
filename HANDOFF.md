@@ -2,7 +2,7 @@
 
 **Data:** 11/12/2026
 **Responsável:** ChatGPT (implementação)
-**Estado:** T1a aprovada pelo revisor; T1b entregue, aguardando revisão.
+**Estado:** T1a e T1b aprovadas pelo revisor; ajuste de T1b entregue. T1c aguarda autorização explícita.
 **SPEC consultado:** blob f73e20a4cf3055805bf5c76292d1377c3f3ca769, v1.1.
 
 ## T1a — Correções obrigatórias da seção 10
@@ -121,7 +121,46 @@ Python, não presumir igualdade byte a byte com JSON.stringify.
 
 ### Pendências e próxima ação
 
-Claude revisa T1b. Aguardar autorização antes de executar --write-fixture
+T1b aprovada pelo revisor, com ajuste da condição inicial registrado abaixo. Aguardar autorização antes de executar --write-fixture
 e registrar T1c; não criar a suíte T1d até a etapa correspondente.
 Decisões 1, 5, 10, 12 e 13 da seção 11 continuam pendentes.
 T2 bloqueada. Nenhuma alteração no SPEC, no legado ou na Vercel.
+
+## T1b — Ajuste de condição inicial antes da T1c (11/12/2026)
+
+T1b aprovada pelo revisor conforme mensagem encaminhada pelo mantenedor.
+Arquivos deste commit (2/2): tools/gerar_fixture.py (156 linhas)
+e HANDOFF.md. Nenhuma alteração em core/model.mjs ou SPEC.md.
+
+A trajetória RK4 da futura fixture deve começar no estado oficial A,
+obtido por warmUp() (ponto médio, h=0.2, 3000 UT desde (0,0)).
+A constante OFFICIAL_INITIAL conserva todos os algarismos retornados
+pelo JavaScript, sem usar os valores arredondados da seção 4.7.
+
+Estado oficial, recalculado a partir do conteúdo do blob
+67da11351003c530ab7251f887e88bd3d149fa1c de core/model.mjs em runtime JavaScript
+(retirados apenas os marcadores export para a execução isolada):
+- E = 0.4385618150806919
+- I = 0.32347193171140726
+
+Aquecimento RK4 independente (Python, h=0.01, 300000 passos):
+- E = 0.43852504400702763
+- I = 0.3234363003983574
+- Diferença absoluta E = 0.00003677107366428789
+- Diferença absoluta I = 0.00003563131304984424
+- Máximo absoluto = 0.00003677107366428789, abaixo de 0.005.
+- Convergência entre 2000 e 3000 UT = 8.305103936012692e-06, abaixo de 1e-4.
+
+Recalculado o aquecimento em Python com as mesmas equações e operações
+da rotina RK4 do script, em verificação isolada; o script corrigido
+inteiro não foi executado nesta etapa. Verificada a substituição textual
+da chamada de referência para OFFICIAL_INITIAL. A rotina de escrita
+agora registra separadamente a origem oficial e o estado final de
+verificação RK4, com sua diferença. O aquecimento RK4 permanece
+independente de core/ e não inicializa a trajetória de referência.
+A tolerância não foi modificada. A comparação integral das trajetórias
+continua pendente, assim como a verificação do formato final da fixture.
+
+NÃO executado --write-fixture. Nenhuma fixture criada, nem testes T1d.
+Aguardar autorização explícita do mantenedor para T1c.
+T1d e T2 bloqueadas. Decisões 1, 5, 10, 12 e 13 permanecem pendentes.

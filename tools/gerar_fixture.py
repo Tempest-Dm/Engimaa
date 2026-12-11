@@ -23,6 +23,10 @@ WARMUP_STEPS = 300_000
 PROTOCOL_STEPS = 40_000
 SAMPLE_STRIDE = 20
 EXPECTED_A = (0.43856182, 0.32347193)
+# Estado oficial de warmUp(), ponto médio h=0.2, sem arredondamento.
+# Congelado para comparar integradores com a mesma condição inicial.
+# Origem: core/model.mjs, blob 67da11351003c530ab7251f887e88bd3d149fa1c.
+OFFICIAL_INITIAL = (0.4385618150806919, 0.32347193171140726)
 REFERENCE_TOLERANCE = 0.005
 WARMUP_TOLERANCE = 1e-4
 
@@ -69,13 +73,17 @@ def warm_up():
 def check_warmup():
     at_2000, at_3000 = warm_up()
     error = max_difference(at_3000, EXPECTED_A)
+    official_error = max_difference(at_3000, OFFICIAL_INITIAL)
     convergence = max_difference(at_2000, at_3000)
     print(f"RK4 em 3000 UT: E={at_3000[0]:.12f}, I={at_3000[1]:.12f}")
     print(f"Diferença máxima para SPEC 4.7: {error:.12e}")
+    print(f"Estado oficial (ponto médio): {OFFICIAL_INITIAL!r}")
+    print(f"Diferença máxima RK4–oficial: {official_error:.12e}")
     print(f"Diferença máxima 2000–3000 UT: {convergence:.12e}")
     if not all(math.isfinite(x) for x in (*at_2000, *at_3000)):
         raise SystemExit("Falha: estado não finito.")
-    if error > REFERENCE_TOLERANCE or convergence > WARMUP_TOLERANCE:
+    if (error > REFERENCE_TOLERANCE or official_error > REFERENCE_TOLERANCE
+            or convergence > WARMUP_TOLERANCE):
         raise SystemExit("Falha: aquecimento fora das tolerâncias do SPEC.")
     return at_3000, error, convergence
 
@@ -91,8 +99,9 @@ def reference_values(initial):
     return values
 
 
-def write_fixture(initial, error, convergence):
-    values = reference_values(initial)
+def write_fixture(rk4_warmup_state, error, convergence):
+    # O aquecimento RK4 é apenas verificação, nunca origem da trajetória.
+    values = reference_values(OFFICIAL_INITIAL)
     if len(values) != 2001 or not all(math.isfinite(x) for pair in values for x in pair):
         raise SystemExit("Falha: grade de referência inválida.")
     # SHA-256 dos pares E/I em JSON compacto UTF-8, sem espaços.
@@ -108,7 +117,12 @@ def write_fixture(initial, error, convergence):
             "duration_ut": 400,
             "warmup_duration_ut": 3000,
             "warmup_initial": [0.0, 0.0],
-            "protocol_initial": list(initial),
+            "protocol_initial": list(OFFICIAL_INITIAL),
+            "protocol_initial_method": "midpoint",
+            "protocol_initial_step_ut": 0.2,
+            "rk4_warmup_final": list(rk4_warmup_state),
+            "rk4_warmup_official_error": max_difference(
+                rk4_warmup_state, OFFICIAL_INITIAL),
             "warmup_spec_error": error,
             "warmup_convergence_error": convergence,
             "columns": ["E", "I"],
@@ -131,9 +145,9 @@ def main():
     parser.add_argument("--write-fixture", action="store_true",
                         help="Grava a fixture somente na T1c autorizada.")
     args = parser.parse_args()
-    initial, error, convergence = check_warmup()
+    rk4_warmup_state, error, convergence = check_warmup()
     if args.write_fixture:
-        write_fixture(initial, error, convergence)
+        write_fixture(rk4_warmup_state, error, convergence)
     else:
         print("Aquecimento verificado. Nenhuma fixture gravada.")
 
