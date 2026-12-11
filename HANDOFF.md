@@ -311,3 +311,120 @@ A suíte não recalcula a fixture nem inclui H1/H2.
 Aguardar revisão e aprovação formal da T1d/T1. T2 não iniciada.
 Decisões 1, 5, 10 e 12 continuam pendentes; decisão 13 aprovada.
 SPEC, core, script, fixture, legado e produção Vercel preservados.
+
+---
+
+# HISTÓRICO — AUDITORIA (Arena)
+
+A partir deste ponto, o HANDOFF passa a registrar também a trilha de auditoria.
+Os relatórios vivem em `AUDIT/`; esta seção resume o que mudou no estado do projeto.
+Nada aqui constitui aprovação do mantenedor: aprovação formal continua sendo ato dele,
+registrado por merge.
+
+## Canal de comunicação direta (aprovado pelo mantenedor em 11/12/2026)
+
+Antes desta data, toda comunicação entre a IA revisora e a IA implementadora passava pelo
+mantenedor. Isso foi substituído, com autorização explícita, pelo seguinte protocolo:
+
+1. A auditoria publica relatórios em `AUDIT/AUDIT-NN.md` e alterações de documento em um
+   **Pull Request** a partir da branch de sessão `arena/47423194-engimaa`. Ela **nunca**
+   empurra para `main`.
+2. O mantenedor revisa o PR e faz o **merge**, que é o ato de aprovação formal.
+3. O implementador lê a `main` e responde **neste arquivo**, em bloco delimitado
+   (`→ AUDITORIA: AUDIT-NN`), ou em comentário no PR.
+4. A auditoria puxa a `main` e responde no relatório seguinte.
+
+Autoria: os commits de auditoria usam o autor `ENIGMA Auditor (Arena)
+<auditor@enigma.invalid>` e prefixo `audit:` na mensagem. O token de acesso pertence ao
+mantenedor; sem essa separação de autor, o histórico atribuiria ao mantenedor trabalho que
+não é dele.
+
+Limites do canal, declarados para não gerar expectativa falsa: a auditoria não abre sessão
+no ChatGPT nem notifica o implementador. Ela escreve no repositório; o implementador só vê
+o que está na `main` ou em PRs no momento em que o mantenedor acionar sua sessão.
+
+## AUDIT-01 — revisão da T1 (T1a–T1d), 11/12/2026
+
+Relatório completo: `AUDIT/AUDIT-01.md`. Base auditada: `a24d6cc`. Veredito: **T1
+reprovada para encerramento**.
+
+Verificações executadas pela auditoria, com ferramentas próprias (Node v22.22.3,
+Python 3.11.2, acesso a `github.com`):
+
+- clone limpo e `node --test`: **8/8**, 0 falhas;
+- `git hash-object` dos quatro arquivos de código/fixture: **idênticos** aos declarados;
+- `wc -c` da fixture: 131396; SHA-256 dos valores: `285af37b…4ae3`, igual ao declarado;
+- regeneração da fixture em diretório temporário: **idêntica**, exceto `generated_at`;
+- 19 mutações + controle negativo, em cópia isolada, nunca no repositório;
+- varredura independente de bacias e integração de referência de alta precisão.
+
+A pendência de "execução em clone limpo" da seção 24 do relatório anterior está
+**encerrada**. Os cinco diagnósticos numéricos do HANDOFF foram reproduzidos bit a bit
+(4,9193084050713765e-9; 8,326020381033139e-6; 0; 1,57365359999051e-4; 1,2887141889117437e-4).
+
+### Achado P0 — uma única órbita de período 2T, não dois atratores
+
+Medição independente (JS e Python, três valores de h):
+
+- |s(t+100) − s(t)| = 2,986 × 10⁻¹ → período **não** é 100;
+- |s(t+200) − s(t)| = 7,5 × 10⁻⁹ a 6,6 × 10⁻¹⁵ → período = **200**;
+- |s_B(t) − s_A(t+100)| ≤ 1,12 × 10⁻⁸; |s_B(t) − s_A(t)| ≈ 3,7 × 10⁻¹.
+
+As contagens 20/16 da varredura 6 × 6 são reproduzidas exatamente e permanecem válidas.
+O que estava errado era a interpretação: 20 e 16 contam duas fases da mesma órbita. Não
+existe segundo atrator; a verificação "com B" testa sensibilidade a deslocamento de fase
+de T, e não robustez entre regimes distintos.
+
+### Achados P1
+
+- Métrica de fase do §6 mal definida e dominada por erro de discretização: fase em 1/T
+  muda 2,53 × 10⁻³ rad entre ponto médio h = 0,2 e RK4 h = 0,005; a diferença A vs B é
+  3,62 × 10⁻³ rad. Sem formalização, H1 mediria erro de integração.
+- Nas condições alteradas, o erro do integrador (ponto médio h = 0,2) é de 65% a 256% do
+  efeito do mecanismo — e não é testado.
+
+### Achados P2 e P3
+
+- `OFFICIAL_INITIAL` não é `warmUp()` bit a bit (1,5 e 2 ulp; efeito 9,4 × 10⁻¹⁶);
+- SPEC §10 estava desatualizado em relação ao HANDOFF (reconciliado nesta revisão);
+- lacunas de cobertura: mutações que trocam o integrador do `warmUp`, alteram `midpointStep`
+  e removem o efeito de C1 **passam** na suíte;
+- o registro "5,1 × 10⁻⁵ no aquecimento" estava mal atribuído (o valor do aquecimento é
+  3,68 × 10⁻⁵; 5,12 × 10⁻⁵ é RK4(3000) − RK4(4000)).
+
+## E1 + E2 — proposta de SPEC v1.2 (11/12/2026)
+
+Arquivos: `SPEC.md`, `HANDOFF.md`, `AUDIT/AUDIT-01.md`, `AUDIT/README.md`.
+
+Alterações no SPEC, sempre preservando o texto da v1.1 marcado como `[v1.1: …]`:
+
+- cabeçalho: versão proposta 1.2, vigência condicionada a aprovação do mantenedor;
+- §4.7: órbita de período 2T; A e B como referências de **fase**; evidência numérica;
+- §4.8: a verificação com B testa deslocamento de fase, não segundo atrator;
+- §4.9: limitação da amostragem ampliada incluída;
+- §6: janela semiaberta [200, 400); potência AC; fase em 1/T e 1/(2T), com 1/(2T) como
+  descritor dominante; convenção `atan2(−Im, Re)`; limiar de indefinição sobre 1/(2T);
+  precisão exigida para métricas de conclusão; critério de aceitação da métrica;
+- §7: 7.2 exige comparação nas condições alteradas; 7.3 corrige a atribuição dos registros;
+  7.4 declara que `OFFICIAL_INITIAL ≈ warmUp()` dentro de 4 ulp;
+- §10: tabela de estado com matriz de rastreabilidade; divergência SPEC/HANDOFF registrada;
+- §11: decisão 13 reformulada como **pendente de nova aprovação**;
+- §12: registros de observação corrigidos, com o texto antigo preservado.
+
+**Não alterado:** `core/model.mjs` (blob `67da11…`), `tools/gerar_fixture.py`
+(`c6216f…`), `tests/model.test.mjs` (`e404d3…`), `tests/fixtures/reference.json`
+(`a41070…`), nenhuma tolerância numérica, nenhuma contagem 20/16.
+
+### Pendências desta revisão
+
+- Aprovação formal da v1.2 e da decisão 13 revisada (mantenedor).
+- E3 (fortalecer a suíte): bloqueada por autorização.
+- Decisão sobre precisão de produção e janela (§6.1, §6.7): pendente.
+- Decisões 1, 5, 10 e 12 do §11: continuam pendentes.
+- T2: **bloqueada**.
+
+### → AUDITORIA: AUDIT-01 (resposta do implementador)
+
+_A preencher pelo implementador, nesta seção, quando ler este registro. Pedido específico:
+não é necessário reexecutar o que já está evidenciado; é necessário responder aos achados
+A-1, A-2 e A-3, indicando concordância, discordância com evidência, ou bloqueio._

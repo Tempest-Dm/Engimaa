@@ -1,8 +1,24 @@
-# ENIGMA · Especificação v1.1
+# ENIGMA · Especificação v1.2 (proposta)
 
-Status: substitui a v1. Muda o protocolo (seção 4) e a definição da inibição (seção 5).
-Itens [MANTENEDOR] pendentes estão na seção 11. Nenhuma tarefa de implementação deve
-usar o protocolo da v1, porque ele assumia um transitório que não decai.
+Status: substitui a v1.1. Muda a descrição do objeto dinâmico (seção 4.7), a verificação
+de robustez (4.8), a definição de fase (seção 6), a apresentação das tolerâncias (seção 7)
+e o estado das tarefas (seção 10). As seções 4.1–4.6 e as tolerâncias numéricas da seção 7
+permanecem inalteradas.
+
+Esta versão é uma **proposta submetida ao mantenedor**. Ela só entra em vigor quando o
+mantenedor a aprovar formalmente (merge do PR correspondente). Até então, vale a v1.1.
+
+Origem da revisão: AUDIT-01 (pasta `AUDIT/`), que mediu independentemente o objeto
+dinâmico descrito na seção 4.7 e encontrou divergência factual.
+
+Convenção desta revisão: o texto da v1.1 **não é apagado**. Onde uma afirmação foi
+corrigida, ela permanece marcada com `[v1.1: …]`, seguida da redação vigente. Isso permite
+reconstruir o histórico e impede que uma correção se apresente como se sempre tivesse
+existido.
+
+Status da v1.1: substituía a v1, mudando o protocolo (seção 4) e a definição da inibição
+(seção 5). Itens [MANTENEDOR] pendentes estão na seção 11. Nenhuma tarefa de implementação
+deve usar o protocolo da v1, porque ele assumia um transitório que não decai.
 
 ## 1. Tese e natureza do projeto
 
@@ -53,20 +69,65 @@ ponto de partida em t = 0 da simulação de protocolo.
 
 4.6 Janela de avaliação de RMS e fase: [200, 400].
 
-4.7 Convenção de referência. Uma varredura de 36 condições iniciais (grade 6 × 6 com
-valores {0; 0,1; 0,2; 0,3; 0,5; 0,8}) encontrou dois atratores periódicos de período T:
+4.7 Convenção de referência.
+
+[v1.1: "Uma varredura de 36 condições iniciais (grade 6 × 6 com valores
+{0; 0,1; 0,2; 0,3; 0,5; 0,8}) encontrou dois atratores periódicos de período T:
 - atrator A, alcançado por 20 pontos, incluindo (0; 0): E = 0,43856182, I = 0,32347193;
 - atrator B, alcançado por 16 pontos, incluindo (0,1; 0,1): E = 0,17823759, I = 0,17714442.
-
 A referência do projeto é o atrator A, definido pela bacia de (0; 0). Essa escolha é
 uma convenção declarada, não uma otimização. Nenhum resultado pode ser apresentado
-como "a dinâmica do modelo" sem indicar que existe o atrator B.
+como "a dinâmica do modelo" sem indicar que existe o atrator B."]
 
-4.8 Verificação de robustez: H1 e H2 devem ser executados também a partir do atrator B
-e reportados separadamente. A referência continua sendo A.
+Redação vigente (v1.2), baseada em medição independente — ver AUDIT-01 §A-1.
 
-4.9 Limitação: a grade 6 × 6 não é exaustiva. A afirmação "dois atratores" vale para os
-pontos testados. A bacia completa não foi mapeada e não deve ser descrita como tal.
+A varredura de 36 condições iniciais (grade 6 × 6 com valores {0; 0,1; 0,2; 0,3; 0,5; 0,8})
+encontrou **uma única órbita-limite de período 200 UT = 2T**. As contagens 20 e 16 da
+varredura permanecem válidas e reproduzíveis; o que a v1.1 não podia distinguir era que
+elas contam **duas amostragens de fase da mesma órbita**, e não duas bacias distintas.
+
+Evidência da medição (reproduzível, ver AUDIT-01):
+
+- |s(t+100) − s(t)| = 2,986 × 10⁻¹ ao longo da órbita — o período **não** é T = 100;
+- |s(t+200) − s(t)| = 7,5 × 10⁻⁹ (t=3000), 6,9 × 10⁻¹² (t=4000), 6,6 × 10⁻¹⁵ (t=5000);
+- |s_B(t) − s_A(t+100)| ≤ 1,12 × 10⁻⁸, enquanto |s_B(t) − s_A(t)| ≈ 3,7 × 10⁻¹;
+- todo estado da trajetória iniciada em B dista ≤ 2,2 × 10⁻⁸ da curva-limite de A.
+
+Definições vigentes:
+
+- **Referência de fase A** — ponto da órbita em fase do estímulo igual a zero, alcançado
+  pelo aquecimento de 3000 UT a partir de (0; 0). É a **referência oficial** do projeto.
+  Valores: E = 0,4385618150806919, I = 0,32347193171140726 (constante congelada; ver §7.4).
+- **Referência de fase B** — o **mesmo** ponto da órbita deslocado de T = 100 UT,
+  alcançado por aquecimento a partir de (0,1; 0,1). Valores: E ≈ 0,17823759,
+  I ≈ 0,17714442. **Não é uma segunda bacia e não é um objeto dinâmico independente.**
+
+Essa escolha é uma convenção declarada, não uma otimização. Nenhum resultado pode ser
+apresentado como "a dinâmica do modelo" sem indicar que a órbita é 2T-periódica e que A e
+B são fases dela.
+
+4.8 Verificação de robustez.
+
+[v1.1: "H1 e H2 devem ser executados também a partir do atrator B e reportados
+separadamente. A referência continua sendo A."]
+
+Redação vigente (v1.2): H1 e H2 devem ser executados também a partir de B, com resultado
+reportado separadamente. **O que essa verificação testa é a sensibilidade a um deslocamento
+de fase de T** — não a existência de um segundo regime dinâmico, que não foi encontrado.
+O relatório deve dizer isso explicitamente, para não sugerir robustez entre atratores
+distintos.
+
+4.9 Limitação: a grade 6 × 6 não é exaustiva.
+
+[v1.1: "A afirmação 'dois atratores' vale para os pontos testados. A bacia completa não
+foi mapeada e não deve ser descrita como tal."]
+
+Redação vigente (v1.2): a afirmação de que todas as 36 condições iniciais convergem para a
+órbita descrita em 4.7 vale para os pontos testados. A bacia de atração completa não foi
+mapeada e não deve ser descrita como tal. Uma amostragem adicional de 200 condições
+quase-aleatórias em [0,1]² não encontrou outros regimes dentro da tolerância de 2 × 10⁻³
+(AUDIT-01), o que aumenta a confiança mas **não** constitui mapeamento exaustivo nem prova
+de unicidade global.
 
 ## 5. Mecanismos (corrigidos na v1.1)
 
@@ -84,25 +145,117 @@ Intensidades que levam wEI a valor negativo são rejeitadas (para C2, k > 2,22).
 
 ## 6. RMS e fase
 
-- RMS: raiz da média quadrática de E − média(E) na janela [200, 400].
-- Fase: fase do coeficiente de Fourier de E na janela [200, 400], no bin de frequência 1/T.
-  A diferença entre a fase da alteração e a da referência é circular, em radianos, no
-  intervalo (−π, π].
-- Fase indefinida, exibida como "não definida", quando a potência do bin 1/T for menor
-  que 10% da potência total da janela.
+[v1.1: "RMS: raiz da média quadrática de E − média(E) na janela [200, 400].
+Fase: fase do coeficiente de Fourier de E na janela [200, 400], no bin de frequência 1/T.
+A diferença entre a fase da alteração e a da referência é circular, em radianos, no
+intervalo (−π, π]. Fase indefinida quando a potência do bin 1/T for menor que 10% da
+potência total da janela."]
+
+Esta definição estava incompleta e, testada numericamente, **não é estável o suficiente
+para H1** (AUDIT-01 §A-2). Os pontos abaixo a tornam executável. Cada escolha é declarada
+**antes** de qualquer medição de H1/H2 e não pode ser reajustada depois de ver resultados.
+
+6.1 Janela de avaliação — semiaberta **[200, 400)**, com 1001 amostras na grade de 0,2 UT
+(n = 1000 a 2000, excluindo n = 2001). A convenção fechada [200, 400] duplica o instante
+final e altera o RMS em 9,1 × 10⁻⁵ e a fase em 2,8 × 10⁻³ rad — diferença da mesma ordem
+que o efeito a ser medido. A janela é semiaberta por padrão em análise de Fourier.
+
+6.2 Média e RMS — média aritmética simples de E na janela (sem pesos, amostras
+igualmente espaçadas). RMS = raiz da média quadrática de (E − média).
+
+6.3 Potência — "potência total" significa **potência AC** (após remoção da média), e não
+DC + AC. Justificativa: a DC varia de forma quase degenerada entre condições (C1 altera o
+nível médio diretamente) e incluí-la faria o limiar de "fase indefinida" depender de um
+canal que não é o da periodicidade. Com a convenção AC, a fração de potência em 1/T é
+16,8%; com DC + AC seria 3,7% e o critério de 10% declararia a fase indefinida — o que é
+um artefato da convenção, não uma propriedade do sinal.
+
+6.4 Frequências avaliadas — avaliar as componentes em **1/T** e em **1/(2T)**, por
+avaliação direta na frequência exata (não por bin de DFT: com 1001 amostras de 0,2 UT,
+1/T = 10 não é inteiro e não existe bin correspondente). O descritor **dominante** é
+**1/(2T)**, porque a órbita é 2T-periódica (§4.7) e porque a fase em 1/T **não é
+monotônica** em k (reverte entre k = 0,75 e k = 1 em C1; salta em C2), enquanto a fase em
+1/(2T) é monotônica nos testes realizados. Reportar sempre o par (fase, amplitude); fase
+sozinha não é interpretável.
+
+6.5 Convenção de fase — θ(f) = atan2(−Im, Re), com Im e Re calculados como
+Re = (2/N)Σ(E−média)cos(2πft), Im = (2/N)Σ(E−média)sin(2πft), t medido em UT a partir de
+200. A diferença de fase entre condição alterada e referência é circular, em (−π, π].
+A convenção de sinal deve ser mantida em qualquer reimplementação; invertê-la troca o
+sinal de todas as diferenças.
+
+6.6 Fase indefinida — exibir "não definida" quando a potência em 1/(2T) for menor que
+10% da potência AC da janela. Nunca substituir por zero.
+
+6.7 Precisão numérica exigida pela métrica. O erro de discretização da produção
+(ponto médio, h = 0,2) na própria fase em 1/T é 2,53 × 10⁻³ rad, e a diferença de fase
+entre A e B é 3,62 × 10⁻³ rad — mesma ordem. Portanto, para H1/H2:
+
+- a produção pode continuar em ponto médio h = 0,2 para **visualização**;
+- toda métrica de fase usada em conclusão deve ser calculada com **RK4 h = 0,01** ou,
+  alternativamente, com ponto médio e extrapolação de Richardson a partir de h = 0,2 e
+  h = 0,1. A escolha precisa ser registrada antes de medir;
+- o número de amostras da janela muda quando h muda (2001 em h = 0,2, 20001 em h = 0,01).
+  A janela continua sendo o intervalo [200, 400) em UT; o que muda é a densidade.
+
+6.8 Critério de aceitação da métrica — antes de H1, deve existir teste que verifique:
+(a) monotonicidade da fase em 1/(2T) para k ∈ {0,25; 0,5; 0,75; 1} em C1 e C2;
+(b) que a fase é declarada indefinida somente por queda real de potência, e não por
+mudança de convenção; (c) que a métrica é invariante a uma mudança de h dentro da
+tolerância declarada em 6.7.
 
 ## 7. Tolerâncias (fixadas antes de qualquer teste da T1)
 
-- Ponto médio (h = 0,2) contra RK4 (h = 0,01), máximo absoluto de |E| e |I| em [0; 400]:
-  ≤ 0,005. Não alterar após a medição. Registro: 5,1 × 10⁻⁵ em t = 3000, no aquecimento.
-- Convergência do aquecimento: |estado(2000) − estado(3000)| ≤ 1 × 10⁻⁴.
-  Registro: 8,3 × 10⁻⁶.
-- Invariância b − θE: diferença ≤ 1 × 10⁻¹² em todo o tempo, com e sem alteração.
-  Registro: diferença exata, 0, nos dois casos.
+[v1.1: "Ponto médio (h = 0,2) contra RK4 (h = 0,01), máximo absoluto de |E| e |I| em
+[0; 400]: ≤ 0,005. Não alterar após a medição. Registro: 5,1 × 10⁻⁵ em t = 3000, no
+aquecimento."]
+
+7.1 Concordância entre integradores: ponto médio (h = 0,2) contra RK4 (h = 0,01), máximo
+absoluto de |E| e |I| em [0, 400]: **≤ 0,005**, inalterado. Medido na condição nominal:
+**1,574 × 10⁻⁴** (abaixo, portanto).
+
+7.2 A mesma verificação deve ser feita **também nas condições alteradas** (C1 e C2, em
+todas as intensidades de §5). Medição preliminar (AUDIT-01 §A-3): o erro do integrador na
+condição alterada atinge 4,2 × 10⁻¹ a 6,0 × 10⁻¹, isto é, entre 65% e 256% do efeito do
+próprio mecanismo. O limite de 0,005 continua valendo como tolerância de consistência
+numérica, mas **não** é suficiente para separar mecanismos; a separação depende do §6.7.
+
+7.3 Registros corrigidos de atribuição. A v1.1 atribuía "5,1 × 10⁻⁵ em t = 3000, no
+aquecimento". Medições independentes:
+
+| grandeza | valor |
+|---|---|
+| aquecimento ponto médio → 3000 UT, distância a A | **3,68 × 10⁻⁵** |
+| RK4(3000) − A (ponto médio) | 3,68 × 10⁻⁵ |
+| RK4(3000) − RK4(4000) | **5,12 × 10⁻⁵** |
+| aquecimento ponto médio → 6000 UT, distância a A | 2,3 × 10⁻⁹ |
+
+Nenhuma variante legítima do aquecimento produz 5,1 × 10⁻⁵. O número provavelmente se
+refere a RK4(3000) − RK4(4000), que não é o critério do §7.1. A tolerância **não** é
+alterada; altera-se apenas a atribuição do registro.
+
+7.4 Estado inicial congelado. A constante `OFFICIAL_INITIAL` usada pelo gerador e pela
+fixture não é idêntica bit a bit ao retorno de `warmUp()` em todos os ambientes: no
+Node v22.22.3, `warmUp()` devolve 0.4385618150806916, 0.32347193171140676, enquanto a
+constante é 0.4385618150806919, 0.32347193171140726 (diferença de 1,5 e 2 ulp; efeito na
+trajetória de 400 UT: 9,4 × 10⁻¹⁶). A constante é legítima como valor congelado, mas o
+texto deve dizer "≈ warmUp(), dentro de 4 ulp" e não "= warmUp()". Qualquer verificador
+deve usar tolerância de 4 ulp ou 1 × 10⁻¹⁵, nunca igualdade exata.
+
+7.5 Convergência do aquecimento: |estado(2000) − estado(3000)| ≤ 1 × 10⁻⁴, inalterado.
+Registro: 8,3 × 10⁻⁶.
+
+7.6 Invariância b − θE: diferença ≤ 1 × 10⁻¹² em todo o tempo, com e sem alteração,
+inalterado. Registro: diferença exata, 0, nos dois casos — verificado também para pares
+não exatamente representáveis (b = 0,1/θE = 2,6; b = 0,3/θE = 2,8; b = 0,7/θE = 3,2).
 
 ## 8. Critérios de aceitação da T1
 
-1. Aquecimento a partir de (0; 0) reproduz o atrator A dentro da tolerância da seção 7.
+1. Aquecimento a partir de (0; 0) reproduz a referência de fase A dentro da tolerância da
+   seção 7. [v1.1: "reproduz o atrator A".] Observação (AUDIT-01 §A-3): como a tolerância
+   de 0,005 é muito maior que a diferença entre integradores (3,7 × 10⁻⁵), este critério
+   sozinho não distingue ponto médio de RK4; a verificação do integrador oficial deve ser
+   complementada por teste de ordem de convergência.
 2. Invariância b − θE verificada no arquivo real.
 3. Ponto médio contra RK4 dentro de 0,005, com a fixture gerada na T1c.
 4. Parâmetros e intensidades inválidos são rejeitados.
@@ -122,14 +275,26 @@ Intensidades que levam wEI a valor negativo são rejeitadas (para C2, k > 2,22).
 
 ## 10. Tarefas e estado
 
-- T1a (`core/model.mjs`): revisada. Não aprovada. Correções obrigatórias:
-  (a) C2 deve usar NOMINAL.wEI como base;
-  (b) substituir o comentário "condição inicial obrigatória" pela convenção da seção 4;
-  (c) criar `warmUp()` separado de `simulate()`, conforme a seção 4.2.
-- T1b (`tools/gerar_fixture.py` + HANDOFF.md): script independente.
-- T1c (`tests/fixtures/reference.json` + HANDOFF.md): fixture gerada pelo script.
-- T1d (`tests/model.test.mjs` + HANDOFF.md): testes persistentes da seção 8.
-- T2 a T7: como na v1, sem alteração. T2 só começa após T1 aprovada.
+[v1.1: "T1a revisada. Não aprovada. Correções obrigatórias: (a) C2 deve usar NOMINAL.wEI
+como base; (b) substituir o comentário 'condição inicial obrigatória' pela convenção da
+seção 4; (c) criar warmUp() separado de simulate()."]
+
+Redação vigente (v1.2). A tabela abaixo é a fonte de verdade do estado; o texto da v1.1
+é mantido acima apenas como histórico.
+
+| Tarefa | Arquivos | Implementação | Evidência | Estado |
+|---|---|---|---|---|
+| T1a | `core/model.mjs` (217 linhas) | correções (a), (b), (c) aplicadas | ordens locais 2 e 4 confirmadas; `node --test` 8/8 | **aprovada** como artefato computacional (2 aprovações no HANDOFF) |
+| T1b | `tools/gerar_fixture.py` (156 linhas) | script Python independente | concordância JS↔Python em 10⁻¹⁶ | **aprovada** |
+| T1c | `tests/fixtures/reference.json` | fixture RK4 h = 0,01 | blobs, tamanho e SHA-256 conferem; regeneração idêntica, exceto `generated_at` | **aprovada** quanto a integridade, procedência e reprodutibilidade |
+| T1d | `tests/model.test.mjs` (169 linhas) | 8 testes | reproduzido em clone limpo: 8/8 | **reprovada** como suficiência — ver AUDIT-01 §A-3 e §A-7 |
+| T1 (etapa) | — | — | AUDIT-01 | **reprovada** para encerramento |
+| E1, E2 | `SPEC.md`, `HANDOFF.md`, `AUDIT/` | esta revisão | AUDIT-01 | propostas; dependem de aprovação do mantenedor |
+| E3 | `tests/model.test.mjs` | pendente | AUDIT-01 §A-3, §A-7 | bloqueada por autorização |
+| T2 a T7 | — | não iniciadas | — | **bloqueadas** até aprovação da T1 revisada |
+
+A divergência entre o §10 da v1.1 ("não aprovada") e o HANDOFF (duas aprovações da T1a)
+fica registrada aqui de forma explícita, sem apagar nenhum dos dois textos.
 
 ## 11. Decisões [MANTENEDOR] pendentes
 
@@ -137,12 +302,29 @@ Intensidades que levam wEI a valor negativo são rejeitadas (para C2, k > 2,22).
 5. Reconstruir na v1 é estático?
 10. Os commits de implementação serão feitos pela outra IA, uma tarefa por commit?
 12. O legado permanece no repositório privado, e a produção Vercel não muda sem aprovação?
-13. Aprovar a convenção do atrator A (seção 4.7) e a verificação com o atrator B (seção 4.8).
+13. **Revisada na v1.2.** A v1.1 pedia aprovar "a convenção do atrator A e a verificação
+    com o atrator B". A medição independente mostrou que A e B são fases da mesma órbita
+    de período 2T (§4.7). A proposta vigente é: **A permanece referência oficial; B é
+    uma referência de fase deslocada de T, usada para verificar sensibilidade a
+    deslocamento de fase; não existe segundo atrator.** Requer aprovação explícita do
+    mantenedor, porque muda o objeto da decisão original. Não há aprovação tácita.
 
 ## 12. Registro de observações
 
-- Varredura 6 × 6: 36 condições iniciais convergidas; dois atratores periódicos de período T.
+[v1.1: "Varredura 6 × 6: 36 condições iniciais convergidas; dois atratores periódicos de
+período T. De (0; 0), a convergência ocorre por volta de t ≈ 1600.
+Erro ponto médio contra RK4 em t = 3000: 5,1 × 10⁻⁵."]
+
+Redação vigente (v1.2):
+
+- Varredura 6 × 6: 36 condições iniciais convergidas para **uma** órbita-limite de período
+  200 UT; as contagens 20 e 16 correspondem a duas fases dessa órbita (§4.7).
 - De (0; 0), a convergência ocorre por volta de t ≈ 1600.
-- Erro ponto médio contra RK4 em t = 3000: 5,1 × 10⁻⁵.
+- Erro ponto médio contra RK4 no aquecimento em t = 3000: **3,68 × 10⁻⁵**; a distância
+  RK4(3000) − RK4(4000) é 5,12 × 10⁻⁵ (§7.3).
+- Amostragem adicional de 200 condições quase-aleatórias em [0,1]²: nenhum outro regime
+  encontrado, dentro da tolerância de 2 × 10⁻³ (AUDIT-01 §A-1).
+- Escala de tempo da órbita: 2T = 200 UT. O primeiro harmônico de E na janela tem
+  amplitude 0,104 em 1/T e 0,051 em 1/(2T) — a sub-harmônica **não** é desprezível.
 
 Estes são registros de observação, não aprovações de critério.
