@@ -8,7 +8,7 @@ usar o protocolo da v1, porque ele assumia um transitório que não decai.
 
 Tese: "Quando o sinal não permite distinguir mecanismos, o sistema deve dizer 'não sei'."
 
-- Projeto estudantil independente. Sem afiliação ao ENIGMA Consortium (USC).
+- Projeto científico independente. Sem afiliação ao ENIGMA Consortium (USC).
 - Dados sintéticos. Sem uso clínico, diagnóstico ou tratamento.
 - Arquitetura neuro-simbólica hierárquica: proposta de longo prazo, não implementada.
 - Modelo: taxas com duas populações (E, I), inspirado em Wilson–Cowan, simplificado e
