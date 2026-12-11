@@ -155,54 +155,90 @@ Esta definição estava incompleta e, testada numericamente, **não é estável 
 para H1** (AUDIT-01 §A-2). Os pontos abaixo a tornam executável. Cada escolha é declarada
 **antes** de qualquer medição de H1/H2 e não pode ser reajustada depois de ver resultados.
 
-6.1 Janela de avaliação — semiaberta **[200, 400)**, com 1001 amostras na grade de 0,2 UT
-(n = 1000 a 2000, excluindo n = 2001). A convenção fechada [200, 400] duplica o instante
-final e altera o RMS em 9,1 × 10⁻⁵ e a fase em 2,8 × 10⁻³ rad — diferença da mesma ordem
-que o efeito a ser medido. A janela é semiaberta por padrão em análise de Fourier.
+6.1 Janela de avaliação — semiaberta **[200, 400)**, com **1000** amostras na grade de
+0,2 UT (n = 1000 a 1999). A convenção fechada [200, 400] inclui a extremidade e produz
+1001 amostras; a diferença altera o RMS em 9,1 × 10⁻⁵ e a fase em 2,8 × 10⁻³ rad. A janela
+semiaberta é a convenção adotada em análise de Fourier e evita contar o instante final duas
+vezes.
 
 6.2 Média e RMS — média aritmética simples de E na janela (sem pesos, amostras
 igualmente espaçadas). RMS = raiz da média quadrática de (E − média).
 
-6.3 Potência — "potência total" significa **potência AC** (após remoção da média), e não
-DC + AC. Justificativa: a DC varia de forma quase degenerada entre condições (C1 altera o
-nível médio diretamente) e incluí-la faria o limiar de "fase indefinida" depender de um
-canal que não é o da periodicidade. Com a convenção AC, a fração de potência em 1/T é
-16,8%; com DC + AC seria 3,7% e o critério de 10% declararia a fase indefinida — o que é
-um artefato da convenção, não uma propriedade do sinal.
+6.3 Potência. Duas normalizações são possíveis e **não** são equivalentes:
 
-6.4 Frequências avaliadas — avaliar as componentes em **1/T** e em **1/(2T)**, por
-avaliação direta na frequência exata (não por bin de DFT: com 1001 amostras de 0,2 UT,
-1/T = 10 não é inteiro e não existe bin correspondente). O descritor **dominante** é
-**1/(2T)**, porque a órbita é 2T-periódica (§4.7) e porque a fase em 1/T **não é
-monotônica** em k (reverte entre k = 0,75 e k = 1 em C1; salta em C2), enquanto a fase em
-1/(2T) é monotônica nos testes realizados. Reportar sempre o par (fase, amplitude); fase
-sozinha não é interpretável.
+- potência **AC**: (2/N)Σ(E−média)², isto é, a variância amostral da janela;
+- potência **DC + AC**: (2/N)ΣE² = média(E)² + potência AC.
 
-6.5 Convenção de fase — θ(f) = atan2(−Im, Re), com Im e Re calculados como
-Re = (2/N)Σ(E−média)cos(2πft), Im = (2/N)Σ(E−média)sin(2πft), t medido em UT a partir de
-200. A diferença de fase entre condição alterada e referência é circular, em (−π, π].
-A convenção de sinal deve ser mantida em qualquer reimplementação; invertê-la troca o
-sinal de todas as diferenças.
+A convenção vigente é **AC**, porque a DC varia de forma quase degenerada entre condições
+(C1 desloca o nível médio diretamente) e incluí-la faria o critério de indefinição depender
+de um canal que não é o da periodicidade.
 
-6.6 Fase indefinida — exibir "não definida" quando a potência em 1/(2T) for menor que
-10% da potência AC da janela. Nunca substituir por zero.
+Fração de potência de um harmônico = (A²/2) / potência AC, em que A é a amplitude do
+harmônico. **A definição de amplitude importa**: usar Re, Im sem o fator 2/N subestima a
+potência em fator 4. Valores de referência (janela semiaberta, nominal, h = 0,2):
 
-6.7 Precisão numérica exigida pela métrica. O erro de discretização da produção
-(ponto médio, h = 0,2) na própria fase em 1/T é 2,53 × 10⁻³ rad, e a diferença de fase
-entre A e B é 3,62 × 10⁻³ rad — mesma ordem. Portanto, para H1/H2:
+| frequência | amplitude | fração AC | fração DC+AC |
+|---|---|---|---|
+| 1/(2T) = 0,005 | 2,0651 × 10⁻² | 1,32% | 0,29% |
+| 1/T = 0,010 | 1,0419 × 10⁻¹ | 33,52% | 7,35% |
+| 3/(2T) = 0,015 | 1,2825 × 10⁻¹ | 50,79% | 11,14% |
+
+6.4 Frequências avaliadas e a distinção que a v1.2 errava.
+
+**Frequência fundamental** é a menor frequência do espectro da órbita e vale 1/(2T), porque
+o período é 2T (§4.7). **Componente de maior amplitude** é outra coisa: no nominal é 3/(2T),
+com 50,8% da potência AC. A fundamental tem apenas 1,32%. As duas grandezas **não** devem
+ser confundidas, e o SPEC v1.2 proposto as confundiu.
+
+A decomposição em harmônicos de 1/(2T) **não é esparsa**: os 20 primeiros somam 100% da
+potência AC. Não há, portanto, um pequeno conjunto de harmônicos que descreva o sinal.
+
+Resolução espectral: com janela de 200 UT, a resolução é 1/200 = 0,005 UT⁻¹. Logo 1/(2T)
+é o **bin k = 1** e 1/T é o **bin k = 2** — ambos caem exatamente sobre bins. A avaliação
+em frequência exata continua sendo o método adotado, por um motivo diferente do alegado na
+v1.2 proposta: ela é **independente da contagem de amostras e da paridade da janela**, e
+não exige que o comprimento da janela seja múltiplo do período.
+
+6.5 Convenção de fase — θ(f) = atan2(−Im, Re), com
+Re = (2/N)Σ(E−média)cos(2πf(t−200)) e Im = (2/N)Σ(E−média)sin(2πf(t−200)), t em UT.
+A diferença de fase entre condição alterada e referência é circular, em (−π, π]. A
+convenção de sinal deve ser mantida em qualquer reimplementação; invertê-la troca o sinal
+de todas as diferenças.
+
+6.6 Descritor: vetor, não escalar. A medição mostra que **nenhuma fase isolada serve**:
+
+- a fase em 1/(2T) tem 1,32% da potência AC no nominal, de modo que **qualquer limiar de
+  10% a declararia indefinida mesmo na referência**;
+- a fase em 1/T é **degenerada entre A e B**: as duas condições, fisicamente distintas,
+  têm fase em 1/T idêntica a 4,9 × 10⁻⁹ rad e amplitude idêntica a 2,0 × 10⁻¹⁰. Um
+  descritor assim não distingue duas condições que o experimento precisa distinguir.
+
+Portanto o descritor de H1 é o **vetor** (RMS, A(1/(2T)), A(1/T), θ(1/(2T)), θ(1/T)), com
+todos os componentes reportados. Nenhum limiar de "fase indefinida" é fixado nesta versão
+do SPEC: a substituição do critério de 10% por um critério com base estatística é
+**proposta pendente** (ver §11, decisão 14), e não decisão tomada.
+
+6.7 Precisão numérica exigida pela métrica. O erro de discretização do ponto médio h = 0,2
+na métrica de fase em 1/T é **1,65 × 10⁻⁴ rad** (não 2,53 × 10⁻³ rad, como afirmou a
+primeira versão deste adendo; ver AUDIT-01-adendo §2). A ordem do ponto médio é 2, medida
+por refinamento de passo. Regras:
 
 - a produção pode continuar em ponto médio h = 0,2 para **visualização**;
-- toda métrica de fase usada em conclusão deve ser calculada com **RK4 h = 0,01** ou,
-  alternativamente, com ponto médio e extrapolação de Richardson a partir de h = 0,2 e
-  h = 0,1. A escolha precisa ser registrada antes de medir;
-- o número de amostras da janela muda quando h muda (2001 em h = 0,2, 20001 em h = 0,01).
-  A janela continua sendo o intervalo [200, 400) em UT; o que muda é a densidade.
+- toda métrica de fase usada em conclusão deve ser calculada com **RK4 h = 0,01** ou com
+  ponto médio e extrapolação de Richardson a partir de h = 0,2 e h = 0,1;
+- qualquer comparação entre séries de passos diferentes deve ser feita **por coordenada
+  temporal**, nunca por posição no array, com verificação de que a diferença de tempo é
+  ≤ 10⁻⁹ UT. O descumprimento desta regra produziu o erro de 1682× registrado no adendo;
+- o número de amostras da janela depende de h: 1000 em h = 0,2; 20000 em h = 0,01. A janela
+  continua sendo o intervalo [200, 400) em UT; o que muda é a densidade.
 
 6.8 Critério de aceitação da métrica — antes de H1, deve existir teste que verifique:
-(a) monotonicidade da fase em 1/(2T) para k ∈ {0,25; 0,5; 0,75; 1} em C1 e C2;
-(b) que a fase é declarada indefinida somente por queda real de potência, e não por
-mudança de convenção; (c) que a métrica é invariante a uma mudança de h dentro da
-tolerância declarada em 6.7.
+(a) que o descritor **distingue A de B** (teste de não degenerescência), o que é objetivo;
+(b) que a fase declarada indefinida o é por queda real de potência, e não por mudança de
+convenção; (c) que a métrica é estável a uma mudança de h dentro da tolerância de 6.7.
+**Não** se exige monotonicidade da fase em k: sistemas não lineares admitem relações não
+monotônicas, e um requisito de monotonicidade poderia mascarar resultado negativo. A
+monotonicidade é registrada como observação, não como critério.
 
 ## 7. Tolerâncias (fixadas antes de qualquer teste da T1)
 
@@ -215,10 +251,14 @@ absoluto de |E| e |I| em [0, 400]: **≤ 0,005**, inalterado. Medido na condiç�
 **1,574 × 10⁻⁴** (abaixo, portanto).
 
 7.2 A mesma verificação deve ser feita **também nas condições alteradas** (C1 e C2, em
-todas as intensidades de §5). Medição preliminar (AUDIT-01 §A-3): o erro do integrador na
-condição alterada atinge 4,2 × 10⁻¹ a 6,0 × 10⁻¹, isto é, entre 65% e 256% do efeito do
-próprio mecanismo. O limite de 0,005 continua valendo como tolerância de consistência
-numérica, mas **não** é suficiente para separar mecanismos; a separação depende do §6.7.
+todas as intensidades de §5), com comparação **por coordenada temporal** (§6.7). Medição
+vigente, com alinhamento correto: erro máximo entre 3,07 × 10⁻⁵ e 6,58 × 10⁻⁴ — isto é,
+entre 0,003% e 0,152% do efeito do próprio mecanismo. O limite de 0,005 é respeitado com
+folga em todos os oito casos.
+
+[Correção de registro: a primeira versão desta seção, baseada no AUDIT-01, afirmava erro de
+65% a 256% do efeito. Esse número era artefato de comparação entre índices de grades
+diferentes, com inflação de 1682×. A afirmação é retirada. Ver AUDIT-01-adendo §1.]
 
 7.3 Registros corrigidos de atribuição. A v1.1 atribuía "5,1 × 10⁻⁵ em t = 3000, no
 aquecimento". Medições independentes:
@@ -304,10 +344,27 @@ fica registrada aqui de forma explícita, sem apagar nenhum dos dois textos.
 12. O legado permanece no repositório privado, e a produção Vercel não muda sem aprovação?
 13. **Revisada na v1.2.** A v1.1 pedia aprovar "a convenção do atrator A e a verificação
     com o atrator B". A medição independente mostrou que A e B são fases da mesma órbita
-    de período 2T (§4.7). A proposta vigente é: **A permanece referência oficial; B é
-    uma referência de fase deslocada de T, usada para verificar sensibilidade a
-    deslocamento de fase; não existe segundo atrator.** Requer aprovação explícita do
-    mantenedor, porque muda o objeto da decisão original. Não há aprovação tácita.
+    de período 2T (§4.7). A proposta vigente é: **A permanece referência oficial; B é uma
+    referência de fase deslocada de T, usada para verificar sensibilidade a deslocamento
+    de fase.** Requer aprovação explícita do mantenedor, porque muda o objeto da decisão
+    original. Não há aprovação tácita.
+
+    Redação ajustada após a contrarrevisão: a versão anterior deste item dizia "não existe
+    segundo atrator", o que é mais forte do que a evidência permite. O que está demonstrado
+    é que **A e B não são atratores distintos** — são fases da mesma órbita. Se existam
+    outros atratores no espaço de estados é questão aberta (§4.9). A hipótese de trabalho é
+    uma única órbita; a afirmação de unicidade global não é feita.
+
+14. **Critério de "fase indefinida" (novo, pendente).** O limiar de 10% herdado da v1.1
+    não tem fundamentação derivada e, aplicado a 1/(2T), declararia a fase indefinida até
+    na referência nominal (1,32% da potência AC). Duas alternativas estão em avaliação:
+    (a) substituir o limiar por critério baseado no erro padrão da estimativa do coeficiente
+    (amplitude do harmônico contra amplitude dividida por sqrt(N) da janela);
+    (b) manter um limiar, mas calculá-lo sobre a componente de maior amplitude disponível,
+    não sobre a fundamental.
+    Nenhuma das duas está aprovada. Enquanto não houver decisão, o sistema **reporta todos
+    os componentes do vetor de descritores** (§6.6) sem classificar a fase como definida ou
+    indefinida.
 
 ## 12. Registro de observações
 
