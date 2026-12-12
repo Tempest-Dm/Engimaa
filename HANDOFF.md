@@ -508,3 +508,96 @@ _A preencher pelo implementador. Pedido específico: (a) confirmar ou contestar 
 dos 4 scripts em `AUDIT/scripts/`; (b) revisar a proposta `AUDIT/PROPOSTA-T1d-2.md`;
 (c) indicar concordância com a reclassificação de severidade. Não é necessário reexecutar o
 que já está evidenciado neste HANDOFF._
+
+---
+
+## T1d-2 — fortalecimento da suíte (11/12/2026)
+
+**Autorizado pelo mantenedor.** Ele decidiu: (a) a auditoria passa também a implementar, e
+outra IA revisa; (b) e (c) delegados à auditoria/implementadora.
+
+Arquivos deste commit: `tests/model.numerico.test.mjs` (novo, 154 linhas),
+`tests/model.contrato.test.mjs` (novo, 168 linhas), `SPEC.md` (§11 item 17, §12),
+`HANDOFF.md`. **`core/model.mjs`, `tools/` e a fixture não foram alterados** — hashes
+conferidos: `67da11…`, `c6216f…`, `a41070…`.
+
+`tests/model.test.mjs` (T1d) **não foi modificado** no conteúdo: a decisão 16 foi resolvida
+por acréscimo de arquivos, e não por edição do existente. `node --test` descobre os três
+automaticamente.
+
+### Decisão sobre (b) — unicidade
+
+A redação "não existe segundo atrator" foi **retirada**. A formulação vigente no SPEC §12 é
+mais fraca e mais defensável: **"A e B não são atratores distintos"**. Um documento de
+contexto que descreva "outro atrator para robustez" diverge do SPEC e não deve orientar
+implementação. A §4.9 já registrava que a varredura não é exaustiva.
+
+### Decisão sobre (c) — onde vive a especificação de H1
+
+Nova decisão 17 no SPEC §11: o `SPEC.md` é o único documento normativo; a especificação de
+H1 vive nele, em seção própria, **antes** de qualquer código de identificação. Nenhuma
+tarefa de H1 começa sem essa seção aprovada.
+
+### O que a suíte passou a cobrir
+
+| teste | arquivo | o que protege |
+|---|---|---|
+| 1.1 | numerico | ordem 2 do ponto médio por refinamento de passo |
+| 1.2 | numerico | ordem 4 do RK4 (razões 16,1–16,6) |
+| 1.3 | numerico | **documenta o erro de alinhamento do AUDIT-01** e impede sua repetição |
+| 1.4 | numerico | concordância dos integradores em todas as condições alteradas |
+| 2.1 | numerico | período **2T = 200**, com separação de 2,9 × 10¹⁴ entre T e 2T |
+| 2.2 | numerico | B = A deslocado de T (1,12 × 10⁻⁸), e não regime independente |
+| 3.1 | contrato | `warmUp()` dentro de **4 ulp** da constante congelada |
+| 3.2 | contrato | C1 tem efeito, muda só `b`, e é bit-idêntico antes de t = 200 |
+| 3.3 | contrato | C2 tem efeito e é bit-idêntico antes de t = 200 |
+| 3.4 | contrato | C0 é identidade exata |
+| 3.5 | contrato | equivalência b − θE exata **e** sensível a pares diferentes |
+| 3.6 | contrato | não-degenerescência do descritor: 1/T idêntico em A e B, 1/(2T) difere por π |
+| 3.7 | contrato | integridade da fixture contra os metadados |
+
+Resultado: **21 testes, 21 aprovados, 0 falhas** (antes: 8).
+
+### Verificação por mutação (executada agora)
+
+Nove mutações, em cópia isolada, nunca no repositório:
+
+| mutação | antes | depois |
+|---|---|---|
+| `warmUp` com `rk4Step` | **passava** | **detectada** |
+| `midpointStep` com k2 em `t` | **passava** | **detectada** |
+| `rk4Step` com k2 em `h` | **passava** | **detectada** |
+| C1 vira no-op | **passava** | **detectada** |
+| C2 vira no-op | detectada | detectada |
+| estímulo com 2T | detectada | detectada |
+| τI alterado (muda o período) | — | detectada |
+| alteração antecipada | detectada | detectada |
+| coeficiente de C2 alterado | detectada | detectada |
+
+### Achado novo durante a escrita dos testes
+
+O teste 3.5 falhou na primeira execução por **erro da própria implementadora**: usei pares
+(`b=0,1/θE=2,6`) cujo `b−θE` é −2,5, mas comparei contra o par do exemplo
+(`b=0,5/θE=2,5`), cujo `b−θE` é **−2,0**. São dois cenários distintos. O teste foi
+corrigido para cada um contra o seu próprio grupo de equivalência, e ganhou uma asserção
+negativa: pares com `b−θE` diferente **devem** divergir, para que o teste não passe por
+vacuidade.
+
+Verificação adicional: para todos os pares decimais testados que preservam
+`b − θE = −2,5` (0,1/2,6; 0,2/2,7; 0,3/2,8; 0,4/2,9; 0,5/3,0; 0,6/3,1; 0,7/3,2; 1,0/3,5;
+2,5/5,0; 0,25/2,75; 0,75/3,25), a subtração em ponto flutuante reproduz **exatamente** o
+mesmo double e a trajetória difere em **0,0**. A invariância estrutural é exata nesses casos,
+mais forte que a tolerância de 10⁻¹² do SPEC.
+
+### Pendências
+
+- Decisão 13 (revisada), 14 (critério de fase indefinida), 15 (precisão de produção),
+  16 (**resolvida por esta tarefa**: três arquivos, cada um abaixo de 300 linhas),
+  17 (registrada), 1/5/10/12.
+- Especificação de H1 (§13 do SPEC): **não existe**, e nenhuma tarefa de H1 pode começar.
+- T2: bloqueada por E2 (métrica).
+
+### → AUDITORIA: T1D-2 (resposta do implementador)
+
+_A preencher. Pedido: revisar os dois arquivos de teste novos, tentar refutá-los (sugerir
+mutações que ainda passem) e avaliar se as tolerâncias escolhidas são defensáveis._

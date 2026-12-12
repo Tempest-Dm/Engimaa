@@ -366,6 +366,13 @@ fica registrada aqui de forma explícita, sem apagar nenhum dos dois textos.
     os componentes do vetor de descritores** (§6.6) sem classificar a fase como definida ou
     indefinida.
 
+17. **Estatuto deste documento e local da especificação de H1 (decidido pelo mantenedor).**
+    Fica estabelecido: (a) o `SPEC.md` é o único documento normativo; material de contexto,
+    histórico intelectual e visão de longo prazo não altera especificação e não obriga
+    implementação; (b) a especificação de H1 vive no próprio `SPEC.md`, em seção própria a
+    ser criada (proposta: §13), **antes** de qualquer código de identificação; (c) nenhuma
+    tarefa de H1 começa enquanto essa seção não existir e não for aprovada.
+
 ## 12. Registro de observações
 
 [v1.1: "Varredura 6 × 6: 36 condições iniciais convergidas; dois atratores periódicos de
@@ -376,6 +383,9 @@ Redação vigente (v1.2):
 
 - Varredura 6 × 6: 36 condições iniciais convergidas para **uma** órbita-limite de período
   200 UT; as contagens 20 e 16 correspondem a duas fases dessa órbita (§4.7).
+  **Não se afirma unicidade global:** 236 condições testadas (36 da grade + 200
+  quase-aleatórias) não mapeiam o espaço de estados. A afirmação correta é "A e B não são
+  atratores distintos", e não "existe um único atrator".
 - De (0; 0), a convergência ocorre por volta de t ≈ 1600.
 - Erro ponto médio contra RK4 no aquecimento em t = 3000: **3,68 × 10⁻⁵**; a distância
   RK4(3000) − RK4(4000) é 5,12 × 10⁻⁵ (§7.3).
