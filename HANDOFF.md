@@ -859,3 +859,95 @@ parte já cumprida por mim, mas em ambos a ação pedida estava certa.
 `SPEC.md`: 13 seções, 49.354 bytes. `node --test`: **28/28**. `core/model.mjs` (`67da11…`),
 `tools/` (`c6216f…`) e fixture (`a41070…`) **inalterados**. Só `SPEC.md` modificado neste
 commit. H1 não implementada. Decisão 17 em vigor. T2 bloqueada.
+
+---
+
+## REVIEW-04 — processado (13/12/2026)
+
+### DOIS ERROS MEUS, corrigidos. Ambos apontados pelo parecer.
+
+**Erro 1 — a "retificação" do turno anterior era ela mesma a retificação errada.**
+No REVIEW-03 eu havia registrado 12 testes novos, depois "corrigi" para 14, e agora o
+parecer traz a contagem certa: **8 originais + 8 numéricos + 12 de contrato = 28**. Minha
+contagem de 12 no arquivo de contrato estava certa; eu a alterei para 14 introduzindo um
+erro onde não havia nenhum. Verificado por `grep -c "^test("` em cada arquivo. O pior de
+tudo: eu apresentei a correção com confiança, sem recontar. Registro que "corrigir" um
+número sem recontar é o mesmo erro que o número errado.
+
+**Erro 2 — 1682× não é a razão sinal/erro.** Eu tratei a inflação por desalinhamento como
+se fosse a razão entre efeito do mecanismo e erro do integrador. São grandezas diferentes:
+
+| grandeza | valor | o que mede |
+|---|---|---|
+| inflação por desalinhamento | 1682,11× | dano de comparar por índice |
+| **razão sinal/erro** | **655,90×** | erro **alinhado** contra efeito do mecanismo |
+
+Reproduzido ao dígito: por índice 0,422766597; por tempo 0,000251331; efeito 0,164848779;
+1682,11× e 655,90×. Corrigido no SPEC §10 e fixado em teste (1.3b), com as duas razões
+nomeadas e verificadas separadamente.
+
+**Erro 3 (consequência) — eu afirmei que não existia teste de fase no repositório.** Errado:
+o 3.6 (`model.contrato.test.mjs`) é teste de fase e de não-degenerescência A/B, e o 2.3 é de
+simetria harmônica. O que **realmente falta** é o teste dos **três estados** de 6.6a. Registrado
+nominalmente em 6.6a e 6.8(b).
+
+### Itens aplicados
+
+1. **A-3.** Tabela das duas razões, com os quatro números reproduzidos. Título do teste 1.3b
+   corrigido: "grades de passos distintos exigem alinhamento por tempo; índice infla 1682×"
+   — o título anterior dizia "mesmo passo" enquanto comparava passos distintos.
+2. **Decisão 14** mantida como pendente. 6.6a e 6.8(b) nomeiam a lacuna: falta o teste dos
+   três estados. **§4.1 delimitado**: RK4 h = 0,01 para **métricas científicas de trajetória**;
+   para fase e harmônicos valem as **alternativas já validadas de 6.7** (RK4 h = 0,01 **ou** PM
+   com Richardson de h = 0,2 e h = 0,1). Fixture segue canônica para trajetória. **E3** registrada
+   como **substituída** pela cobertura em arquivos separados, **sujeita a ratificação** — não
+   mais como "fechada".
+3. **§13.6 reescrita.** Três conjuntos com papéis não intercambiáveis (desenvolvimento 100
+   escolhe; calibração 200 verifica; teste 500 certifica). Critério e desempate da busca
+   **fixados antes**: maximizar cobertura − risco sujeita a risco ≤ 5%; desempate por maior
+   τ_margin (abstenção é a direção conservadora). **Limites calculados na busca são
+   declarados heurísticos, sem garantia pós-seleção** — o máximo de 255 limites inferiores
+   não é limite inferior válido para o par escolhido. Falha de calibração ou teste é
+   **registrada sem reabrir a busca**. **Retirado** o IC de "calibração − teste" até haver
+   método definido; a diferença pode ser publicada como descrição, não com intervalo.
+4. **População-alvo e pesos.** 65 estratos (13 candidatos × 5 níveis positivos), **peso
+   igual 1/65**, com a consequência declarada que o parecer exige: C0 pesa 1/13 e cada classe
+   maior 4/13 — **equaliza dificuldade por mecanismo, não por classe**. Independência
+   condicional explicitada: reutilizar trajetórias não destrói a independência dado o peso;
+   o que as cotas **não** autorizam é Clopper–Pearson sobre a contagem agregada como se
+   houvesse probabilidade comum. Inferência **por estrato**: L(a_j) inferior de P(aceito) e
+   U(e_j) superior de P(aceito e errado), ambos a α/130 (**Bonferroni, 2 × 65 limites**).
+   Certifica se Σw·L > 0 **e** Σw·U / Σw·L ≤ 5%. Conservadorismo declarado. Falha →
+   "meta não demonstrada". O "mínimo de 59" fica restrito às hipóteses binomiais originais.
+5. **R0** retirado da busca, da calibração e da certificação de R1–R5; mantido como 13
+   execuções determinísticas de controle, com a expectativa escrita (recuperação para
+   separáveis, abstenção legítima em empate). **Z = 0 indefinido** (6.6a caso 1); para
+   coeficientes pequenos, **refinamento numérico** em vez de r_α. Remissão "13.6a" eliminada —
+   a seção não existe mais após a reescrita; todas as remissões apontam para **6.6a**,
+   verificado por grep.
+6. **§13.9** usa os **limiares congelados de H1-A**. 13.9.1 reporta as três métricas
+   (identificação correta sobre todos, cobertura, risco seletivo). 13.9.2 define **falsa
+   identificação** como a fração dos casos **genuinamente externos** que recebem IDENTIFIED,
+   com denominador declarado, e reporta AMBIGUOUS e NO_COMPATIBLE_MODEL **separadamente**.
+   Tabela de classificação adicionada: τE deslocado no fundo com C1 no onset → **13.9.1**;
+   equivalência observacional com C1 → **avaliada como C1**; τE deslocado no onset como
+   mecanismo-alvo → **13.9.2**.
+7. **§13.7 B.** Catálogo em B com fase **conhecida**, limiares **congelados de A**, regra
+   inferencial de 13.6.4 aplicada **separadamente** a B. Sem certificação em B, a alegação se
+   restringe a A e as contagens de B são publicadas. Gerar em B com catálogo A → **H1-P3**.
+   **Regra de decisão escrita antes de rodar**: B discordar é resultado, e o resultado é
+   restrição de escopo — não bug, não autorização para recalibrar, e "B melhor que A" não é
+   evidência de robustez.
+
+### Contestação
+
+**Nenhuma.** Os sete itens se sustentam. Três deles apontaram erros meus reais, e o item 1
+apontou um erro que eu havia introduzido **ao tentar corrigir** — o que é pior, porque veio
+com confiança.
+
+### Estado
+
+`SPEC.md`: 13 seções, 58.210 bytes. `node --test`: **28/28** (8 + 8 + 12). `core/model.mjs`,
+`tools/` e fixture **inalterados**. Dois arquivos neste commit: `SPEC.md`, `HANDOFF.md`, mais
+`tests/model.numerico.test.mjs` (correção do 1.3b). H1 não implementada. Decisão 17 em vigor.
+Pendências do mantenedor preservadas: decisões 13, 14, 15, 17 e a ratificação de E3.

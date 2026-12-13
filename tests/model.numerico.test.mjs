@@ -140,7 +140,7 @@ test('1.3: o contrato de comparação alinhada rejeita grades incompatíveis', (
   assert.ok(porIndice > 1e-2, 'comparação por índice deveria produzir erro grosseiro');
 });
 
-test('1.3b: grades de mesmo passo comparam diretamente', () => {
+test('1.3b: grades de passos distintos exigem alinhamento por tempo; índice infla 1682×', (t) => {
   // Este teste documenta o erro cometido no AUDIT-01 e impede sua repetição.
   const grossa = restrita(simulate({ initial: OFFICIAL_INITIAL, mechanism: 'drive', intensity: 0.25 }));
   const fina = restrita(simulate({
@@ -161,6 +161,22 @@ test('1.3b: grades de mesmo passo comparam diretamente', () => {
   }
   assert.ok(porIndice > 1e-2, 'comparação por índice deveria produzir erro grosseiro');
   assert.ok(porTempo < 1e-3, `comparação por tempo deveria ser precisa: ${porTempo}`);
+
+  // DUAS razões distintas, que a auditoria já confundiu uma vez (REVIEW-04, item 1):
+  //   inflação por desalinhamento = porIndice / porTempo        = 1682,11×
+  //   razão sinal/erro            = efeito do mecanismo / erro  =  655,90×
+  // A primeira mede o dano de comparar por posição no array. A segunda é a que
+  // decide se a métrica presta: erro do integrador << efeito do mecanismo.
+  const nominal = restrita(simulate({ initial: OFFICIAL_INITIAL }));
+  let efeito = 0;
+  for (let i = 0; i < grossa.length; i += 1) {
+    efeito = Math.max(efeito, Math.abs(grossa[i].E - nominal[i].E));
+  }
+  const inflacao = porIndice / porTempo;
+  const sinalErro = efeito / porTempo;
+  t.diagnostic(`inflação=${inflacao.toFixed(2)}× sinal/erro=${sinalErro.toFixed(2)}×`);
+  assert.ok(Math.abs(inflacao - 1682.11) < 1, `inflação por desalinhamento: ${inflacao}`);
+  assert.ok(sinalErro > 600 && sinalErro < 700, `razão sinal/erro: ${sinalErro}`);
 });
 
 test('1.4: integradores concordam em todas as condições alteradas', (t) => {

@@ -66,11 +66,15 @@ convergência, dizia que ponto médio h = 0,2 serve para **visualização** e qu
 Regra única:
 
 - **visualização interativa e exploração preliminar:** ponto médio, h = 0,2 UT;
-- **referência científica, e todo número que sustente conclusão:** RK4, h = 0,01 UT,
-  com verificação independente em h = 0,005;
+- **métricas científicas de trajetória** (posição, RMS, efeito de mecanismo, resíduo): RK4,
+  h = 0,01 UT, com verificação independente em h = 0,005;
+- **métricas de fase e harmônicos:** valem as alternativas já validadas em §6.7 — RK4
+  h = 0,01 **ou** ponto médio com extrapolação de Richardson a partir de h = 0,2 e h = 0,1.
+  A regra do RK4 é delimitada às métricas de trajetória precisamente para **não** revogar as
+  alternativas de 6.7, que foram medidas e aprovadas (REVIEW-04, item 2);
 - a fixture `tests/fixtures/reference.json` foi gerada com RK4 h = 0,01 e permanece a
-  referência canônica — a correção desta seção **confirma** a procedência dela em vez de
-  invalidá-la (§10, T1c).
+  **referência canônica** para trajetória. A correção desta seção confirma a procedência dela
+  em vez de invalidá-la (§10, T1c).
 
 Motivo de a regra ser esta e não a inversa: o erro de discretização do ponto médio h = 0,2
 na métrica de fase em 1/T é 1,65 × 10⁻⁴ rad no nominal, mas 1,04 × 10⁻³ rad em C1 k = 1 —
@@ -246,13 +250,21 @@ de todas as diferenças.
 
 6.6a Fase indefinida, não resolvida e resolvida (decisão 14).
 
-**Status único da decisão 14 em todo este documento:** proposta técnica, revisada no
-REVIEW-03 (aprovação parcial), **pendente de aprovação formal do mantenedor**. Nenhuma IA
-aprova em nome do mantenedor. Enquanto a decisão 14 não for formalmente aprovada, vale a
-regra operacional de 6.6 e de 11.14: **reportar todos os componentes do vetor e não
-classificar a fase** como definida ou indefinida. O limiar de 10% da potência **não é
-aplicado**, porque está demonstrado que ele declararia indefinida até a referência nominal
-(1,32% da potência AC em 1/(2T), §6.4).
+**Status único da decisão 14 em todo este documento:** proposta técnica, revisada nos
+REVIEW-03 e REVIEW-04, **pendente de aprovação formal do mantenedor**. Nenhuma IA aprova em
+nome do mantenedor. Enquanto a decisão 14 não for formalmente aprovada, vale a regra
+operacional de 6.6 e de 11.14: **reportar todos os componentes do vetor e não classificar a
+fase** como definida ou indefinida. O limiar de 10% da potência **não é aplicado**, porque
+está demonstrado que ele declararia indefinida até a referência nominal (1,32% da potência
+AC em 1/(2T), §6.4).
+
+**O que a suíte já cobre e o que falta** (REVIEW-04, item 2). Já existe teste de fase e de
+simetria A/B: `tests/model.contrato.test.mjs` 3.6 (o descritor de fase distingue A de B, ou
+não serve para H1) e `tests/model.numerico.test.mjs` 2.3 (simetria Z_k^B = (−1)^k Z_k^A).
+**Falta o teste dos três estados de 6.6a**, exigido em 6.8(b): indefinida (Z_f = 0), não
+resolvida (A_f ≤ r_α) e resolvida (A_f > r_α), com r_α vindo do ruído sintético e não de um
+limiar de convenção. Este teste **não existe** e depende da aprovação da decisão 14, porque
+testar uma regra não aprovada criaria a impressão de que ela vigora.
 
 O limiar universal de 10% da potência é **substituído**, se a decisão 14 for aprovada,
 pelo critério abaixo, que combina as alternativas (a) e (c) do parecer de 13/12/2026:
@@ -339,7 +351,10 @@ por refinamento de passo. Regras:
 de queda de potência: (i) indefinida por Z_f exatamente nulo; (ii) **não resolvida** por
 A_f ≤ r_α, com r_α do ruído e não de uma convenção de limiar; (iii) **resolvida**, com a
 semiabertura Δθ = arcsin(r_α/A_f) reportada. O teste deve usar ruído sintético de variância
-conhecida para separar os três casos, e não apenas verificar que "não é indefinida";
+conhecida para separar os três casos, e não apenas verificar que "não é indefinida".
+**ESTE TESTE AINDA NÃO EXISTE** (REVIEW-04, item 2). É a lacuna nomeada da decisão 14: o que
+já existe (3.6, 2.3) cobre não-degenerescência A/B e simetria harmônica, **não** os três
+estados. A suíte não deve ser descrita como cobrindo 6.8(b) enquanto este teste faltar;
 (c) que a métrica é estável a uma mudança de h dentro da tolerância de 6.7.
 **Não** se exige monotonicidade da fase em k: sistemas não lineares admitem relações não
 monotônicas, e um requisito de monotonicidade poderia mascarar resultado negativo. A
@@ -449,20 +464,44 @@ em três arquivos — `model.test.mjs` (8 originais, preservados intactos), `mod
 (8) e `model.contrato.test.mjs` (12). A T1d-2 do REVIEW-02 foi reproduzida independentemente:
 os 21 testes do commit `d3e8dec` foram reexecutados e passaram 21/21.
 
-**Retirada do achado A-3.** O AUDIT-01 §A-3 afirmava que, nas condições alteradas, o erro do
-integrador excedia o efeito do mecanismo (razões de 65% a 256%), o que tornaria a métrica
-inutilizável. O achado foi **retirado integralmente** em AUDIT-01-adendo §1: a comparação era
-**por posição no array**, entre grades com passos diferentes — o mesmo erro que a auditoria
-apontava no implementador. Comparada por coordenada temporal, a razão real é
-4,227666 × 10⁻¹ contra 2,513314 × 10⁻⁴, isto é, **1682×** — o erro do integrador é cerca de
-mil e seiscentas vezes **menor** que o efeito do mecanismo, não maior. **A-3 não é achado.**
-O que permanece dele é uma **lacuna de teste** (comparação alinhada nas condições alteradas),
-hoje coberta pelo teste 1.3 e pela função `comparaAlinhado` (`58d1512`).
+**Retirada do achado A-3 — correção de interpretação (REVIEW-04, item 1).**
 
-**Sobre E3:** a tarefa consistiria em reescrever `tests/model.test.mjs`. Não foi executada
-e **não precisa ser**: os 8 testes originais continuam válidos e passando, e a cobertura nova
-entrou em arquivos separados, o que preserva o histórico em vez de sobrescrevê-lo. E3 é
-**fechada por decisão técnica**, não por omissão.
+O AUDIT-01 §A-3 afirmava que, nas condições alteradas, o erro do integrador excedia o efeito
+do mecanismo (razões de 65% a 256%). O achado foi **retirado integralmente** em
+AUDIT-01-adendo §1: a comparação era **por posição no array**, entre grades de passos
+diferentes. **A-3 não é achado.**
+
+Mas a redação anterior desta seção, e o relatório de `58d1512`, **confundiram duas razões
+distintas**. A regra é que elas nunca mais sejam trocadas:
+
+| grandeza | valor medido | o que significa |
+|---|---|---|
+| inflação por desalinhamento | **1682,11×** | dano de comparar por índice em vez de por tempo |
+| razão sinal/erro | **655,90×** | erro do integrador **alinhado** contra o efeito do mecanismo |
+
+Medições, condição A, C1 k = 0,25, janela [200, 400), E:
+
+- PM × RK4 **por índice**: 0,422766597;
+- PM × RK4 **por tempo**: 0,000251331 — a razão 0,422766597 / 0,000251331 = **1682,11×** mede
+  **a inflação produzida pelo desalinhamento**, e nada mais;
+- efeito C1 × nominal em PM, mesma janela: **0,164848779**;
+- razão sinal/erro = 0,164848779 / 0,000251331 = **655,90×**.
+
+A conclusão correta para a T1 é a segunda: o erro alinhado do integrador é ~656× **menor**
+que o efeito que se quer medir. É folgado. **A métrica presta.** O número 1682× não diz nada
+sobre isso — ele mede um método de comparação errado, não a qualidade do integrador.
+
+Ambos os números estão agora fixados em teste (`tests/model.numerico.test.mjs`, 1.3b), para
+que nenhuma redação futura volte a trocá-los.
+
+**Sobre E3 (REVIEW-04, item 2).** A tarefa consistiria em reescrever
+`tests/model.test.mjs`. Não foi executada e é **substituída** pela cobertura em arquivos
+separados: os 8 testes originais permanecem válidos e passando, e a cobertura nova entrou em
+`model.numerico.test.mjs` e `model.contrato.test.mjs`, o que preserva o histórico em vez de
+sobrescrevê-lo. A substituição é uma **decisão técnica desta auditoria e está sujeita à
+ratificação do mantenedor**: se ele preferir a E3 executada, ela é reaberta. Até a
+ratificação, o estado correto é "coberta por outro meio, pendente de ratificação" — não
+"fechada".
 
 **Mutações M10–M13 (todas corrigidas em `58d1512`):**
 
@@ -620,110 +659,126 @@ ruim pode vir de ruído excessivo, intensidade fora da grade, estado inicial inc
 erro numérico, alterações simultâneas ou discrepância de modelo. Afirmar "mecanismo
 desconhecido" exige descartar essas alternativas.
 
-### 13.6 Calibração seletiva — executável
+### 13.6 Calibração seletiva — executável (reescrita no REVIEW-04)
 
 Cobertura C = N_aceitos/N_total; risco seletivo R = N_erros_aceitos/N_aceitos.
 Se N_aceitos = 0, R é **indefinido** — não zero.
 
-Meta inicial proposta: risco seletivo ≤ 5% com confiança de 95%, maximizando cobertura.
-Estes são **escolhas metodológicas**, não constantes universais.
+#### 13.6.1 Três conjuntos com papéis distintos e não intercambiáveis
 
-**Sobre o mínimo de 59:** para zero erros em n resultados independentes aceitos, com
-procedimento congelado, o limite superior binomial exato é p_sup = 1 − 0,05^(1/n).
-Com n = 59, p_sup ≈ 4,95%. **Este número vale exclusivamente para o caso "nenhum erro"**
-e não pode ser citado como garantia geral nem como margem de erro de uma porcentagem
-observada. A cobertura tem intervalo de confiança próprio; cerca de 385 observações
-independentes dão ±5 pontos percentuais a 95% no pior caso binomial.
+| conjunto | n por estrato (candidato × nível) | papel | pode reabrir a busca? |
+|---|---|---|---|
+| desenvolvimento | 100 | **escolhe** um único par (τ_fit, τ_margin) entre os 255 | — |
+| calibração | 200 | **verifica** apenas o par escolhido | não |
+| teste final | 500 | **certifica** apenas o par escolhido | não |
 
-A meta de risco ≤ 5% **não é atingível por construção**: ela é uma exigência empírica que
-a calibração pode ou não satisfazer. Se não satisfizer, o resultado é negativo e registrado.
+Sementes disjuntas entre os três (13.3). O par escolhido é **um só** para todos os estratos.
 
-#### 13.6.1 Objeto da busca e forma funcional
-
-A busca é sobre **dois escalares**, (τ_fit, τ_margin) ∈ T_fit × T_margin, com
-
-- T_fit = {0,00; 0,01; …; 0,50} — passo 0,01, 51 valores; unidade: R normalizado por S_ref;
-- T_margin = {0,00; 0,0025; 0,005; 0,010; 0,020} — 5 valores.
-
-Grade declarada **antes** de qualquer execução de H1, no código, versionada, e não
-ajustável após ver resultados. Total de configurações: 255.
-
-**Limiares globais, não por nível de ruído.** Justificativa: um limiar por nível daria 5
-graus de liberdade adicionais por escalar e permitiria que a calibração "comprasse" risco
-baixo em níveis difíceis à custa de cobertura nula ali, sem que o relatório mostrasse isso
-como escolha. Um limiar global é mais conservador e mais honesto: força a mesma regra em
-todo o domínio. Se, ao final, a regra global tiver cobertura insuficiente, a conclusão
-correta é que **o catálogo não separa as classes nesse domínio** — não que o limiar deva
-ser reajustado.
-
-#### 13.6.2 Tratamento de R0 (sem ruído)
-
-Em R0 a variância é zero e a região de confiança de 13.6a colapsa a um ponto. Consequências:
-
-- **r_α = 0**, de modo que a fase é sempre "resolvida" por 6.6a. Isso é artefato, não
-  resultado: sem ruído, qualquer Z_f ≠ 0 passa o critério. R0 **não** pode ser usado para
-  demonstrar que o critério de fase funciona.
-- A repetição de uma execução idêntica em R0 **não** produz observação independente. Por
-  isso R0 é avaliado **deterministicamente uma única vez por candidato** (13 execuções), e
-  essa execução entra na calibração como **um** ponto, não como 800.
-- Em R0, σ = 0 e a identificação é um problema de ajuste exato: qualquer erro de
-  intensidade produz R > 0 detectável, e não há abstenção por margem devida a ruído.
-- **R0 permanece no protocolo** porque é o controle que verifica se o pipeline recupera a
-  verdade quando a verdade é perfeitamente observável. Falha em R0 é bug, não resultado
-  estatístico.
-
-#### 13.6.3 População que sustenta a meta
-
-A meta de risco seletivo ≤ 5% é sustentada **exclusivamente pelo conjunto de calibração**,
-e a certificação é feita **exclusivamente pelo conjunto de teste final**, com os limiares
-congelados (13.6.5). População: **200 realizações de calibração por par (candidato, nível)**
-em A, para R1–R5; R0 entra como 1 execução determinística por candidato.
-
-Contagem efetiva da calibração: 13 candidatos × 5 níveis × 200 = 13.000 realizações,
-mais 13 em R0. Total 13.013.
-
-**Ressalva obrigatória:** essas realizações usam as **mesmas 13 trajetórias** do catálogo.
-Elas medem incerteza estatística condicional ao catálogo; **não** medem generalização
-(13.7). Também **não** são independentes entre níveis: o mesmo ruído não é reutilizado, mas
-a trajetória é a mesma.
-
-#### 13.6.4 Busca com controle de multiplicidade — e por que ela não basta
-
-A busca avalia **255 configurações** sobre o mesmo conjunto de calibração. Escolher o máximo
-de 255 coberturas (ou o mínimo de 255 riscos) e reportar aquele número como se fosse uma
-única estimativa é **otimismo de seleção**: 255 tentativas sobreajustam o conjunto de
-calibração, e o risco reportado será menor que o risco verdadeiro.
-
-Tratamento, em três camadas, todas declaradas antes:
-
-1. **Correção de multiplicidade na escolha.** O critério de seleção **não** maximiza
-   cobertura bruta. Seleciona a configuração que maximiza o **limite inferior** do intervalo
-   de confiança de 95% para cobertura, sujeita a que o **limite superior** de 95% para o
-   risco seletivo seja ≤ 5%. Intervalos por método binomial exato (Clopper–Pearson).
-   Usar o limite desfavorável, e não a estimativa pontual, absorve parte do otimismo de
-   seleção.
-2. **Certificação fora da amostra.** Os limiares escolhidos são **congelados** e aplicados
-   ao conjunto de teste final, que não participou da busca. É o teste que **certifica**; a
-   calibração apenas **escolhe**. Se o desempenho no teste for compatível com a meta, a meta
-   é certificada; se não, o resultado é negativo.
-3. **Declaração de que a correção é conservadora, não exata.** As três camadas não
-   substituem um procedimento formal de controle de taxa de falsas descobertas. A escolha
-   por intervalos desfavoráveis é **conservadora por construção** mas **não tem garantia
-   de cobertura exata** sob seleção. Isso deve constar do relatório, na mesma seção dos
-   números, e não em nota de rodapé.
-
-**Proibido:** ajustar a grade de limiares depois de ver o conjunto de teste; reabrir a busca
-porque o teste não confirmou; escolher entre as 255 configurações aquela que foi melhor no
+**A falha de qualquer etapa é registrada, não reparada.** Se a calibração ou o teste não
+confirmarem a meta, o resultado é "meta não demonstrada" e o relatório publica as contagens.
+É proibido reabrir a busca, mudar a grade, escolher outro par, ou recalibrar depois de ver o
 teste. Qualquer uma dessas invalida a certificação.
 
-#### 13.6.5 Congelamento e registro
+#### 13.6.2 A busca em desenvolvimento é heurística, não inferência
 
-Antes do teste final, registrar em artefato versionado: os 255 pares avaliados, as métricas
-de cada um, a configuração escolhida e a semente. O conjunto de teste usa **sementes
-disjuntas** das da calibração (13.3). O relatório apresenta, para a configuração
-congelada: cobertura com IC 95% **no teste**, risco seletivo com IC 95% **no teste**, e a
-diferença calibração − teste com seu IC. Uma diferença sistemática grande é **evidência de
-sobreajuste de seleção** e deve ser reportada como tal, não explicada.
+A grade é fixa antes de qualquer execução: T_fit = {0,00; 0,01; …; 0,50} (51 valores),
+T_margin = {0,00; 0,0025; 0,005; 0,010; 0,020} (5 valores), total **255 pares**.
+
+**Critério de escolha, fixado antes:** maximizar a pontuação heurística
+J = (cobertura pontual) − (risco seletivo pontual), sujeita a risco pontual ≤ 5%.
+
+**Desempate, fixado antes:** primeiro o maior τ_margin; persistindo, o menor τ_fit.
+O maior τ_margin desempata a favor de **mais abstenção**, que é a direção conservadora para a
+tese do projeto.
+
+**Os limites calculados durante a busca são pontuações heurísticas e não têm garantia
+pós-seleção.** O máximo de 255 limites inferiores **não** é um limite inferior válido para o
+par selecionado: é enviesado para cima pela própria busca. Por isso a inferência não é feita
+em desenvolvimento — é feita em calibração (13.6.4) e em teste (13.6.5), onde se avalia
+**um único par**, sobre dados que não participaram da escolha.
+
+Otimismo de seleção **existe e não é eliminado**: 255 tentativas sobre o mesmo conjunto
+sobreajustam. O que o desenho faz é **impedi-lo de contaminar a certificação**, isolando-o em
+desenvolvimento.
+
+#### 13.6.3 População-alvo, estratos e pesos
+
+População-alvo: o desempenho do procedimento congelado sobre as realizações sintéticas dos
+**estratos** (candidato verdadeiro j ∈ 13 × nível de ruído n ∈ {R1, …, R5}), ou seja
+**65 estratos**, com pesos w_jn declarados.
+
+**Peso proposto: igual por estrato**, w_jn = 1/65. Consequência explícita, que não pode ser
+omitida do relatório: isso dá **pesos diferentes às quatro classes**, porque C0 tem 1
+candidato (5 estratos) e C1, C2, C3 têm 4 cada (20 estratos cada). C0 pesa 1/13 e cada classe
+maior pesa 4/13. **Isso é uma escolha: equalizar a dificuldade média por mecanismo em vez de
+por classe.** Se o objetivo fosse igualar as classes, w teria de ser outra, e o SPEC deve
+dizer qual — não deixar implícito.
+
+**Independência.** As mesmas trajetórias são reutilizadas. Isso **não** destrói a
+independência condicional: dados os trajetórias e os pesos, ruídos independentes geram
+observações condicionalmente independentes. O que as cotas estratificadas **não** autorizam é
+tratar a contagem agregada como se houvesse uma única probabilidade comum — as taxas variam
+por estrato, e é por estrato que a inferência deve ser feita.
+
+#### 13.6.4 Inferência por estrato, com Bonferroni
+
+Para o par **único** escolhido em 13.6.2, e para cada estrato j, sobre **todas** as
+realizações do estrato (calibração: 200; teste: 500):
+
+- a_j = número de aceitos no estrato j; **L(a_j)** = limite binomial unilateral **inferior**
+  de P(aceito) no estrato, ao nível α/130;
+- e_j = número de aceitos **e errados** no estrato j; **U(e_j)** = limite binomial unilateral
+  **superior** de P(aceito e errado) no estrato, ao mesmo nível α/130.
+
+O fator **130 = 2 limites × 65 estratos** é a correção de Bonferroni declarada para os dois
+lados. Com α = 0,05, cada limite é calculado a α/130 = 3,846 × 10⁻⁴.
+
+**Critério de certificação da meta** (as duas condições têm de valer):
+
+1. L_barra = Σ_j w_jn · L(a_j) > 0 — cobertura demonstrada;
+2. [Σ_j w_jn · U(e_j)] / L_barra ≤ 5% — risco seletivo dentro da meta **com** cobertura.
+
+Se qualquer condição falhar: **"meta não demonstrada"**, com as contagens publicadas.
+
+**Conservadorismo declarado:** Bonferroni é conservador por construção; os intervalos
+simultâneos são mais largos que os individuais, de modo que o critério tem probabilidade de
+falsa certificação ≤ α, ao custo de potência. **Não** é um procedimento ótimo nem um controle
+de taxa de falsas descobertas: é uma garantia simples, verificável e conservadora. Dizê-la
+mais forte do que isso seria falso.
+
+**O exemplo do "mínimo de 59" fica restrito às suas hipóteses originais** — zero erros, uma
+única probabilidade comum, procedimento congelado. Com estratificação e Bonferroni ele **não
+se aplica** e não pode ser citado.
+
+#### 13.6.5 Congelamento e o que foi retirado
+
+Antes do teste final, registrar em artefato versionado: os 255 pares, as métricas de cada um
+em desenvolvimento, o par escolhido, o critério de desempate usado e as sementes.
+
+**Retirado neste parecer:** o intervalo de confiança da diferença "calibração − teste". Ele
+exigiria método para diferença de proporções **estratificadas com Bonferroni**, e esse método
+não está definido neste documento. Enquanto não estiver, a diferença pode ser **publicada**
+como descrição (contagens lado a lado) mas **não** com intervalo de confiança, e nenhuma
+conclusão inferencial pode depender dela.
+
+#### 13.6.6 R0: fora da calibração
+
+R0 (ρ = 0) **não entra** na busca, na calibração nem na certificação de R1–R5
+(REVIEW-04, item 5). Motivo: σ = 0 não é um nível de ruído — é o limite degenerado. Ele não
+tem probabilidade de aceite no sentido dos outros níveis, e misturá-lo aos estratos tornaria
+a média ponderada uma combinação de grandezas diferentes.
+
+R0 permanece como **controle determinístico**: as 13 execuções, uma por candidato, com
+expectativa declarada —
+
+- para candidatos **separáveis** na janela, o procedimento deve **recuperar** a verdade;
+- em **empates legítimos** (dois candidatos com o mesmo resíduo dentro da tolerância), a
+  abstenção é a resposta **correta**, não falha.
+
+Em R0, **Z = 0 é matematicamente indefinido** (6.6a caso 1). Para coeficientes pequenos mas
+não nulos, não se usa o critério de r_α (que colapsa em σ = 0): usa-se **refinamento
+numérico** — reduzir h até que o coeficiente estabilize dentro da tolerância de 6.7, e
+reportar o valor estabilizado, não o primeiro.
 
 ### 13.7 Partição: três dimensões, não uma
 
@@ -736,7 +791,32 @@ mesma órbita (§4.7). Separá-las aleatoriamente em treino e teste produz
 3. **realizações de ruído** — incerteza estatística condicional.
 
 Referência A para desenvolvimento e calibração. Referência B para avaliação separada da
-sensibilidade à fase, com limiares **congelados**.
+sensibilidade à fase (REVIEW-04, item 7):
+
+- **catálogo em B com fase conhecida:** as trajetórias do catálogo são geradas a partir de B,
+  e a fase é **conhecida** — o identificador sabe que a referência é B. Gerar em B com
+  catálogo A é outra coisa, e pertence a **H1-P3**, fora do escopo imediato;
+- **limiares congelados de A:** nenhum limiar é recalculado em B;
+- **a mesma regra inferencial de 13.6.4 se aplica a B, separadamente** — os 65 estratos, os
+  pesos 1/65, o Bonferroni α/130 e o critério de duas condições. B não herda o resultado de
+  A: é avaliado por conta própria;
+- **sem certificação em B, a alegação fica restrita a A.** Se a certificação de 13.6.4 falhar
+  em B, o relatório **não** pode dizer que o procedimento é insensível à fase. Deve dizer que
+  a alegação se restringe a A e **publicar as contagens, a cobertura e o risco de B** como
+  descrição.
+
+**Regra de decisão se B discordar de A** — escrita antes de rodar, como manda a norma do
+projeto, porque decidir depois de ver o número é escolher o resultado:
+
+| situação | leitura correta |
+|---|---|
+| B certifica | o procedimento é insensível à fase nos limites medidos — alegação sobre A **e** B |
+| B não certifica, A sim | a alegação se **restringe a A**. **Não é bug**, não invalida A, e **não** autoriza recalibrar em B |
+| B parece "melhor" que A | sem significado: B não foi usado na escolha de limiares, e uma diferença favorável não é evidência de robustez, é ruído |
+
+Discordância entre A e B **é resultado**, e o resultado é uma restrição de escopo. O que
+invalidaria a calibração seria um erro de procedimento (semente repetida, limiar recalculado,
+busca reaberta) — e isso é auditável pelo artefato de congelamento de 13.6.5.
 
 Desenvolvimento 100 / calibração 200 / teste final 500 realizações por candidato e nível.
 Total em A: 13 × 5 × 800 = **52.000 observações**.
@@ -747,6 +827,13 @@ relatório pode apresentar esse volume como evidência de generalização para o
 mecanismos, outras condições iniciais ou outros modelos. Custo computacional medido:
 ≈ 28 s com catálogo pré-computado (13.2 ms por simulação completa; 0,54 ms por
 realização de ruído). O fator limitante é o desenho, não o tempo de máquina.
+
+**Precisão sobre a independência (REVIEW-04, item 4).** A reutilização das trajetórias **não**
+é, por si, pseudorreplicação — dados a trajetória e o peso, ruídos independentes produzem
+observações condicionalmente independentes, e é isso que sustenta a inferência de 13.6.4. O
+que seria pseudorreplicação é tratar as 236 condições iniciais como 236 sistemas
+independentes: elas convergem para a mesma órbita (§4.7) e não acrescentam réplicas. A
+distinção importa e as duas coisas já foram confundidas neste projeto.
 
 A condição sem ruído (R0) é avaliada deterministicamente; repetições idênticas sem ruído
 não contam como evidência independente.
@@ -788,11 +875,23 @@ prova ausência absoluta de dependências indevidas, e isso deve constar do rela
   distintos**, e devem ser relatados sob títulos separados, mesmo que compartilhem a
   estatística de avaliação.
 
+**Regra comum a 13.9.1 e 13.9.2 (REVIEW-04, item 6):** ambas usam **os limiares congelados
+em H1-A**, sem recalibração. O desempenho fora do domínio de calibração é justamente o que se
+quer medir; recalibrar aqui anularia a medição.
+
 #### 13.9.1 Discrepância paramétrica
 
 O mecanismo **pertence** a uma classe do catálogo (por exemplo, é C1), mas o valor do
 parâmetro **não** é o da grade de intensidades — nem um valor intermediário de 13.9 —, ou o
 valor de um parâmetro estrutural difere do nominal (τE, τI, wII, θI).
+
+**Métricas exigidas, todas reportadas:**
+- **identificação correta sobre todos os casos** (denominador = todos, não só os aceitos);
+- **cobertura** (fração aceita);
+- **risco seletivo** (fração errada entre os aceitos).
+
+Reportar as três, e não uma só: uma identificação correta alta com cobertura de 5% é um
+resultado diferente de outra com cobertura de 95%, e agregá-las esconde qual aconteceu.
 
 Perguntas próprias:
 - o identificador reconhece a **classe** correta, admitindo erro de intensidade, ou se
@@ -800,25 +899,43 @@ Perguntas próprias:
 - a taxa de acerto cai com a **distância** entre o parâmetro verdadeiro e a grade?
 - o resíduo R_(1) cresce de forma **monótona** com essa distância? (registrado como
   observação, não como critério — §6.8)
-- **acoplamento com a intensidade:** uma discrepância fraca pode ser absorvida por uma
-  intensidade vizinha da grade, e isso é um **erro de intensidade**, não de classe.
 
-Neste experimento existe uma **classe verdadeira** e ela é do catálogo. A abstenção aqui é
-uma **falha de generalização**, não uma resposta correta.
+**Neste experimento existe uma classe verdadeira e ela é do catálogo. A abstenção é uma falha
+de generalização, não uma resposta correta.**
+
+**Classificação de casos que precisam de regra explícita** (sem ela, cada relatório
+classificaria como quisesse):
+
+| caso | onde entra | por quê |
+|---|---|---|
+| **τE deslocado no fundo, com C1 aplicado no onset** | **13.9.1** | a classe-alvo (C1) está no catálogo; o τE deslocado é o fundo estrutural em que ela ocorre |
+| **equivalência observacional com C1** (ex.: θE reduzido ≡ b aumentado) | **avaliada como C1** | é a tese central: o sistema deve aceitar a equivalência, não rejeitá-la por rótulo |
+| **τE deslocado aplicado no onset como mecanismo-alvo** | **13.9.2** | é a alteração sendo testada como mecanismo, e τE deslocado não é classe do catálogo |
 
 #### 13.9.2 Mecanismos fora do catálogo
 
 O mecanismo **não pertence** a nenhuma classe de C0–C3: combinação simultânea de duas
-alterações, mecanismo estruturalmente diferente, ou discrepância de modelo.
+alterações, mecanismo estruturalmente diferente, discrepância de modelo, ou parâmetro
+estrutural alterado **no onset como mecanismo-alvo** (ver tabela acima).
+
+**Definição normativa da métrica principal:**
+
+> **falsa identificação** = fração dos casos **genuinamente externos** (todo o conjunto de
+> casos cujo mecanismo verdadeiro não pertence ao catálogo) que recebem **IDENTIFIED**.
+
+Denominador = todos os casos externos. É uma taxa de **falso positivo**, e é a métrica que
+responde à pergunta "o sistema inventa mecanismo quando não há um no catálogo?".
+
+**AMBIGUOUS e NO_COMPATIBLE_MODEL são reportados separadamente**, nunca somados. Os dois
+constituem respostas corretas em 13.9.2, mas por motivos diferentes: NO_COMPATIBLE_MODEL diz
+"nada se ajusta"; AMBIGUOUS diz "mais de um se ajusta". Somá-los perde essa distinção, e é
+informativo qual dos dois o sistema escolhe.
 
 Perguntas próprias:
-- a abstenção (`NO_COMPATIBLE_MODEL`) é **correta** aqui? Neste experimento a abstenção é o
-  **acerto**, e identificá-lo como uma classe do catálogo é **falso positivo**.
 - o resíduo R_(1) é maior que em 13.9.1? Isso separa "mecanismo errado" de "intensidade
   errada".
-- **taxa de falsa identificação confiante** — a métrica principal desta etapa: com que
-  frequência o sistema aponta uma classe do catálogo com margem ampla quando a verdade não
-  está no catálogo?
+- a **falsa identificação** se concentra em alguma classe? (um sistema que só confunde com
+  C1 é mais informativo que um que espalha)
 
 **Assimetria obrigatória de avaliação:** em 13.9.1 a abstenção conta como erro; em 13.9.2
 conta como acerto. **As duas taxas não podem ser somadas** numa única "taxa de abstenção",
