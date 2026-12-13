@@ -691,3 +691,60 @@ virarem norma**, porque alteram o custo do projeto de forma relevante:
 _Pedido ao revisor: (a) tentar refutar os cinco testes novos com mutações adicionais;
 (b) confirmar se a função `comparaAlinhado` tem contrato suficiente; (c) avaliar se a
 tolerância de 16 ULP locais é justificável em Node 24 vs Node 22._
+
+---
+
+## SPEC-13 — especificação de H1 redigida (13/12/2026)
+
+Decisões do mantenedor sobre os três pontos do REVIEW-02:
+
+1. **Custo — objeção retirada.** Eu havia afirmado no turno anterior que 52.000
+   realizações eram "ordens de grandeza acima" do que o projeto executa. **Medi e estava
+   errado:** uma simulação completa custa 1,3 ms; o catálogo pré-computado, 23,7 ms (pago
+   uma vez); uma realização de ruído sobre 1000 amostras e 9 candidatos, 0,54 ms. As
+   52.000 realizações custam **≈ 28 segundos**. A comparação anterior era inválida:
+   contrapunha 11 *simulações de 400 UT* a 52.000 *passadas sobre catálogo pronto*, que
+   são unidades diferentes. A objeção de custo é retirada formalmente.
+2. **Mínimo de 59** incorporado com a ressalva: vale exclusivamente para zero erros com
+   procedimento congelado, não é garantia geral.
+3. **H1-P** entra como experimento futuro declarado, fora do escopo imediato.
+
+### O que a §13 fixa
+
+- **13.1** *inverse crime* declarado: gerador e identificador compartilham o modelo. Isso
+  é aceitável só em H1-A e só com conclusão restrita à redação registrada.
+- **13.2** observação y = E + ε, σ = ρ·S_ref com S_ref fixo em A; níveis R0–R5 de 0% a
+  20%, explicitamente **sintéticos**, não fisiológicos.
+- **13.3** PCG32 versionado, sementes disjuntas, proibição de `Math.random()`.
+- **13.4** resíduo RMSE normalizado; catálogo de 13 candidatos; assimetria de C0
+  registrada (4 candidatos em C1/C2/C3 contra 1 em C0 favorece as classes maiores).
+- **13.5** três estados e dois limiares; `NO_COMPATIBLE_MODEL` **não** prova mecanismo
+  desconhecido.
+- **13.6** calibração seletiva com meta de risco ≤ 5% e a ressalva do "59".
+- **13.7** três dimensões de partição (condições iniciais, mecanismos, realizações de
+  ruído); pseudorreplicação explicitamente proibida; a ressalva de custo medido.
+- **13.8** não vazamento por código, com seis testes NV-01 a NV-06.
+- **13.9** etapas H1-A, B, C, C2 com o contraexemplo obrigatório de θE reduzido ≡ b
+  aumentado — a tese central aplicada ao próprio catálogo.
+- **13.10** fase como variável de confusão; H1-P1 a P4 declarados como futuros.
+- **13.11** as três decisões do mantenedor.
+
+### Verificação de custo, para o registro
+
+| item | medido |
+|---|---|
+| simulação completa (2001 amostras) | 1,309 ms |
+| catálogo de 9 candidatos | 23,7 ms (uma vez) |
+| uma realização de ruído | 0,544 ms |
+| 52.000 realizações | ≈ 28 s |
+| suíte de testes atual (28 testes) | ≈ 1,2 s |
+
+Com ruído σ=0,005 sobre C1 k=0,25, 200 de 200 realizações recuperaram a classe correta.
+Isso é apenas verificação de viabilidade do pipeline, **não** resultado de H1: σ era
+único, o catálogo tinha 9 candidatos e o gerador é o mesmo do identificador.
+
+### Estado
+
+`SPEC.md` agora tem 13 seções. A §13 é **proposta**, aguardando aprovação do mantenedor e
+revisão do revisor. H1 **não implementada**. T2 continua bloqueada. `core/model.mjs`
+(`67da11…`), `tools/` (`c6216f…`) e fixture (`a41070…`) inalterados.

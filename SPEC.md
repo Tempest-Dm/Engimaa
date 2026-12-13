@@ -463,3 +463,193 @@ Redação vigente (v1.2):
   amplitude 0,104 em 1/T e 0,051 em 1/(2T) — a sub-harmônica **não** é desprezível.
 
 Estes são registros de observação, não aprovações de critério.
+
+## 13. Especificação de H1 — identificação mecanística por resíduos
+
+Status: **proposta**. Esta seção existe porque a decisão 17 exige especificação normativa
+antes de código. Nenhuma implementação de H1 começa enquanto esta seção não for aprovada.
+Ela incorpora o Bloco C do REVIEW-02, com três pontos decididos pelo mantenedor
+(documentados em 13.11).
+
+### 13.1 Natureza do experimento e sua limitação mais séria
+
+O gerador dos dados e o modelo usado pelo identificador são **o mesmo**. Isso é o que a
+literatura chama de *inverse crime*. É aceitável como primeiro experimento controlado,
+mas apenas sob declaração explícita, e apenas na etapa H1-A.
+
+Conclusão científica admissível, no máximo:
+
+> "Nas condições sintéticas investigadas, com um modelo Wilson–Cowan simplificado, um
+> catálogo definido a priori e observações parciais sob ruído gaussiano, avaliou-se a
+> capacidade de discriminar classes mecanísticas e de reconhecer ambiguidade."
+
+É vedado afirmar: identificação de neurônios humanos, descoberta de mecanismos
+neurológicos reais, solução geral do problema inverso, validação clínica, ou superioridade
+neuro-simbólica sem comparação correspondente.
+
+### 13.2 Observação
+
+y_n = E(t_n) + ε_n,  ε_n ~ N(0, σ²), amostras independentes.
+
+σ = ρ · S_ref, com S_ref = √[(1/N)ΣE_ref,n²] calculado na **referência nominal A**,
+fixa, pública, independente do mecanismo verdadeiro.
+
+Níveis: ρ ∈ {0 · 0,01 · 0,025 · 0,05 · 0,10 · 0,20}, rotulados R0–R5.
+
+Estes são níveis **sintéticos experimentais**. Não representam níveis fisiológicos de
+ruído e não podem ser apresentados como tal.
+
+A população I permanece oculta ao identificador. Não se recorta y para [0,1]: o recorte
+altera a distribuição do ruído e introduz viés. Estado simulado e observação ruidosa são
+contratos distintos.
+
+### 13.3 Gerador pseudoaleatório
+
+PCG32, implementação versionada, ou alternativa equivalente declarada. Registrar:
+algoritmo, versão, semente principal, identificador de fluxo, derivação de sementes,
+transformação uniforme→gaussiana, ordem de consumo, commit.
+
+Proibido depender de `Math.random()`. Sementes de calibração e de teste devem ser
+disjuntas, e a partição não pode permitir inferir o rótulo pela semente.
+
+Testes exigidos: reprodutibilidade bit a bit com mesma semente; disjunção de sementes;
+independência da ordem de execução; sanidade de média e variância.
+
+### 13.4 Resíduo e catálogo
+
+R_j = √[(1/N)Σ(y_n − Ê_j,n)²] / S_ref, janela [200,400), N = 1000.
+
+Sob ruído gaussiano independente de variância comum, minimizar R_j tem a mesma ordenação
+que maximizar a verossimilhança. A distância **não** é probabilidade e não pode ser
+apresentada como tal.
+
+Catálogo: C0 com 1 candidato (k=0); C1, C2 e C3 com 4 intensidades cada; total **13
+candidatos**. R_c = min_k R_c,k.
+
+**Assimetria registrada:** classes com 4 candidatos têm vantagem de ajuste sobre C0 por
+construção. Isso deve aparecer na calibração e na matriz de confusão, e não ser
+compensado por escolha posterior de limiar.
+
+O identificador não recebe a intensidade verdadeira nem o mecanismo verdadeiro.
+
+### 13.5 Decisão: três estados, dois limiares
+
+R_(1) = menor resíduo entre classes; R_(2) = menor resíduo de uma **classe diferente**
+da vencedora. Duas intensidades da mesma classe **não** são mecanismos concorrentes.
+
+- se R_(1) > τ_fit → **NO_COMPATIBLE_MODEL**;
+- se R_(2) − R_(1) ≤ τ_margin → **AMBIGUOUS**;
+- caso contrário → **IDENTIFIED**.
+
+`NO_COMPATIBLE_MODEL` **não** prova a existência de um mecanismo desconhecido. Um ajuste
+ruim pode vir de ruído excessivo, intensidade fora da grade, estado inicial incorreto,
+erro numérico, alterações simultâneas ou discrepância de modelo. Afirmar "mecanismo
+desconhecido" exige descartar essas alternativas.
+
+### 13.6 Calibração seletiva
+
+Cobertura C = N_aceitos/N_total; risco seletivo R = N_erros_aceitos/N_aceitos.
+Se N_aceitos = 0, R é **indefinido** — não zero.
+
+Meta inicial proposta: risco seletivo ≤ 5% com confiança de 95%, maximizando cobertura.
+Estes são **escolhas metodológicas**, não constantes universais.
+
+Regras: grade de limiares definida **antes** de ver resultados; critério de desempate
+declarado; o conjunto de teste final **não** ajusta limiares; se nenhuma configuração
+atingir a meta, isso é registrado como resultado negativo, não contornado por mudança
+de meta.
+
+**Sobre o mínimo de 59:** para zero erros em n resultados independentes aceitos, com
+procedimento congelado, o limite superior binomial exato é p_sup = 1 − 0,05^(1/n).
+Com n = 59, p_sup ≈ 4,95%. **Este número vale exclusivamente para o caso "nenhum erro"**
+e não pode ser citado como garantia geral nem como margem de erro de uma porcentagem
+observada. A cobertura tem intervalo de confiança próprio; cerca de 385 observações
+independentes dão ±5 pontos percentuais a 95% no pior caso binomial.
+
+### 13.7 Partição: três dimensões, não uma
+
+As 236 condições iniciais **não** são 236 sistemas independentes: elas convergem para a
+mesma órbita (§4.7). Separá-las aleatoriamente em treino e teste produz
+**pseudorreplicação**. A partição distingue:
+
+1. **condições iniciais** — robustez dinâmica;
+2. **mecanismos e intensidades** — discriminação;
+3. **realizações de ruído** — incerteza estatística condicional.
+
+Referência A para desenvolvimento e calibração. Referência B para avaliação separada da
+sensibilidade à fase, com limiares **congelados**.
+
+Desenvolvimento 100 / calibração 200 / teste final 500 realizações por candidato e nível.
+Total em A: 13 × 5 × 800 = **52.000 observações**.
+
+**Ressalva obrigatória (decisão do mantenedor, 13/12/2026):** 52.000 realizações de ruído
+sobre as mesmas trajetórias medem incerteza estatística, **não generalização**. Nenhum
+relatório pode apresentar esse volume como evidência de generalização para outros
+mecanismos, outras condições iniciais ou outros modelos. Custo computacional medido:
+≈ 28 s com catálogo pré-computado (13.2 ms por simulação completa; 0,54 ms por
+realização de ruído). O fator limitante é o desenho, não o tempo de máquina.
+
+A condição sem ruído (R0) é avaliada deterministicamente; repetições idênticas sem ruído
+não contam como evidência independente.
+
+### 13.8 Não vazamento — por código, não por disciplina
+
+Fluxo: configuração verdadeira → simulador → operador de observação → dados públicos →
+identificador → predição → avaliador independente. A configuração verdadeira chega ao
+avaliador **sem passar pelo identificador**.
+
+Contrato: `identify({ observations, samplingTimes, publicCatalog, calibration })`.
+
+O identificador não pode receber `trueMechanism`, `trueIntensity`, `trueParameters`,
+`hiddenInhibitoryState` ou `groundTruth`. A referência nominal A é conhecimento prévio
+público declarado; o estado oculto daquela execução **não** é.
+
+Testes exigidos:
+- **NV-01** permutar rótulos verdadeiros preservando observações → predições idênticas;
+- **NV-02** alterar só metadados privados de intensidade → predições idênticas;
+- **NV-03** remover/alterar a trajetória de I → identificador funciona igual;
+- **NV-04** executar o identificador em processo separado, com mensagem serializada
+  contendo apenas dados públicos;
+- **NV-05** permutar nomes de arquivo, identificadores e sementes → decisões preservadas;
+- **NV-06** permutar a ordem do catálogo → classe vencedora preservada quando houver
+  separação; empates viram abstenção.
+
+Estes testes são evidência **contra vazamento acidental**. Uma função pura isolada não
+prova ausência absoluta de dependências indevidas, e isso deve constar do relatório.
+
+### 13.9 Etapas experimentais
+
+- **H1-A** — especificação correta (mesmo modelo, mesmo catálogo). Primeira etapa
+  obrigatória; sujeita ao *inverse crime* declarado em 13.1.
+- **H1-B** — independência numérica: gerador e catálogo com integradores distintos.
+- **H1-C** — generalização entre intensidades ausentes da grade.
+- **H1-C2** — mecanismos desconhecidos (τE, τI, wII, simultâneos, discrepância de modelo).
+
+**Contraexemplo obrigatório em H1-C2:** uma redução de θE equivalente a um aumento de b
+tem trajetória estruturalmente idêntica a C1. O sistema **não** deve rejeitá-la como
+desconhecida só porque o rótulo interno é diferente — deve reconhecer a classe de
+equivalência. Isso é a tese central aplicada ao próprio catálogo.
+
+### 13.10 Fase: a variável de confusão descoberta
+
+A e B são fases da mesma órbita (§4.7). Uma observação gerada a partir de B difere de
+candidatos iniciados em A **sem qualquer alteração mecanística**. Isso é uma variável de
+confusão que pode produzir falso positivo em C0.
+
+Experimentos previstos (declarados, **fora do escopo imediato** — decisão do mantenedor):
+- **H1-P1** fase conhecida (referência correta);
+- **H1-P2** fase desconhecida: R_c = min_{k,φ} R_c,k,φ com φ ∈ {A,B};
+- **H1-P3** fase incorretamente especificada (gerador em B, identificador supõe A);
+- **H1-P4** estimar a fase usando apenas a janela [0,200) e identificar em [200,400).
+
+Sinais de alarme a reportar em todos: falsos positivos em C0, confusão entre mecanismos,
+taxa de abstenção, cobertura, risco seletivo e ganho informacional da janela pré-alteração.
+
+### 13.11 Decisões do mantenedor incorporadas (13/12/2026)
+
+1. **Custo:** não há objeção de custo computacional. Medição: ≈ 28 s para 52.000
+   realizações. A primeira objeção da auditoria (inflação de custo) foi **retirada**.
+2. **Mínimo de 59:** entra com a ressalva de 13.6 — vale apenas para zero erros com
+   procedimento congelado.
+3. **H1-P:** entra como experimento futuro **declarado**, não como requisito desta seção.
+
