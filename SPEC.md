@@ -81,6 +81,23 @@ como "a dinâmica do modelo" sem indicar que existe o atrator B."]
 
 Redação vigente (v1.2), baseada em medição independente — ver AUDIT-01 §A-1.
 
+**Redação normativa aprovada pelo revisor independente (REVIEW-02, 13/12/2026):**
+
+> "Para os parâmetros nominais e as condições iniciais investigadas, as simulações
+> apresentam evidência numérica de uma resposta assintótica de período 2T = 200 UT.
+> As referências A e B correspondem a duas fases da mesma órbita periódica, separadas
+> por T = 100 UT. A permanece como referência experimental principal. B será utilizada
+> para avaliar a sensibilidade dos resultados ao deslocamento de fase da dinâmica
+> nominal. Os experimentos realizados não estabelecem unicidade global da órbita,
+> inexistência de outros atratores ou estabilidade global do sistema."
+
+Restrições interpretativas que acompanham essa redação:
+
+- não apresentar A e B como atratores independentes;
+- não apresentar as 236 condições iniciais como prova de unicidade global;
+- **não afirmar bifurcação de duplicação de período** sem investigação paramétrica e
+  análise de estabilidade. Identificar periodicidade 2T não é demonstrar bifurcação.
+
 A varredura de 36 condições iniciais (grade 6 × 6 com valores {0; 0,1; 0,2; 0,3; 0,5; 0,8})
 encontrou **uma única órbita-limite de período 200 UT = 2T**. As contagens 20 e 16 da
 varredura permanecem válidas e reproduzíveis; o que a v1.1 não podia distinguir era que
@@ -205,6 +222,46 @@ A diferença de fase entre condição alterada e referência é circular, em (�
 convenção de sinal deve ser mantida em qualquer reimplementação; invertê-la troca o sinal
 de todas as diferenças.
 
+6.6a Fase indefinida, não resolvida e resolvida (decisão 14, REVIEW-02).
+
+O limiar universal de 10% da potência é **retirado**. Adota-se, combinando as
+alternativas (a) e (c) do parecer:
+
+Seja Z_f = (2/N)Σ(E_n − média) exp(−i2πft_n), A_f = |Z_f|, θ_f = arg(Z_f).
+
+Três situações distintas:
+
+1. **Matematicamente indefinida** — Z_f é exatamente nulo.
+2. **Estatisticamente não resolvida** — a região de confiança de Z_f contém a origem.
+3. **Estatisticamente resolvida** — a região não contém a origem.
+
+Sob ruído gaussiano independente, variância conhecida, amostragem uniforme:
+Var(Re Z_f) = Var(Im Z_f) = 2σ²/N, e o raio de confiança é
+r_α = σ√(2χ²_(2,1−α)/N), que para 95% marginal vale r_0,05 ≈ 3,462σ/√N.
+
+Se A_f ≤ r_α → fase não resolvida. Se A_f > r_α → reportar θ_f com semiabertura
+Δθ = arcsin(r_α/A_f).
+
+**Condições de validade, que limitam o uso:** ruído gaussiano independente,
+frequência fixada a priori (não escolhida a partir dos dados), amostragem regular,
+janela compatível, variância conhecida ou estimada apropriadamente. Não aplicar a
+ruído correlacionado nem a seleção adaptativa de frequência. Inferência simultânea
+sobre vários harmônicos exige declaração de multiplicidade.
+
+Em simulações determinísticas (σ = 0) este critério não se aplica: investiga-se a
+resolução numérica por refinamento do integrador. **Nunca usar σ = 0 para tratar
+resíduo de ponto flutuante como coeficiente cientificamente significativo.**
+
+O vetor (RMS, A(1/(2T)), A(1/T), θ(1/(2T)), θ(1/T)) é preservado e as amplitudes
+são sempre reportadas, mesmo quando as fases não estiverem resolvidas. Não substituir
+silenciosamente uma frequência por outra conforme a amplitude observada.
+
+Exigência de teste correspondente (§6.8): verificar os três casos, não apenas a
+indefinição.
+
+Referência metodológica: Cornelissen, G. (2014), *Cosinor-based rhythmometry*,
+Theoretical Biology and Medical Modelling 11:16.
+
 6.6 Descritor: vetor, não escalar. A medição mostra que **nenhuma fase isolada serve**:
 
 - a fase em 1/(2T) tem 1,32% da potência AC no nominal, de modo que **qualquer limiar de
@@ -223,7 +280,18 @@ na métrica de fase em 1/T é **1,65 × 10⁻⁴ rad** (não 2,53 × 10⁻³ rad
 primeira versão deste adendo; ver AUDIT-01-adendo §2). A ordem do ponto médio é 2, medida
 por refinamento de passo. Regras:
 
-- a produção pode continuar em ponto médio h = 0,2 para **visualização**;
+- **visualização interativa e exploração preliminar:** ponto médio h = 0,2;
+- **referência científica:** RK4 h = 0,01; verificação independente em RK4 h = 0,005;
+- a precisão nominal **não caracteriza** as condições alteradas: medido em C1 k=1,
+  Δfase(1/T) = 1,04e-3 rad, 6,3× o erro nominal. Toda conclusão deve ser verificada
+  também nas condições alteradas;
+- para dois resíduos R₁ < R₂ com erro numérico limitado por ε cada, a ordenação só
+  está garantida se R₂ − R₁ > 2ε. Decisões de abstenção e rejeição próximas do
+  limiar precisam do mesmo teste de estabilidade;
+- **custo corrigido:** o ponto médio faz 2 avaliações de derivada por passo; o RK4
+  faz 4. De h=0,2 para h=0,01 são ~40× mais avaliações, não 20×;
+- catálogo determinístico deve ser pré-computado, evitando reintegração por realização
+  de ruído;
 - toda métrica de fase usada em conclusão deve ser calculada com **RK4 h = 0,01** ou com
   ponto médio e extrapolação de Richardson a partir de h = 0,2 e h = 0,1;
 - qualquer comparação entre séries de passos diferentes deve ser feita **por coordenada

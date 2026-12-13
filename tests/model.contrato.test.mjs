@@ -20,18 +20,30 @@ const maxDiff = (a, b) => Math.max(
   ...a.map((v, i) => Math.abs(v - b[i])),
 );
 
-test('3.1: warmUp() reproduz a constante oficial dentro de 4 ulp', (t) => {
-  // A constante congelada difere de warmUp() em 1,5-2 ulp (AUDIT-01 §A-4).
-  // Este teste impede a troca silenciosa do integrador do aquecimento: com
-  // rk4Step o desvio seria de 3,7e-5, muito acima de 4 ulp.
+// Distância em ULP. ULP(x) = 2^(expoente(x) − 52); Number.EPSILON = 2^-52
+// só coincide com ULP(x) quando x ∈ [1,2). Corrigido conforme REVIEW-02 §B2:
+// a versão anterior media "múltiplos de Number.EPSILON" e os chamava de "ulp",
+// o que subestimava a distância real por um fator de 2^expoente.
+function ulpDistancia(valor, referencia) {
+  const expoente = Math.floor(Math.log2(Math.abs(referencia)));
+  const ulp = 2 ** (expoente - 52);
+  return Math.abs(valor - referencia) / ulp;
+}
+
+test('3.1: warmUp() reproduz a constante oficial dentro de 16 ULP locais', (t) => {
+  // Medido: E = 6 ULP locais, I = 9 ULP locais (coordenadas em [0,25;0,5), ULP = 2^-54).
+  // A tolerância de 16 ULP locais equivale ao antigo 4*Number.EPSILON e é
+  // justificada: absorve diferenças de ordem de operações entre ambientes,
+  // mas um integrador trocado produz 3,7e-5, que é ~10^11 ULP.
   const w = warmUp();
+  const uE = ulpDistancia(w[0], OFFICIAL_INITIAL[0]);
+  const uI = ulpDistancia(w[1], OFFICIAL_INITIAL[1]);
   const d = maxDiff(w, OFFICIAL_INITIAL);
-  const ulps = d / Number.EPSILON;
-  t.diagnostic(`desvio: ${d.toExponential(3)} (${ulps.toFixed(2)} ulp)`);
-  assert.ok(d <= 4 * Number.EPSILON,
-    `warmUp() desviou ${ulps.toFixed(1)} ulp do oficial; integrador trocado?`);
-  // e deve ser MUITO mais próximo que a tolerância de concordância
-  assert.ok(d < 1e-14);
+  t.diagnostic(`desvio: E=${uE.toFixed(2)} ULP, I=${uI.toFixed(2)} ULP (${d.toExponential(3)}; ${(d / Number.EPSILON).toFixed(2)} × Number.EPSILON)`);
+  assert.ok(uE <= 16, `E desviou ${uE.toFixed(1)} ULP locais; integrador trocado?`);
+  assert.ok(uI <= 16, `I desviou ${uI.toFixed(1)} ULP locais; integrador trocado?`);
+  // separação de ordens de grandeza em relação a uma troca de integrador
+  assert.ok(d < 1e-14, 'desvio absoluto incompatível com a mesma implementação');
 });
 
 test('3.2: C1 altera b e produz efeito não nulo, sem agir antes de t=200', (t) => {
@@ -156,4 +168,128 @@ test('3.7: a fixture cobre 2001 amostras e é consistente com os metadados', () 
   assert.deepEqual(fixture.values[0], [...OFFICIAL_INITIAL]);
   assert.equal(fixture.metadata.sample_step_ut, 0.2);
   assert.equal(fixture.metadata.integration_step_ut, 0.01);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// T1d-3 · Mutações sobreviventes identificadas no REVIEW-02 (M10–M13).
+// Cada teste abaixo corresponde a uma mutação que passava nos 21 testes anteriores.
+// ─────────────────────────────────────────────────────────────────────────────
+
+import { derivative, midpointStep } from '../core/model.mjs';
+
+test('4.1: o controle u entra apenas na equação excitatória, com sinal positivo (M10)', (t) => {
+  // Se o sinal de u for invertido, nenhum teste anterior falha: todas as
+  // integrações auditadas usam u = 0. Severidade futura: P0 para H2.
+  const state = [0.2, 0.3];
+  const neg = derivative(state, 0, NOMINAL, -0.5);
+  const neu = derivative(state, 0, NOMINAL, 0);
+  const pos = derivative(state, 0, NOMINAL, 0.5);
+  t.diagnostic(`dE/dt: u=-0,5 ${neg[0].toFixed(9)} | u=0 ${neu[0].toFixed(9)} | u=+0,5 ${pos[0].toFixed(9)}`);
+  assert.ok(neg[0] < neu[0], 'u negativo deveria reduzir dE/dt');
+  assert.ok(neu[0] < pos[0], 'u positivo deveria aumentar dE/dt');
+  assert.equal(neg[1], neu[1], 'u não pode afetar dI/dt');
+  assert.equal(pos[1], neu[1], 'u não pode afetar dI/dt');
+  // monotonicidade em toda a faixa, não só em três pontos
+  let anterior = -Infinity;
+  for (const u of [-1, -0.5, 0, 0.5, 1]) {
+    const d = derivative(state, 0, NOMINAL, u)[0];
+    assert.ok(d > anterior, `dE/dt não monotônica em u=${u}`);
+    anterior = d;
+  }
+});
+
+test('4.2: cada mecanismo altera exatamente um parâmetro (M11)', (t) => {
+  // C1 que alterasse b E P0 teria efeito 2k mas passaria: o teste 3.2 só
+  // verifica b e a existência de efeito. Aqui compara-se o objeto inteiro.
+  for (const k of [0.25, 0.5, 0.75, 1]) {
+    const c1 = alteredParameters(NOMINAL, 'drive', k);
+    assert.deepEqual(c1, { ...NOMINAL, b: NOMINAL.b + k },
+      `C1 k=${k} alterou parâmetro além de b`);
+    const c2 = alteredParameters(NOMINAL, 'inhibition', k);
+    assert.deepEqual(c2, { ...NOMINAL, wEI: NOMINAL.wEI * (1 - 0.45 * k) },
+      `C2 k=${k} alterou parâmetro além de wEI`);
+    const c0 = alteredParameters(NOMINAL, 'reference', 0);
+    assert.deepEqual(c0, { ...NOMINAL }, 'C0 alterou algum parâmetro');
+  }
+  // a intensidade efetiva de C1 é k, não 2k: medir a derivada no instante
+  // da alteração com o parâmetro esperado e com o parâmetro de 2k
+  const s = simulate({ initial: OFFICIAL_INITIAL, mechanism: 'drive', intensity: 0.5 });
+  const estado200 = [s[1000].E, s[1000].I];
+  const correto = midpointStep(estado200, 200, 0.2, { ...NOMINAL, b: NOMINAL.b + 0.5 }, 0);
+  const dobrado = midpointStep(estado200, 200, 0.2, { ...NOMINAL, b: NOMINAL.b + 1.0 }, 0);
+  assert.deepEqual([s[1001].E, s[1001].I], correto, 'simulador não usou b = b0 + k');
+  assert.notDeepEqual([s[1001].E, s[1001].I], dobrado);
+});
+
+test('4.3: wIE e wEE são independentes nas equações (M12)', (t) => {
+  // wIE = wEE = 10 no nominal: a igualdade numérica mascara a troca.
+  // Para C3 (que altera wEE) a troca passaria a alterar dI/dt indevidamente.
+  const state = [0.2, 0.3];
+  const pA = makeParameters({ wIE: 7, wEE: 12 });
+  const pB = makeParameters({ wIE: 7, wEE: 15 });
+  const dA = derivative(state, 0, pA);
+  const dB = derivative(state, 0, pB);
+  t.diagnostic(`wEE 12->15: dE/dt ${dA[0].toFixed(9)} -> ${dB[0].toFixed(9)}; dI/dt ${dA[1].toFixed(9)} -> ${dB[1].toFixed(9)}`);
+  assert.notEqual(dA[0], dB[0], 'wEE deveria afetar dE/dt');
+  assert.equal(dA[1], dB[1], 'wEE NÃO pode afetar dI/dt');
+});
+
+test('4.4: matriz de dependências instantâneas das equações', (t) => {
+  // Propriedade: com estado fixo e fora de saturação, cada parâmetro afeta
+  // exatamente uma equação. Isto é sobre derivadas instantâneas; alterações
+  // propagam-se entre populações ao longo do tempo, o que é esperado.
+  const state = [0.2, 0.3];
+  const base = derivative(state, 0, NOMINAL, 0);
+  const casos = [
+    ['tauE', NOMINAL.tauE * 1.1, [true, false]],
+    ['tauI', NOMINAL.tauI * 1.1, [false, true]],
+    ['wEE', NOMINAL.wEE * 1.1, [true, false]],
+    ['wEI', NOMINAL.wEI * 1.1, [true, false]],
+    ['wIE', NOMINAL.wIE * 1.1, [false, true]],
+    ['wII', NOMINAL.wII * 1.1, [false, true]],
+    ['thetaE', NOMINAL.thetaE + 0.1, [true, false]],
+    ['thetaI', NOMINAL.thetaI + 0.1, [false, true]],
+    ['b', NOMINAL.b + 0.1, [true, false]],
+  ];
+  for (const [nome, valor, afeta] of casos) {
+    const d = derivative(state, 0, makeParameters({ [nome]: valor }), 0);
+    const mudouE = d[0] !== base[0];
+    const mudouI = d[1] !== base[1];
+    assert.equal(mudouE, afeta[0], `${nome}: efeito em dE/dt deveria ser ${afeta[0]}`);
+    assert.equal(mudouI, afeta[1], `${nome}: efeito em dI/dt deveria ser ${afeta[1]}`);
+  }
+  // sinais esperados das influências
+  const maiorE = derivative(state, 0, makeParameters({ wEE: NOMINAL.wEE + 1 }), 0);
+  assert.ok(maiorE[0] > base[0], 'aumentar wEE deveria aumentar dE/dt (estado fora de saturação)');
+  const maiorEI = derivative(state, 0, makeParameters({ wEI: NOMINAL.wEI + 1 }), 0);
+  assert.ok(maiorEI[0] < base[0], 'aumentar wEI deveria reduzir dE/dt');
+  const maiorIE = derivative(state, 0, makeParameters({ wIE: NOMINAL.wIE + 1 }), 0);
+  assert.ok(maiorIE[1] > base[1], 'aumentar wIE deveria aumentar dI/dt');
+  const maiorII = derivative(state, 0, makeParameters({ wII: NOMINAL.wII + 1 }), 0);
+  assert.ok(maiorII[1] < base[1], 'aumentar wII deveria reduzir dI/dt');
+});
+
+test('4.5: o simulador aplica a intensidade correta em todos os passos, não só no primeiro (M13)', (t) => {
+  // C1: b(t) = b0 + k a partir de t=200. Uma implementação que use k^2 apenas
+  // no simulador (com alteredParameters correto) passaria no teste 3.2.
+  for (const k of [0.25, 0.5, 0.75, 1]) {
+    const s = simulate({ initial: OFFICIAL_INITIAL, mechanism: 'drive', intensity: k });
+    const p = { ...NOMINAL, b: NOMINAL.b + k };
+    // verifica três passos distribuídos, não apenas o primeiro
+    for (const n of [1000, 1200, 1800]) {
+      const esperado = midpointStep([s[n].E, s[n].I], n * 0.2, 0.2, p, 0);
+      assert.ok(Math.abs(s[n + 1].E - esperado[0]) < 1e-15,
+        `k=${k} n=${n}: dE/dt não corresponde a b=b0+k`);
+      assert.ok(Math.abs(s[n + 1].I - esperado[1]) < 1e-15,
+        `k=${k} n=${n}: dI/dt não corresponde a b=b0+k`);
+    }
+    // e o mesmo para C2
+    const s2 = simulate({ initial: OFFICIAL_INITIAL, mechanism: 'inhibition', intensity: k });
+    const p2 = { ...NOMINAL, wEI: NOMINAL.wEI * (1 - 0.45 * k) };
+    for (const n of [1000, 1200, 1800]) {
+      const esperado = midpointStep([s2[n].E, s2[n].I], n * 0.2, 0.2, p2, 0);
+      assert.ok(Math.abs(s2[n + 1].E - esperado[0]) < 1e-15,
+        `C2 k=${k} n=${n}: wEI efetivo incorreto`);
+    }
+  }
 });

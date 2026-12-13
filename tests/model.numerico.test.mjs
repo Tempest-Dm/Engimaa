@@ -79,7 +79,68 @@ test('1.2: RK4 tem ordem de convergência 4', (t) => {
   assert.ok(e1 < 1e-8, `erro absoluto do RK4 alto: ${e1}`);
 });
 
-test('1.3: comparação por índice entre grades diferentes seria um erro grosseiro', () => {
+// Contrato de comparação temporal. Segue REVIEW-02 §B4: o teste não deve
+// apenas demonstrar que um algoritmo errado erra, mas proteger uma função
+// efetivamente utilizável pelo sistema de análise.
+function comparaAlinhado(serieA, serieB, { tolerancia = 1e-9 } = {}) {
+  if (!Array.isArray(serieA) || !Array.isArray(serieB)) throw new TypeError('séries inválidas');
+  if (serieA.length === 0 || serieB.length === 0) throw new RangeError('série vazia');
+  for (const s of [serieA, serieB]) {
+    for (let i = 1; i < s.length; i += 1) {
+      if (!(s[i].t > s[i - 1].t)) throw new RangeError('série não ordenada');
+    }
+  }
+  const inicio = Math.max(serieA[0].t, serieB[0].t);
+  const fim = Math.min(serieA.at(-1).t, serieB.at(-1).t);
+  if (!(fim > inicio)) throw new RangeError('séries sem intervalo comum');
+  const passoA = serieA[1].t - serieA[0].t;
+  const passoB = serieB[1].t - serieB[0].t;
+  const passo = Math.max(passoA, passoB);
+  let maior = 0;
+  let n = 0;
+  for (let t = inicio; t <= fim + tolerancia; t += passo) {
+    const encontra = (s) => {
+      const i = Math.round((t - s[0].t) / (s[1].t - s[0].t));
+      const p = s[i];
+      return p && Math.abs(p.t - t) <= tolerancia ? p : null;
+    };
+    const a = encontra(serieA);
+    const b = encontra(serieB);
+    if (!a || !b) continue;
+    maior = Math.max(maior, Math.abs(a.E - b.E), Math.abs(a.I - b.I));
+    n += 1;
+  }
+  if (n === 0) throw new RangeError('nenhum instante comum dentro da tolerância');
+  return { erro: maior, amostras: n };
+}
+
+test('1.3: o contrato de comparação alinhada rejeita grades incompatíveis', () => {
+  const grossa = restrita(simulate({ initial: OFFICIAL_INITIAL, mechanism: 'drive', intensity: 0.25 }));
+  const fina = restrita(simulate({
+    initial: OFFICIAL_INITIAL, mechanism: 'drive', intensity: 0.25, method: 'rk4', h: 0.01,
+  }));
+  // grades compatíveis: o contrato alinha e o erro é pequeno
+  const { erro, amostras } = comparaAlinhado(grossa, fina);
+  assert.ok(amostras >= 1000, `esperava >= 1000 amostras comuns, obteve ${amostras}`);
+  assert.ok(erro < 1e-3, `contrato deveria alinhar corretamente: ${erro}`);
+  // entradas inválidas são rejeitadas, não silenciosamente aceitas
+  assert.throws(() => comparaAlinhado([], fina), RangeError);
+  assert.throws(() => comparaAlinhado(grossa, []), RangeError);
+  const desordenada = [...grossa.slice(0, 10)];
+  [desordenada[3], desordenada[4]] = [desordenada[4], desordenada[3]];
+  assert.throws(() => comparaAlinhado(desordenada, fina), RangeError);
+  // intervalos disjuntos
+  const longe = fina.map((p) => ({ ...p, t: p.t + 10000 }));
+  assert.throws(() => comparaAlinhado(grossa, longe), RangeError);
+  // a comparação por índice, que motivou este teste, seria grosseira
+  let porIndice = 0;
+  for (let i = 0; i < grossa.length; i += 1) {
+    porIndice = Math.max(porIndice, Math.abs(grossa[i].E - fina[i].E));
+  }
+  assert.ok(porIndice > 1e-2, 'comparação por índice deveria produzir erro grosseiro');
+});
+
+test('1.3b: grades de mesmo passo comparam diretamente', () => {
   // Este teste documenta o erro cometido no AUDIT-01 e impede sua repetição.
   const grossa = restrita(simulate({ initial: OFFICIAL_INITIAL, mechanism: 'drive', intensity: 0.25 }));
   const fina = restrita(simulate({
@@ -141,12 +202,57 @@ test('2.1: a órbita nominal tem período 2T e não T', (t) => {
     const [E2, I2] = em(t2);
     return Math.max(Math.abs(E1 - E2), Math.abs(I1 - I2));
   };
-  const d100 = separacao(4000, 4100);
-  const d200 = separacao(4000, 4200);
-  t.diagnostic(`|s(t+T)-s(t)|=${d100.toExponential(3)} |s(t+2T)-s(t)|=${d200.toExponential(4)}`);
+  // Verificação em janela completa após o transiente, não em dois instantes.
+  // D_T = max_{t in W} ||s(t+T) - s(t)||, W = [3800, 4000] (fase 0).
+  let d100 = 0;
+  let d200 = 0;
+  for (let tempo = 3800; tempo <= 4000; tempo += 100) {
+    d100 = Math.max(d100, separacao(tempo, tempo + 100));
+    d200 = Math.max(d200, separacao(tempo, tempo + 200));
+  }
+  t.diagnostic(`max_W |s(t+T)-s(t)|=${d100.toExponential(3)} |s(t+2T)-s(t)|=${d200.toExponential(4)}`);
   assert.ok(d100 > 1e-1, `periodicidade T não deveria valer: ${d100}`);
   assert.ok(d200 < 1e-6, `periodicidade 2T deveria valer: ${d200}`);
-  assert.ok(d100 / d200 > 1e6, 'separação entre T e 2T insuficiente');
+  // comparação multiplicativa: evita divisão por zero quando d200 = 0
+  assert.ok(d100 > 1e6 * d200, 'separação entre T e 2T insuficiente');
+});
+
+// Coeficiente complexo de Fourier de E na janela semiaberta.
+function coeficiente(serie, f) {
+  const w = serie.filter((p) => p.t >= 200 - 1e-9 && p.t < 400 - 1e-9);
+  const N = w.length;
+  const m = w.reduce((acc, p) => acc + p.E, 0) / N;
+  let re = 0;
+  let im = 0;
+  for (const p of w) {
+    const ang = 2 * Math.PI * f * (p.t - 200);
+    re += (p.E - m) * Math.cos(ang);
+    im -= (p.E - m) * Math.sin(ang);
+  }
+  return { re: (2 * re) / N, im: (2 * im) / N };
+}
+
+test('2.3: simetria temporal da órbita 2T: harmônicos pares preservados, ímpares invertidos', (t) => {
+  // Se B(t) = A(t+T), então Z_k^B = exp(i2πf_k T) Z_k^A com f_k = k/(2T),
+  // logo Z_k^B = (-1)^k Z_k^A. Este teste substitui a formulação anterior
+  // (só fase), evitando descontinuidade angular e amplitudes próximas de zero.
+  const T = NOMINAL.T;
+  const A = [...OFFICIAL_INITIAL];
+  const B = warmUp([0.1, 0.1]);
+  const serieA = simulate({ initial: A });
+  const serieB = simulate({ initial: B });
+  for (let k = 1; k <= 4; k += 1) {
+    const f = k / (2 * T);
+    const zA = coeficiente(serieA, f);
+    const zB = coeficiente(serieB, f);
+    const sinal = k % 2 === 0 ? 1 : -1;
+    const ampA = Math.hypot(zA.re, zA.im);
+    const erro = Math.max(Math.abs(zB.re - sinal * zA.re), Math.abs(zB.im - sinal * zA.im));
+    const relativo = erro / ampA;
+    t.diagnostic(`k=${k}: |Z_A|=${ampA.toExponential(3)} rel=${relativo.toExponential(2)}`);
+    assert.ok(relativo < 1e-6,
+      `k=${k}: Z_B deveria ser ${sinal > 0 ? '+' : '-'}Z_A; desvio relativo ${relativo}`);
+  }
 });
 
 test('2.2: B é A deslocado de T, não um regime independente', (t) => {

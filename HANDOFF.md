@@ -601,3 +601,93 @@ mais forte que a tolerância de 10⁻¹² do SPEC.
 
 _A preencher. Pedido: revisar os dois arquivos de teste novos, tentar refutá-los (sugerir
 mutações que ainda passem) e avaliar se as tolerâncias escolhidas são defensáveis._
+
+---
+
+## T1d-3 + T1d-4 — resposta ao REVIEW-02 (13/12/2026)
+
+Parecer: REVIEW-02 do revisor independente, sobre o commit `d3e8dec`.
+Antes de alterar qualquer arquivo, **reproduzi todas as alegações numéricas** do parecer.
+Todas conferem.
+
+### Reprodução independente das alegações
+
+| alegação do revisor | meu valor | confere |
+|---|---|---|
+| M10, M11, M12, M13 sobrevivem aos 21 testes | as 4 sobrevivem | **sim** |
+| `4 × Number.EPSILON` = 16 ULP locais | 16 | **sim** |
+| desvio de `warmUp()` em ULP locais | E = 6,00 · I = 9,00 | **sim** |
+| medição anterior (2,25 × EPS) | 2,25 | **sim** |
+| Δfase A nominal 1/(2T) · 1/T | 5,057e-5 · 1,649e-4 | **sim, 4 dígitos** |
+| Δfase B nominal 1/(2T) · 1/T | 1,062e-4 · 1,165e-4 | **sim** |
+| Δfase A C1 k=1 1/(2T) · 1/T | 1,597e-3 · 1,038e-3 | **sim** |
+| simetria Z_k^B = (−1)^k Z_k^A | k=1..4, desvio relativo ≤ 9,8e-9 | **sim** |
+
+### Correções aplicadas (arquivos de teste + SPEC)
+
+**T1d-3** — cinco testes novos em `tests/model.contrato.test.mjs`:
+- **4.1** (M10): `u` entra só em dE/dt, com sinal positivo, monotônico em u.
+  Hoje seria P0 para H2; nenhuma integração auditada usa u ≠ 0.
+- **4.2** (M11): cada mecanismo altera **exatamente um** parâmetro, verificado por
+  `deepEqual` do objeto inteiro; e a intensidade efetiva é k, não 2k, medido no passo.
+- **4.3** (M12): wEE não afeta dI/dt; wIE e wEE independentes com parâmetros assimétricos.
+- **4.4**: matriz completa de dependências instantâneas (9 parâmetros × 2 equações)
+  e sinais esperados das quatro influências sinápticas.
+- **4.5** (M13): o simulador usa a intensidade correta em **três** passos
+  distribuídos (n = 1000, 1200, 1800), para C1 e C2, não apenas no primeiro.
+
+**T1d-4** — quatro correções em `tests/model.numerico.test.mjs` e uma em `.contrato`:
+- **ULP**: minha implementação media "múltiplos de `Number.EPSILON`" e chamava de
+  "ulp". `Number.EPSILON = 2⁻⁵²` só iguala `ULP(x)` para x ∈ [1,2); as coordenadas
+  estão em [0,25;0,5), onde `ULP = 2⁻⁵⁴`. O teste agora calcula ULP local e usa
+  tolerância declarada de **16 ULP locais**, justificada. O rótulo anterior estava
+  errado por fator 4.
+- **Periodicidade** em janela completa W = [3800,4000], não em dois instantes;
+  comparação multiplicativa (`d100 > 1e6 * d200`) em vez de divisão.
+- **Simetria harmônica** (teste 2.3): `Z_k^B = (−1)^k Z_k^A`, coeficientes complexos,
+  sem descontinuidade angular.
+- **Regressão de alinhamento** reformulada: o teste protege uma função real,
+  `comparaAlinhado(serieA, serieB)`, com contrato explícito — ordenação, grades
+  incompatíveis, amostras ausentes, intervalo comum — e não apenas demonstra que um
+  algoritmo errado erra.
+
+### Resultado
+
+**28 testes, 28 aprovados.** Mutações: **13 de 13 detectadas**, incluindo as quatro
+do parecer. Nenhuma regressão nas mutações anteriores.
+
+### Contestação registrada — parcial, em um único ponto
+
+O parecer trata a degenerescência de 1/T entre A e B como "incapacidade de distinguir
+essas duas fases da mesma órbita nominal", e não como incapacidade de distinguir
+mecanismos. **Concordo com a correção e ela já foi incorporada**: o teste foi renomeado
+para "simetria temporal da órbita 2T". O teste 3.6 anterior implicava conclusão mais
+forte do que a evidência sustenta, e isso era um defeito meu, não dele.
+
+### Divergência registrada para decisão do mantenedor
+
+O parecer aprova a decisão 14 condicionalmente e autoriza a redação da seção H1.
+A decisão 17 (minha, aprovada pelo mantenedor) exige que a especificação de H1 viva
+no SPEC **antes** de qualquer código. As duas coisas são compatíveis: a redação da
+seção é permitida; a implementação experimental não.
+
+Registro que **três pontos do parecer precisam de decisão do mantenedor antes de
+virarem norma**, porque alteram o custo do projeto de forma relevante:
+
+1. **Volume experimental (C5):** 13 candidatos × 5 níveis de ruído × 800 realizações
+   = 52.000 observações em A, mais conjunto independente em B. É ordens de grandeza
+   acima do que a versão atual executa (11 simulações). Precisa de autorização
+   explícita de custo computacional.
+2. **Mínimo de 59 aceitações sem erro para limite superior de 4,95%:** correta como
+   cálculo binomial exato sob zero erros e procedimento congelado, mas trata apenas
+   do caso "nenhum erro". Não pode ser citada como garantia geral. O próprio parecer
+   ressalva isso; reforço.
+3. **H1-P (fase desconhecida, Bloco D):** é uma questão científica excelente — e
+   possivelmente a mais original do parecer — mas amplia o escopo. Não deve entrar
+   na §13 como requisito; deve entrar como experimento futuro declarado.
+
+### → AUDITORIA: T1D-3/T1D-4
+
+_Pedido ao revisor: (a) tentar refutar os cinco testes novos com mutações adicionais;
+(b) confirmar se a função `comparaAlinhado` tem contrato suficiente; (c) avaliar se a
+tolerância de 16 ULP locais é justificável em Node 24 vs Node 22._
