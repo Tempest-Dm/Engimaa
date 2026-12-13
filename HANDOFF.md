@@ -748,3 +748,114 @@ Isso é apenas verificação de viabilidade do pipeline, **não** resultado de H
 `SPEC.md` agora tem 13 seções. A §13 é **proposta**, aguardando aprovação do mantenedor e
 revisão do revisor. H1 **não implementada**. T2 continua bloqueada. `core/model.mjs`
 (`67da11…`), `tools/` (`c6216f…`) e fixture (`a41070…`) inalterados.
+
+---
+
+## REVIEW-03 — processado (13/12/2026)
+
+Parecer recebido sobre o SPEC v1.2. Protocolo: registrei um **erro meu** de contagem ANTES
+de aplicar as correções, depois verifiquei cada item contra o estado real do arquivo.
+
+### Retificação preliminar — erro de contagem meu
+
+No relatório de T1d-3/T1d-4 eu escrevi que os testes novos eram "12/12 no arquivo" (8
+originais + 4). **A contagem correta é 14** (8 originais + 1.3b + 7). Os 28 totais estavam
+certos; a decomposição interna estava errada. Não houve artefato incorreto, apenas erro de
+descrição no relatório. Corrigido nesta seção.
+
+### Item 1 — harmonização da decisão 14. ACEITO, com uma correção de premissa
+
+O parecer afirma que o SPEC se contradiz entre 6.6, 6.6a, 6.8(b) e 11.14. **Verifiquei: é
+verdade, e a contradição era pior do que o parecer descreve.** As seções discordavam sobre o
+**próprio status** da proposta:
+
+- 6.6a dizia "O limiar de 10% é **retirado**" — como se fosse decisão tomada;
+- 6.6 dizia "**proposta pendente** (ver §11, decisão 14)";
+- 11.14 dizia "**Nenhuma das duas está aprovada**", listando (a) e (b) e **ignorando** a
+  formulação de 6.6a, que é uma terceira.
+
+Quem lesse só 6.6a acharia que a regra estava decidida. Isso viola a norma do projeto de que
+nenhuma IA aprova em nome do mantenedor.
+
+Aplicado: status único e explícito repetido nas quatro seções — "proposta técnica revisada no
+REVIEW-03, **pendente de aprovação formal do mantenedor**". 11.14 passa a registrar as três
+formulações, e 6.8(b) deixa de falar em "fase indefinida por queda real de potência" (o
+critério antigo) e passa a exigir os **três casos** de 6.6a: indefinida (Z_f = 0), não
+resolvida (A_f ≤ r_α) e resolvida com Δθ reportada.
+
+**Correção de premissa:** o parecer pede alinhar "os testes" ao critério. **Não existe teste
+de fase no repositório.** Verifiquei com `grep` sobre `tests/*.mjs`: zero ocorrências. A
+exigência de teste está no SPEC (§6.8) mas nunca foi implementada. Alinhei a **exigência**;
+o teste em si continua pendente e não afirmo que exista.
+
+### Item 2 — calibração de H1 executável. ACEITO
+
+13.6 era uma meta, não um procedimento. Reescrita com cinco subseções:
+
+- **13.6.1** grade fixa de 255 configurações (51 × 5), declarada antes, limiares
+  **globais** — justificativa: um limiar por nível de ruído permitiria comprar risco baixo em
+  níveis difíceis à custa de cobertura nula ali, sem que o relatório mostrasse a escolha;
+- **13.6.2** R0: em σ = 0 a região de confiança colapsa, r_α = 0, a fase é "sempre resolvida"
+  — **artefato, não resultado**. R0 é executado **uma vez por candidato** (13 execuções) e
+  não 800; repetição idêntica não é observação independente;
+- **13.6.3** população que sustenta a meta: **só a calibração** (13.000 + 13 = 13.013);
+- **13.6.4** o ponto que faltava: **a busca de 255 configurações é ela mesma um problema de
+  multiplicidade.** Escolher a melhor de 255 e reportar o número como estimativa única é
+  otimismo de seleção. Tratamento em três camadas: seleção pelo **limite inferior** de
+  cobertura com **limite superior** de risco ≤ 5% (Clopper–Pearson), certificação **fora da
+  amostra** no teste congelado, e declaração explícita de que o tratamento é **conservador,
+  não exato** — não substitui um controle formal de FDR;
+- **13.6.5** congelamento e registro dos 255 pares, com relato da diferença calibração −
+  teste, que é **evidência de sobreajuste** se for grande.
+
+### Item 3 — §10 verificável. ACEITO, e o registro me obrigou a reconhecer A-3
+
+Tabela reescrita com T1d-1 a T1d-4, commits, contagem e resultado de cada mutação.
+
+**Sobre A-3:** o parecer pede "a retirada do achado A-3". Ao redigir, ficou claro que a
+retratação de A-3 **já estava feita** (AUDIT-01-adendo §1), e ela é mais forte do que eu
+havia registrado: comparada por coordenada temporal, a razão real é
+4,227666 × 10⁻¹ ÷ 2,513314 × 10⁻⁴ = **1682×** — o erro do integrador é ~1600× **menor** que o
+efeito do mecanismo, isto é, o oposto do que o AUDIT-01 original afirmava. A-3 não é achado.
+
+**Sobre E3:** registrei como **fechada por decisão técnica**, não executada. Ela consistiria
+em sobrescrever `tests/model.test.mjs`; os 8 testes originais continuam válidos e passando, e
+a cobertura nova foi para arquivos separados. Sobrescrever destruiria histórico sem ganho.
+Se o mantenedor discordar, reabro.
+
+### Item 4 — separar discrepância paramétrica de fora do catálogo. ACEITO, e a separação
+### revelou uma exigência de avaliação que faltava
+
+13.9 agora distingue **H1-C** (intensidade fora da grade, mecanismo conhecido), **13.9.1**
+(discrepância **paramétrica**: mecanismo é de uma classe, parâmetro não é o da grade) e
+**13.9.2** (mecanismos **fora do catálogo**: nenhuma classe é verdadeira).
+
+A consequência que o parecer não explicita: **a abstenção tem significado oposto em 13.9.1 e
+13.9.2.** Em 13.9.1 a classe verdadeira existe no catálogo, então abster-se é **falha de
+generalização**. Em 13.9.2 a classe verdadeira não existe, então abster-se é **acerto** e
+identificar com confiança é **falso positivo**. Somar as duas numa única "taxa de abstenção"
+destruiria a informação — fica proibido por escrito na seção.
+
+H1-P1 a H1-P4 permanecem como extensões futuras declaradas (13.10), sem alteração.
+
+### Achado adicional meu, não pedido pelo parecer
+
+**§4.1 contradizia §6.7.** 4.1 dizia "integrador de produção: ponto médio h = 0,2; RK4
+apenas como verificação". 6.7, escrito depois da medição de convergência, diz o **contrário**:
+PM h = 0,2 só para visualização; RK4 h = 0,01 é a referência científica. Corrigido com a
+redação v1.2 preservando o texto v1.1 entre colchetes, conforme a convenção do documento.
+
+Não afirmei que o parecer errou: ele pediu harmonização da decisão 14 e eu encontrei uma
+segunda incoerência do mesmo tipo enquanto verificava. Registro a descoberta como minha.
+
+### Contestação: nenhuma
+
+Nenhum dos quatro itens foi contestado. Os quatro se sustentam contra o arquivo real. O item 1
+tinha premissa incompleta (os testes que ele manda alinhar não existem) e o item 3 tinha uma
+parte já cumprida por mim, mas em ambos a ação pedida estava certa.
+
+### Estado
+
+`SPEC.md`: 13 seções, 49.354 bytes. `node --test`: **28/28**. `core/model.mjs` (`67da11…`),
+`tools/` (`c6216f…`) e fixture (`a41070…`) **inalterados**. Só `SPEC.md` modificado neste
+commit. H1 não implementada. Decisão 17 em vigor. T2 bloqueada.

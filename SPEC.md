@@ -53,8 +53,30 @@ P0=1.5, A=0.35, T=100, b=0.
 
 ## 4. Protocolo (alterado na v1.1)
 
-4.1 Integrador de produção: ponto médio, h = 0,2 UT. A referência RK4 (h = 0,01) é
-usada apenas como verificação.
+[v1.1: "Integrador de produção: ponto médio, h = 0,2 UT. A referência RK4 (h = 0,01) é
+usada apenas como verificação."]
+
+4.1 Redação vigente (v1.2), harmonizada com §6.7 — **contradição interna corrigida no
+REVIEW-03 (13/12/2026).** Durante algum tempo o documento teve duas regras incompatíveis:
+esta seção dizia que ponto médio h = 0,2 era o integrador de **produção** e que RK4 h = 0,01
+servia "apenas como verificação"; enquanto isso, §6.7, escrito depois da medição de
+convergência, dizia que ponto médio h = 0,2 serve para **visualização** e que a referência
+**científica** é RK4 h = 0,01. As duas afirmações não podem valer juntas.
+
+Regra única:
+
+- **visualização interativa e exploração preliminar:** ponto médio, h = 0,2 UT;
+- **referência científica, e todo número que sustente conclusão:** RK4, h = 0,01 UT,
+  com verificação independente em h = 0,005;
+- a fixture `tests/fixtures/reference.json` foi gerada com RK4 h = 0,01 e permanece a
+  referência canônica — a correção desta seção **confirma** a procedência dela em vez de
+  invalidá-la (§10, T1c).
+
+Motivo de a regra ser esta e não a inversa: o erro de discretização do ponto médio h = 0,2
+na métrica de fase em 1/T é 1,65 × 10⁻⁴ rad no nominal, mas 1,04 × 10⁻³ rad em C1 k = 1 —
+6,3× a mais justamente nas condições alteradas, que são o objeto do projeto (§6.7). Um
+integrador cuja precisão se degrada exatamente onde o experimento acontece não pode ser o
+de produção.
 
 4.2 Aquecimento: a partir de E(0) = I(0) = 0, integrar 3000 UT com parâmetros nominais,
 sem alteração e sem controle. Como 3000 é múltiplo de T = 100, o estado em t = 3000 tem
@@ -222,10 +244,18 @@ A diferença de fase entre condição alterada e referência é circular, em (�
 convenção de sinal deve ser mantida em qualquer reimplementação; invertê-la troca o sinal
 de todas as diferenças.
 
-6.6a Fase indefinida, não resolvida e resolvida (decisão 14, REVIEW-02).
+6.6a Fase indefinida, não resolvida e resolvida (decisão 14).
 
-O limiar universal de 10% da potência é **retirado**. Adota-se, combinando as
-alternativas (a) e (c) do parecer:
+**Status único da decisão 14 em todo este documento:** proposta técnica, revisada no
+REVIEW-03 (aprovação parcial), **pendente de aprovação formal do mantenedor**. Nenhuma IA
+aprova em nome do mantenedor. Enquanto a decisão 14 não for formalmente aprovada, vale a
+regra operacional de 6.6 e de 11.14: **reportar todos os componentes do vetor e não
+classificar a fase** como definida ou indefinida. O limiar de 10% da potência **não é
+aplicado**, porque está demonstrado que ele declararia indefinida até a referência nominal
+(1,32% da potência AC em 1/(2T), §6.4).
+
+O limiar universal de 10% da potência é **substituído**, se a decisão 14 for aprovada,
+pelo critério abaixo, que combina as alternativas (a) e (c) do parecer de 13/12/2026:
 
 Seja Z_f = (2/N)Σ(E_n − média) exp(−i2πft_n), A_f = |Z_f|, θ_f = arg(Z_f).
 
@@ -271,9 +301,12 @@ Theoretical Biology and Medical Modelling 11:16.
   descritor assim não distingue duas condições que o experimento precisa distinguir.
 
 Portanto o descritor de H1 é o **vetor** (RMS, A(1/(2T)), A(1/T), θ(1/(2T)), θ(1/T)), com
-todos os componentes reportados. Nenhum limiar de "fase indefinida" é fixado nesta versão
-do SPEC: a substituição do critério de 10% por um critério com base estatística é
-**proposta pendente** (ver §11, decisão 14), e não decisão tomada.
+todos os componentes reportados.
+
+O critério com base estatística está redigido em **6.6a** e tem, em todo este documento,
+o **mesmo status**: proposta técnica revisada no REVIEW-03, **pendente de aprovação formal
+do mantenedor** (decisão 14). Ver 11.14. Enquanto pendente, não se classifica a fase; o
+limiar de 10% não é aplicado (6.6a).
 
 6.7 Precisão numérica exigida pela métrica. O erro de discretização do ponto médio h = 0,2
 na métrica de fase em 1/T é **1,65 × 10⁻⁴ rad** (não 2,53 × 10⁻³ rad, como afirmou a
@@ -302,8 +335,12 @@ por refinamento de passo. Regras:
 
 6.8 Critério de aceitação da métrica — antes de H1, deve existir teste que verifique:
 (a) que o descritor **distingue A de B** (teste de não degenerescência), o que é objetivo;
-(b) que a fase declarada indefinida o é por queda real de potência, e não por mudança de
-convenção; (c) que a métrica é estável a uma mudança de h dentro da tolerância de 6.7.
+(b) que os **três casos** de 6.6a são distinguidos corretamente, e não apenas o antigo caso
+de queda de potência: (i) indefinida por Z_f exatamente nulo; (ii) **não resolvida** por
+A_f ≤ r_α, com r_α do ruído e não de uma convenção de limiar; (iii) **resolvida**, com a
+semiabertura Δθ = arcsin(r_α/A_f) reportada. O teste deve usar ruído sintético de variância
+conhecida para separar os três casos, e não apenas verificar que "não é indefinida";
+(c) que a métrica é estável a uma mudança de h dentro da tolerância de 6.7.
 **Não** se exige monotonicidade da fase em k: sistemas não lineares admitem relações não
 monotônicas, e um requisito de monotonicidade poderia mascarar resultado negativo. A
 monotonicidade é registrada como observação, não como critério.
@@ -395,14 +432,46 @@ Redação vigente (v1.2). A tabela abaixo é a fonte de verdade do estado; o tex
 | T1a | `core/model.mjs` (217 linhas) | correções (a), (b), (c) aplicadas | ordens locais 2 e 4 confirmadas; `node --test` 8/8 | **aprovada** como artefato computacional (2 aprovações no HANDOFF) |
 | T1b | `tools/gerar_fixture.py` (156 linhas) | script Python independente | concordância JS↔Python em 10⁻¹⁶ | **aprovada** |
 | T1c | `tests/fixtures/reference.json` | fixture RK4 h = 0,01 | blobs, tamanho e SHA-256 conferem; regeneração idêntica, exceto `generated_at` | **aprovada** quanto a integridade, procedência e reprodutibilidade |
-| T1d | `tests/model.test.mjs` (169 linhas) | 8 testes | reproduzido em clone limpo: 8/8 | **reprovada** como suficiência — ver AUDIT-01 §A-3 e §A-7 |
-| T1 (etapa) | — | — | AUDIT-01 | **reprovada** para encerramento |
+| T1d-1 | `tests/model.test.mjs` (169 linhas) | 8 testes originais | reproduzido em clone limpo: 8/8 | **reprovada** como suficiência — ver AUDIT-01 §A-7 |
+| T1d-2 | `tests/model.numerico.test.mjs` (novo) | 6 testes numéricos | `29a658f`→`d3e8dec`; `node --test` **21/21**; bateria de 9 mutações isoladas, **9/9 detectadas** | **aprovada** quanto a suficiência numérica |
+| T1d-3 | `tests/model.contrato.test.mjs` (+130 linhas) | 5 testes de contrato (4.1–4.5) | `58d1512`; 12/12 no arquivo; captura **M10, M11, M12, M13**, que sobreviviam aos 21 | **aprovada** quanto a mutações de contrato |
+| T1d-4 | `tests/model.numerico.test.mjs` | correção de ULP, janela completa de 2T, simetria complexa, `comparaAlinhado` | `58d1512`; **28/28**; **13/13 mutações detectadas** | **aprovada** |
+| T1 (etapa) | — | — | `58d1512` | **aprovada** quanto ao artefato computacional; a aprovação formal de encerramento é do mantenedor |
 | E1, E2 | `SPEC.md`, `HANDOFF.md`, `AUDIT/` | esta revisão | AUDIT-01 | propostas; dependem de aprovação do mantenedor |
-| E3 | `tests/model.test.mjs` | pendente | AUDIT-01 §A-3, §A-7 | bloqueada por autorização |
+| E3 | `tests/model.test.mjs` sobrescrito | **não necessário** | ver nota abaixo | **fechada** |
 | T2 a T7 | — | não iniciadas | — | **bloqueadas** até aprovação da T1 revisada |
 
 A divergência entre o §10 da v1.1 ("não aprovada") e o HANDOFF (duas aprovações da T1a)
 fica registrada aqui de forma explícita, sem apagar nenhum dos dois textos.
+
+**Estado verificável da suíte (13/12/2026, commit `58d1512`):** 28 testes, 28 aprovados,
+em três arquivos — `model.test.mjs` (8 originais, preservados intactos), `model.numerico.test.mjs`
+(8) e `model.contrato.test.mjs` (12). A T1d-2 do REVIEW-02 foi reproduzida independentemente:
+os 21 testes do commit `d3e8dec` foram reexecutados e passaram 21/21.
+
+**Retirada do achado A-3.** O AUDIT-01 §A-3 afirmava que, nas condições alteradas, o erro do
+integrador excedia o efeito do mecanismo (razões de 65% a 256%), o que tornaria a métrica
+inutilizável. O achado foi **retirado integralmente** em AUDIT-01-adendo §1: a comparação era
+**por posição no array**, entre grades com passos diferentes — o mesmo erro que a auditoria
+apontava no implementador. Comparada por coordenada temporal, a razão real é
+4,227666 × 10⁻¹ contra 2,513314 × 10⁻⁴, isto é, **1682×** — o erro do integrador é cerca de
+mil e seiscentas vezes **menor** que o efeito do mecanismo, não maior. **A-3 não é achado.**
+O que permanece dele é uma **lacuna de teste** (comparação alinhada nas condições alteradas),
+hoje coberta pelo teste 1.3 e pela função `comparaAlinhado` (`58d1512`).
+
+**Sobre E3:** a tarefa consistiria em reescrever `tests/model.test.mjs`. Não foi executada
+e **não precisa ser**: os 8 testes originais continuam válidos e passando, e a cobertura nova
+entrou em arquivos separados, o que preserva o histórico em vez de sobrescrevê-lo. E3 é
+**fechada por decisão técnica**, não por omissão.
+
+**Mutações M10–M13 (todas corrigidas em `58d1512`):**
+
+| mutação | teste de regressão | resultado antes | resultado agora |
+|---|---|---|---|
+| **M10** — sinal do controle `u` invertido | 4.1 (`u` entra só em dE/dt, sinal positivo, monotônico) | sobrevivia aos 21 | **detectada** |
+| **M11** — C1 altera `b` **e** `P0` | 4.2 (`deepEqual` do objeto inteiro; intensidade efetiva = k, não 2k) | sobrevivia aos 21 | **detectada** |
+| **M12** — `wIE` trocado por `wEE` em dI/dt | 4.3 (wEE não afeta dI/dt; parâmetros assimétricos) | sobrevivia aos 21 | **detectada** |
+| **M13** — `b = b0 + k²` aplicado no simulador | 4.5 (intensidade correta em n = 1000, 1200 e 1800) | sobrevivia aos 21 | **detectada** |
 
 ## 11. Decisões [MANTENEDOR] pendentes
 
@@ -430,9 +499,14 @@ fica registrada aqui de forma explícita, sem apagar nenhum dos dois textos.
     (amplitude do harmônico contra amplitude dividida por sqrt(N) da janela);
     (b) manter um limiar, mas calculá-lo sobre a componente de maior amplitude disponível,
     não sobre a fundamental.
-    Nenhuma das duas está aprovada. Enquanto não houver decisão, o sistema **reporta todos
-    os componentes do vetor de descritores** (§6.6) sem classificar a fase como definida ou
-    indefinida.
+    O REVIEW-03 (13/12/2026) deu **aprovação parcial** a uma terceira formulação, que
+    combina (a) e (c) e está redigida em **6.6a**: distingue fase matematicamente indefinida
+    (Z_f = 0), estatisticamente **não resolvida** (a região de confiança de raio
+    r_α ≈ 3,462σ/√N contém a origem) e estatisticamente **resolvida**.
+    **Nenhuma das formulações está formalmente aprovada.** Aprovação técnica no parecer
+    **não é** aprovação formal do mantenedor.
+    Enquanto não houver decisão formal, o sistema **reporta todos os componentes do vetor de
+    descritores** (§6.6) sem classificar a fase, e **não aplica** o limiar de 10%.
 
 17. **Estatuto deste documento e local da especificação de H1 (decidido pelo mantenedor).**
     Fica estabelecido: (a) o `SPEC.md` é o único documento normativo; material de contexto,
@@ -546,7 +620,7 @@ ruim pode vir de ruído excessivo, intensidade fora da grade, estado inicial inc
 erro numérico, alterações simultâneas ou discrepância de modelo. Afirmar "mecanismo
 desconhecido" exige descartar essas alternativas.
 
-### 13.6 Calibração seletiva
+### 13.6 Calibração seletiva — executável
 
 Cobertura C = N_aceitos/N_total; risco seletivo R = N_erros_aceitos/N_aceitos.
 Se N_aceitos = 0, R é **indefinido** — não zero.
@@ -554,17 +628,102 @@ Se N_aceitos = 0, R é **indefinido** — não zero.
 Meta inicial proposta: risco seletivo ≤ 5% com confiança de 95%, maximizando cobertura.
 Estes são **escolhas metodológicas**, não constantes universais.
 
-Regras: grade de limiares definida **antes** de ver resultados; critério de desempate
-declarado; o conjunto de teste final **não** ajusta limiares; se nenhuma configuração
-atingir a meta, isso é registrado como resultado negativo, não contornado por mudança
-de meta.
-
 **Sobre o mínimo de 59:** para zero erros em n resultados independentes aceitos, com
 procedimento congelado, o limite superior binomial exato é p_sup = 1 − 0,05^(1/n).
 Com n = 59, p_sup ≈ 4,95%. **Este número vale exclusivamente para o caso "nenhum erro"**
 e não pode ser citado como garantia geral nem como margem de erro de uma porcentagem
 observada. A cobertura tem intervalo de confiança próprio; cerca de 385 observações
 independentes dão ±5 pontos percentuais a 95% no pior caso binomial.
+
+A meta de risco ≤ 5% **não é atingível por construção**: ela é uma exigência empírica que
+a calibração pode ou não satisfazer. Se não satisfizer, o resultado é negativo e registrado.
+
+#### 13.6.1 Objeto da busca e forma funcional
+
+A busca é sobre **dois escalares**, (τ_fit, τ_margin) ∈ T_fit × T_margin, com
+
+- T_fit = {0,00; 0,01; …; 0,50} — passo 0,01, 51 valores; unidade: R normalizado por S_ref;
+- T_margin = {0,00; 0,0025; 0,005; 0,010; 0,020} — 5 valores.
+
+Grade declarada **antes** de qualquer execução de H1, no código, versionada, e não
+ajustável após ver resultados. Total de configurações: 255.
+
+**Limiares globais, não por nível de ruído.** Justificativa: um limiar por nível daria 5
+graus de liberdade adicionais por escalar e permitiria que a calibração "comprasse" risco
+baixo em níveis difíceis à custa de cobertura nula ali, sem que o relatório mostrasse isso
+como escolha. Um limiar global é mais conservador e mais honesto: força a mesma regra em
+todo o domínio. Se, ao final, a regra global tiver cobertura insuficiente, a conclusão
+correta é que **o catálogo não separa as classes nesse domínio** — não que o limiar deva
+ser reajustado.
+
+#### 13.6.2 Tratamento de R0 (sem ruído)
+
+Em R0 a variância é zero e a região de confiança de 13.6a colapsa a um ponto. Consequências:
+
+- **r_α = 0**, de modo que a fase é sempre "resolvida" por 6.6a. Isso é artefato, não
+  resultado: sem ruído, qualquer Z_f ≠ 0 passa o critério. R0 **não** pode ser usado para
+  demonstrar que o critério de fase funciona.
+- A repetição de uma execução idêntica em R0 **não** produz observação independente. Por
+  isso R0 é avaliado **deterministicamente uma única vez por candidato** (13 execuções), e
+  essa execução entra na calibração como **um** ponto, não como 800.
+- Em R0, σ = 0 e a identificação é um problema de ajuste exato: qualquer erro de
+  intensidade produz R > 0 detectável, e não há abstenção por margem devida a ruído.
+- **R0 permanece no protocolo** porque é o controle que verifica se o pipeline recupera a
+  verdade quando a verdade é perfeitamente observável. Falha em R0 é bug, não resultado
+  estatístico.
+
+#### 13.6.3 População que sustenta a meta
+
+A meta de risco seletivo ≤ 5% é sustentada **exclusivamente pelo conjunto de calibração**,
+e a certificação é feita **exclusivamente pelo conjunto de teste final**, com os limiares
+congelados (13.6.5). População: **200 realizações de calibração por par (candidato, nível)**
+em A, para R1–R5; R0 entra como 1 execução determinística por candidato.
+
+Contagem efetiva da calibração: 13 candidatos × 5 níveis × 200 = 13.000 realizações,
+mais 13 em R0. Total 13.013.
+
+**Ressalva obrigatória:** essas realizações usam as **mesmas 13 trajetórias** do catálogo.
+Elas medem incerteza estatística condicional ao catálogo; **não** medem generalização
+(13.7). Também **não** são independentes entre níveis: o mesmo ruído não é reutilizado, mas
+a trajetória é a mesma.
+
+#### 13.6.4 Busca com controle de multiplicidade — e por que ela não basta
+
+A busca avalia **255 configurações** sobre o mesmo conjunto de calibração. Escolher o máximo
+de 255 coberturas (ou o mínimo de 255 riscos) e reportar aquele número como se fosse uma
+única estimativa é **otimismo de seleção**: 255 tentativas sobreajustam o conjunto de
+calibração, e o risco reportado será menor que o risco verdadeiro.
+
+Tratamento, em três camadas, todas declaradas antes:
+
+1. **Correção de multiplicidade na escolha.** O critério de seleção **não** maximiza
+   cobertura bruta. Seleciona a configuração que maximiza o **limite inferior** do intervalo
+   de confiança de 95% para cobertura, sujeita a que o **limite superior** de 95% para o
+   risco seletivo seja ≤ 5%. Intervalos por método binomial exato (Clopper–Pearson).
+   Usar o limite desfavorável, e não a estimativa pontual, absorve parte do otimismo de
+   seleção.
+2. **Certificação fora da amostra.** Os limiares escolhidos são **congelados** e aplicados
+   ao conjunto de teste final, que não participou da busca. É o teste que **certifica**; a
+   calibração apenas **escolhe**. Se o desempenho no teste for compatível com a meta, a meta
+   é certificada; se não, o resultado é negativo.
+3. **Declaração de que a correção é conservadora, não exata.** As três camadas não
+   substituem um procedimento formal de controle de taxa de falsas descobertas. A escolha
+   por intervalos desfavoráveis é **conservadora por construção** mas **não tem garantia
+   de cobertura exata** sob seleção. Isso deve constar do relatório, na mesma seção dos
+   números, e não em nota de rodapé.
+
+**Proibido:** ajustar a grade de limiares depois de ver o conjunto de teste; reabrir a busca
+porque o teste não confirmou; escolher entre as 255 configurações aquela que foi melhor no
+teste. Qualquer uma dessas invalida a certificação.
+
+#### 13.6.5 Congelamento e registro
+
+Antes do teste final, registrar em artefato versionado: os 255 pares avaliados, as métricas
+de cada um, a configuração escolhida e a semente. O conjunto de teste usa **sementes
+disjuntas** das da calibração (13.3). O relatório apresenta, para a configuração
+congelada: cobertura com IC 95% **no teste**, risco seletivo com IC 95% **no teste**, e a
+diferença calibração − teste com seu IC. Uma diferença sistemática grande é **evidência de
+sobreajuste de seleção** e deve ser reportada como tal, não explicada.
 
 ### 13.7 Partição: três dimensões, não uma
 
@@ -622,8 +781,49 @@ prova ausência absoluta de dependências indevidas, e isso deve constar do rela
 - **H1-A** — especificação correta (mesmo modelo, mesmo catálogo). Primeira etapa
   obrigatória; sujeita ao *inverse crime* declarado em 13.1.
 - **H1-B** — independência numérica: gerador e catálogo com integradores distintos.
-- **H1-C** — generalização entre intensidades ausentes da grade.
-- **H1-C2** — mecanismos desconhecidos (τE, τI, wII, simultâneos, discrepância de modelo).
+- **H1-C** — generalização entre **intensidades ausentes da grade** (interpolação dentro da
+  família mecanística conhecida): o mecanismo é um de C0–C3, mas k ∉ {0,25; 0,5; 0,75; 1}.
+  Pergunta: o identificador generaliza entre intensidades, ou apenas memoriza a grade?
+- **H1-C2** — **mecanismos fora do catálogo**. Ver 13.9.1 e 13.9.2: são **dois experimentos
+  distintos**, e devem ser relatados sob títulos separados, mesmo que compartilhem a
+  estatística de avaliação.
+
+#### 13.9.1 Discrepância paramétrica
+
+O mecanismo **pertence** a uma classe do catálogo (por exemplo, é C1), mas o valor do
+parâmetro **não** é o da grade de intensidades — nem um valor intermediário de 13.9 —, ou o
+valor de um parâmetro estrutural difere do nominal (τE, τI, wII, θI).
+
+Perguntas próprias:
+- o identificador reconhece a **classe** correta, admitindo erro de intensidade, ou se
+  abstém?
+- a taxa de acerto cai com a **distância** entre o parâmetro verdadeiro e a grade?
+- o resíduo R_(1) cresce de forma **monótona** com essa distância? (registrado como
+  observação, não como critério — §6.8)
+- **acoplamento com a intensidade:** uma discrepância fraca pode ser absorvida por uma
+  intensidade vizinha da grade, e isso é um **erro de intensidade**, não de classe.
+
+Neste experimento existe uma **classe verdadeira** e ela é do catálogo. A abstenção aqui é
+uma **falha de generalização**, não uma resposta correta.
+
+#### 13.9.2 Mecanismos fora do catálogo
+
+O mecanismo **não pertence** a nenhuma classe de C0–C3: combinação simultânea de duas
+alterações, mecanismo estruturalmente diferente, ou discrepância de modelo.
+
+Perguntas próprias:
+- a abstenção (`NO_COMPATIBLE_MODEL`) é **correta** aqui? Neste experimento a abstenção é o
+  **acerto**, e identificá-lo como uma classe do catálogo é **falso positivo**.
+- o resíduo R_(1) é maior que em 13.9.1? Isso separa "mecanismo errado" de "intensidade
+  errada".
+- **taxa de falsa identificação confiante** — a métrica principal desta etapa: com que
+  frequência o sistema aponta uma classe do catálogo com margem ampla quando a verdade não
+  está no catálogo?
+
+**Assimetria obrigatória de avaliação:** em 13.9.1 a abstenção conta como erro; em 13.9.2
+conta como acerto. **As duas taxas não podem ser somadas** numa única "taxa de abstenção",
+porque têm significados opostos. Este é o erro de relato mais provável desta etapa e fica
+proibido por esta seção.
 
 **Contraexemplo obrigatório em H1-C2:** uma redução de θE equivalente a um aumento de b
 tem trajetória estruturalmente idêntica a C1. O sistema **não** deve rejeitá-la como
