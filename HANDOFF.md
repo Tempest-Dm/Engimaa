@@ -951,3 +951,55 @@ com confiança.
 `tools/` e fixture **inalterados**. Dois arquivos neste commit: `SPEC.md`, `HANDOFF.md`, mais
 `tests/model.numerico.test.mjs` (correção do 1.3b). H1 não implementada. Decisão 17 em vigor.
 Pendências do mantenedor preservadas: decisões 13, 14, 15, 17 e a ratificação de E3.
+
+---
+
+## Decisões do mantenedor — 13/12/2026
+
+### Decisão 13 — APROVADA
+
+Palavras do mantenedor: **"A e B são duas fases da mesma órbita periódica nominal"**.
+
+Transcritas no §11, item 13, junto com cinco consequências normativas: A é referência
+oficial; B é referência de fase e **não** é segundo atrator; **não se afirma unicidade
+global**; **não se afirma bifurcação de duplicação de período** sem estudo paramétrico; e a
+aprovação **não** aprova a §13 do SPEC.
+
+**Desambiguação registrada (novo item 18 do §11).** O número 13 designa duas coisas distintas
+neste documento — a **decisão 13** (§11, agora aprovada) e a **§13 do SPEC** (especificação de
+H1, ainda proposta). A aprovação de uma **não** aprova a outra. O item existe para que a
+pergunta seja feita antes da confusão, não depois.
+
+**O qualificativo "nominal" foi registrado como normativo.** O mantenedor escreveu "órbita
+periódica **nominal**". Isso restringe a aprovação aos parâmetros nominais e **exclui** as
+condições alteradas C1, C2, C3. É mais conservador do que a redação vigente da §4.7, que não
+trazia o qualificativo; onde as duas divergirem, vale a aprovação. Coerente com §6.7 (a
+precisão nominal não caracteriza as condições alteradas). Consequência prática: a existência,
+o período e a estrutura de fases em C1/C2/C3 **não** estão cobertos por esta aprovação e
+precisam de verificação própria.
+
+### Decisão 14 — mantida PENDENTE
+
+Mantenedor: "ainda estou pensando". Nada muda. A regra operacional de 11.14 continua: reportar
+o vetor de descritores **sem classificar** a fase, e **não aplicar** o limiar de 10%. O teste
+dos três estados continua **não escrito** e nomeado como lacuna em 6.6a e 6.8(b). O
+laboratório H1 **não depende** desta decisão e pode ser construído.
+
+### E3 — FECHADA POR RATIFICAÇÃO
+
+Mantenedor ratificou o fechamento como "cumprida por outro meio", com o pedido explícito de
+registrar no SPEC que a cobertura veio dos testes numéricos e de contrato, que os oito testes
+originais permaneceram intactos e que a suíte passou 28/28 no commit `a2cd680`, conforme
+reprodução do REVIEW-04.
+
+Registrado em §10, na tabela e no texto. **Removida toda menção a "pendente de ratificação"**
+(verificado por grep: zero ocorrências). `tests/model.test.mjs` permanece preservado.
+
+Nota acrescentada: qualquer decisão futura de sobrescrever `tests/model.test.mjs` é tarefa
+**nova** e precisa de autorização própria — o fechamento de E3 não a autoriza nem a sugere.
+
+### Estado
+
+`SPEC.md`: 13 seções, 61.1 kB. Suíte: **28/28** (8 + 8 + 12). `core/model.mjs`, `tools/` e
+fixture inalterados. Pendência que resta para o laboratório H1: **aprovação da §13 do SPEC**
+(decisão 17 em vigor). A decisão 14 pode continuar pendente sem bloquear.

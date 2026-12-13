@@ -453,7 +453,7 @@ Redação vigente (v1.2). A tabela abaixo é a fonte de verdade do estado; o tex
 | T1d-4 | `tests/model.numerico.test.mjs` | correção de ULP, janela completa de 2T, simetria complexa, `comparaAlinhado` | `58d1512`; **28/28**; **13/13 mutações detectadas** | **aprovada** |
 | T1 (etapa) | — | — | `58d1512` | **aprovada** quanto ao artefato computacional; a aprovação formal de encerramento é do mantenedor |
 | E1, E2 | `SPEC.md`, `HANDOFF.md`, `AUDIT/` | esta revisão | AUDIT-01 | propostas; dependem de aprovação do mantenedor |
-| E3 | `tests/model.test.mjs` sobrescrito | **não necessário** | ver nota abaixo | **fechada** |
+| E3 | `tests/model.test.mjs` sobrescrito | **não executada — desnecessária** | cobertura entregue em `model.numerico` (8) + `model.contrato` (12); 8 originais intactos; `a2cd680` 28/28 | **FECHADA por ratificação do mantenedor (13/12/2026)** |
 | T2 a T7 | — | não iniciadas | — | **bloqueadas** até aprovação da T1 revisada |
 
 A divergência entre o §10 da v1.1 ("não aprovada") e o HANDOFF (duas aprovações da T1a)
@@ -494,14 +494,21 @@ sobre isso — ele mede um método de comparação errado, não a qualidade do i
 Ambos os números estão agora fixados em teste (`tests/model.numerico.test.mjs`, 1.3b), para
 que nenhuma redação futura volte a trocá-los.
 
-**Sobre E3 (REVIEW-04, item 2).** A tarefa consistiria em reescrever
-`tests/model.test.mjs`. Não foi executada e é **substituída** pela cobertura em arquivos
-separados: os 8 testes originais permanecem válidos e passando, e a cobertura nova entrou em
-`model.numerico.test.mjs` e `model.contrato.test.mjs`, o que preserva o histórico em vez de
-sobrescrevê-lo. A substituição é uma **decisão técnica desta auditoria e está sujeita à
-ratificação do mantenedor**: se ele preferir a E3 executada, ela é reaberta. Até a
-ratificação, o estado correto é "coberta por outro meio, pendente de ratificação" — não
-"fechada".
+**Sobre E3 — FECHADA POR RATIFICAÇÃO DO MANTENEDOR (13/12/2026).**
+
+A tarefa consistiria em reescrever `tests/model.test.mjs`. **Não foi executada**, e o
+mantenedor **ratificou o fechamento como cumprida por outro meio**. Registro normativo:
+
+- a cobertura da E3 foi **entregue** por `tests/model.numerico.test.mjs` (8 testes) e
+  `tests/model.contrato.test.mjs` (12 testes), em **arquivos separados**;
+- os **oito testes originais** de `tests/model.test.mjs` permaneceram **intactos**;
+- a suíte passou **28/28** no commit `a2cd680`, conforme reprodução independente do
+  REVIEW-04 (8 originais + 8 numéricos + 12 de contrato);
+- `tests/model.test.mjs` **permanece preservado** e não deve ser sobrescrito.
+
+**E3 está fechada.** Não há pendência de ratificação. Qualquer decisão futura de
+sobrescrever `tests/model.test.mjs` é uma tarefa **nova** e precisa de autorização própria —
+o fechamento de E3 não autoriza nem sugere essa reescrita.
 
 **Mutações M10–M13 (todas corrigidas em `58d1512`):**
 
@@ -531,6 +538,38 @@ ratificação, o estado correto é "coberta por outro meio, pendente de ratifica
     outros atratores no espaço de estados é questão aberta (§4.9). A hipótese de trabalho é
     uma única órbita; a afirmação de unicidade global não é feita.
 
+    > **APROVADA PELO MANTENEDOR em 13/12/2026.** Palavras do mantenedor: *"A e B são duas
+    > fases da mesma órbita periódica nominal."*
+    >
+    > Consequências normativas, em vigor a partir desta aprovação:
+    >
+    > 1. **A é a referência oficial** de todos os experimentos (§4.7, §13.2, §13.7).
+    > 2. **B é referência de fase**, deslocada de T = 100 UT, usada para verificar
+    >    sensibilidade ao deslocamento de fase. **B não é um segundo atrator** e não pode ser
+    >    apresentado como tal em nenhum texto, figura, painel ou apresentação.
+    > 3. **Não se afirma unicidade global** do atrator. A aprovação recai sobre a relação
+    >    entre A e B, **não** sobre a inexistência de outros regimes. A questão permanece
+    >    aberta (§4.9).
+    > 4. **Não se afirma bifurcação de duplicação de período** sem estudo paramétrico e
+    >    análise de estabilidade. Identificar período 2T não é demonstrar bifurcação
+    >    (§12).
+    > 5. Esta aprovação **não** aprova a §13 deste documento. A §13 é a especificação de H1
+    >    e tem estatuto próprio: **proposta, pendente** (ver nota de desambiguação ao final
+    >    desta seção).
+    >
+    > **Sobre a palavra "nominal" na aprovação.** O mantenedor escreveu "órbita periódica
+    > **nominal**", e o qualificativo é normativo, não decorativo. A aprovação vale para os
+    > **parâmetros nominais** (τE = 10, τI = 20, wEE = wEI = wIE = 10, wII = 2, θE = 2,5,
+    > θI = 3, P0 = 1,5, A = 0,35, T = 100, b = 0). **Não** se estende às condições alteradas
+    > C1, C2, C3, nem a outras regiões do espaço de parâmetros. Nessas condições a existência,
+    > o período e a estrutura de fases devem ser verificados à parte, e o resultado não pode
+    > ser inferido do nominal. Isso está de acordo com §6.7 (a precisão nominal não caracteriza
+    > as condições alteradas) e é mais conservador do que a redação da §4.7, que não trazia o
+    > qualificativo. Onde as duas divergirem, vale esta: **nominal**.
+    >
+    > O registro acima foi redigido pela auditoria a partir de instrução direta do
+    > mantenedor. Nenhuma IA aprovou em nome dele; a aprovação é dele e está transcrita.
+
 14. **Critério de "fase indefinida" (novo, pendente).** O limiar de 10% herdado da v1.1
     não tem fundamentação derivada e, aplicado a 1/(2T), declararia a fase indefinida até
     na referência nominal (1,32% da potência AC). Duas alternativas estão em avaliação:
@@ -553,6 +592,19 @@ ratificação, o estado correto é "coberta por outro meio, pendente de ratifica
     implementação; (b) a especificação de H1 vive no próprio `SPEC.md`, em seção própria a
     ser criada (proposta: §13), **antes** de qualquer código de identificação; (c) nenhuma
     tarefa de H1 começa enquanto essa seção não existir e não for aprovada.
+
+18. **Desambiguação do número "13" (registro).** O número 13 designa **duas coisas
+    distintas** neste documento, e a confusão entre elas seria grave:
+
+    | designação | o que é | estado |
+    |---|---|---|
+    | **decisão 13** (§11) | A e B são fases da mesma órbita periódica nominal | **APROVADA** em 13/12/2026 |
+    | **§13 do SPEC** | especificação normativa de H1 (identificação mecanística) | **proposta, pendente** |
+
+    A aprovação da decisão 13 **não** aprova a §13. A §13 continua regida pela decisão 17:
+    nenhuma implementação de H1 começa antes de ela ser aprovada. Quando o mantenedor disser
+    "aprovo a 13", será preciso desambiguar qual das duas — e este item existe para que a
+    pergunta seja feita antes, não depois.
 
 ## 12. Registro de observações
 
