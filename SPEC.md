@@ -455,6 +455,26 @@ Redação vigente (v1.2). A tabela abaixo é a fonte de verdade do estado; o tex
 | E1, E2 | `SPEC.md`, `HANDOFF.md`, `AUDIT/` | esta revisão | AUDIT-01 | propostas; dependem de aprovação do mantenedor |
 | E3 | `tests/model.test.mjs` sobrescrito | **não executada — desnecessária** | cobertura entregue em `model.numerico` (8) + `model.contrato` (12); 8 originais intactos; `a2cd680` 28/28 | **FECHADA por ratificação do mantenedor (13/12/2026)** |
 | T2 a T7 | — | não iniciadas | — | **bloqueadas** até aprovação da T1 revisada |
+| **REVIEW-02/03/04/05** | — | — | pareceres externos processados; 8 commits (`05ca455`→`93573c9`) | registro em HANDOFF |
+| **SPEC §13** | `SPEC.md` §13 | especificação de H1 | 13.1–13.12; endurecida em 03/04 | **APROVADA** pelo mantenedor em 13/12/2026 |
+| **H1-A** | `core/h1.mjs`, `tests/h1.*.test.mjs` | **próxima tarefa autorizada** | — | **autorizada**, não iniciada |
+| **H1-B / H1-C / H1-C2** | — | não iniciadas | — | dependem de H1-A |
+| **H1-P1 a P4** | — | não iniciadas | — | extensões futuras declaradas (§13.10) |
+
+**Sincronização do estado (13/12/2026, REVIEW-05).** O que mudou desde a redação anterior
+desta seção:
+
+- **T1 está aprovada quanto ao artefato computacional.** A suíte passou de 8 para 28 testes
+  (8 originais + 8 numéricos + 12 de contrato) em `58d1512`, com 13/13 mutações detectadas.
+  A reprovação que constava contra a T1 aplicava-se à etapa com 8 testes e ao achado A-3,
+  **que foi retirado** (ver nota abaixo). A aprovação formal de encerramento da etapa
+  continua sendo ato do mantenedor, não desta auditoria.
+- **A-3 não é achado.** Retirado em AUDIT-01-adendo §1. Ver a nota de interpretação abaixo,
+  corrigida no REVIEW-04.
+- **E3 fechada** por ratificação do mantenedor (13/12/2026), cumprida por outro meio.
+- **Decisão 13 aprovada** (13/12/2026); **decisão 14 pendente**, sem bloquear H1; **decisão
+  15 registrada** como item próprio (estava em vigor sem registro).
+- **§13 aprovada** (13/12/2026), o que satisfaz a decisão 17 e **autoriza H1-A**.
 
 A divergência entre o §10 da v1.1 ("não aprovada") e o HANDOFF (duas aprovações da T1a)
 fica registrada aqui de forma explícita, sem apagar nenhum dos dois textos.
@@ -586,6 +606,25 @@ o fechamento de E3 não autoriza nem sugere essa reescrita.
     Enquanto não houver decisão formal, o sistema **reporta todos os componentes do vetor de
     descritores** (§6.6) sem classificar a fase, e **não aplica** o limiar de 10%.
 
+15. **Precisão numérica e integrador de referência (registrado no REVIEW-02; formalizado
+    como item próprio no REVIEW-05).** Esta decisão já estava **em vigor** dentro de §4.1 e
+    §6.7 desde 13/12/2026, mas nunca havia sido registrada como item nesta seção — falha de
+    rastreabilidade que este item corrige. Conteúdo:
+
+    - **métricas científicas de trajetória** (posição, RMS, efeito de mecanismo, resíduo):
+      RK4, h = 0,01 UT, verificação independente em h = 0,005;
+    - **métricas de fase e harmônicos:** RK4 h = 0,01 **ou** ponto médio com extrapolação de
+      Richardson a partir de h = 0,2 e h = 0,1 (§6.7 preservado, ver REVIEW-04 item 2);
+    - **visualização e exploração preliminar:** ponto médio, h = 0,2 UT;
+    - **custo corrigido:** de h = 0,2 para h = 0,01 são ~40× mais avaliações de derivada
+      (2 por passo no ponto médio, 4 no RK4), **não** 20×;
+    - **ordenação de resíduos:** para dois resíduos R₁ < R₂ com erro numérico limitado por ε
+      cada, a ordenação só está garantida se R₂ − R₁ > 2ε;
+    - o catálogo de H1 deve ser **pré-computado**, evitando reintegração por realização de
+      ruído.
+
+    Status: **em vigor**. É a base de H1-A, que compara candidatos por resíduo.
+
 17. **Estatuto deste documento e local da especificação de H1 (decidido pelo mantenedor).**
     Fica estabelecido: (a) o `SPEC.md` é o único documento normativo; material de contexto,
     histórico intelectual e visão de longo prazo não altera especificação e não obriga
@@ -631,10 +670,13 @@ Estes são registros de observação, não aprovações de critério.
 
 ## 13. Especificação de H1 — identificação mecanística por resíduos
 
-Status: **proposta**. Esta seção existe porque a decisão 17 exige especificação normativa
-antes de código. Nenhuma implementação de H1 começa enquanto esta seção não for aprovada.
-Ela incorpora o Bloco C do REVIEW-02, com três pontos decididos pelo mantenedor
-(documentados em 13.11).
+Status: **APROVADA PELO MANTENEDOR em 13/12/2026**, na versão revisada após o REVIEW-04
+(commit `e9964e4`). A autorização de implementação foi concedida na mesma decisão, o que
+satisfaz a condição (c) da decisão 17. Registro completo em 13.12.
+
+Histórico de revisão desta seção: Bloco C do REVIEW-02 (13.1–13.11), endurecida pelo
+REVIEW-03 (13.6 executável) e pelo REVIEW-04 (13.6 reescrita; 13.9.1 e 13.9.2 separados;
+13.7 com regra de decisão para B). A versão aprovada é a de `e9964e4`.
 
 ### 13.1 Natureza do experimento e sua limitação mais séria
 
@@ -1021,4 +1063,34 @@ taxa de abstenção, cobertura, risco seletivo e ganho informacional da janela p
 2. **Mínimo de 59:** entra com a ressalva de 13.6 — vale apenas para zero erros com
    procedimento congelado.
 3. **H1-P:** entra como experimento futuro **declarado**, não como requisito desta seção.
+
+### 13.12 Aprovação formal e autorização de implementação (13/12/2026)
+
+> **APROVADA PELO MANTENEDOR em 13/12/2026**, na versão revisada após o REVIEW-04.
+> Palavras do mantenedor: *"Aprovo formalmente a §13 da SPEC v1.2 na versão revisada após o
+> REVIEW-04 e autorizo o início da implementação de H1 conforme a decisão 17."*
+
+Efeitos normativos:
+
+1. **A §13 está em vigor.** Deixa de ser proposta. A versão aprovada é a do commit
+   `e9964e4`; alterações posteriores exigem aprovação própria.
+2. **A condição (c) da decisão 17 está satisfeita** — a especificação existe e foi aprovada
+   antes de qualquer código de identificação. A implementação de H1 fica **autorizada**.
+3. **A decisão 14 permanece pendente e não bloqueia H1.** Consequência operacional dentro
+   desta seção: em H1, as fases são **reportadas como o vetor de descritores de §6.6, sem
+   classificação**, e o limiar de 10% não é aplicado. Nenhum resultado de H1 pode depender de
+   declarar uma fase definida ou indefinida enquanto a decisão 14 não for tomada.
+4. **A decisão 13 (aprovada) governa a referência:** A é referência oficial; B é referência
+   de fase; as condições alteradas **não** estão cobertas pela aprovação da decisão 13
+   ("órbita periódica **nominal**"), e por isso 13.9 verifica o comportamento fora do nominal
+   em vez de assumi-lo.
+5. **A aprovação não antecipa resultados.** Nenhum número de H1 existe ainda. A aprovação
+   autoriza o experimento; não pré-julga o que ele vai medir, e um resultado negativo é
+   resultado.
+6. **Escopo congelado.** A primeira implementação é **H1-A** (13.9): mesmo modelo, mesmo
+   catálogo, *inverse crime* declarado em 13.1. H1-B, H1-C e H1-C2 exigem etapa própria.
+   H1-P1 a H1-P4 continuam como extensões futuras declaradas (13.10), fora do escopo.
+
+O registro acima foi redigido pela auditoria a partir de instrução direta do mantenedor.
+Nenhuma IA aprovou em nome dele.
 

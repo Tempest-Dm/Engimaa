@@ -1003,3 +1003,46 @@ Nota acrescentada: qualquer decisão futura de sobrescrever `tests/model.test.mj
 `SPEC.md`: 13 seções, 61.1 kB. Suíte: **28/28** (8 + 8 + 12). `core/model.mjs`, `tools/` e
 fixture inalterados. Pendência que resta para o laboratório H1: **aprovação da §13 do SPEC**
 (decisão 17 em vigor). A decisão 14 pode continuar pendente sem bloquear.
+
+---
+
+## SPEC §13 APROVADA — autorizada a implementação de H1 (13/12/2026)
+
+Mantenedor: **"Aprovo formalmente a §13 da SPEC v1.2 na versão revisada após o REVIEW-04 e
+autorizo o início da implementação de H1 conforme a decisão 17."**
+
+Registrado em §13.12 com seis efeitos normativos. O essencial:
+
+- a §13 **sai de proposta e entra em vigor**; versão aprovada = commit `e9964e4`;
+- a condição (c) da decisão 17 está **satisfeita** — especificação aprovada **antes** de
+  código. Implementação autorizada;
+- **decisão 14 pendente não bloqueia H1.** Efeito operacional: em H1 as fases são reportadas
+  como o vetor de §6.6, **sem classificação**, e o limiar de 10% não é aplicado;
+- a aprovação **não antecipa resultados** nem pré-julga o que H1 vai medir. Resultado negativo
+  é resultado;
+- escopo congelado na **H1-A**. H1-B, H1-C, H1-C2 exigem etapa própria; H1-P1–P4 continuam
+  extensões futuras.
+
+### Duas correções de rastreabilidade feitas neste commit
+
+**Decisão 15 estava em vigor sem registro.** A regra de precisão (RK4 h = 0,01 para métricas
+de trajetória, RK4 ou PM-Richardson para fase, PM h = 0,2 só visualização, custo de 40×, e a
+regra R₂ − R₁ > 2ε) vinha sendo aplicada em §4.1 e §6.7 desde o REVIEW-02, mas **nunca havia
+sido registrada como item no §11**. O §10 declara que a tabela é a fonte de verdade do estado;
+uma regra em vigor fora do registro é um defeito. Item 15 criado, na ordem correta.
+
+**§10 sincronizado.** A tabela ainda mostrava "T2 a T7 bloqueadas até aprovação da T1
+revisada" sem refletir que a T1 passou a 28 testes, que A-3 foi retirado, que E3 foi fechada
+e que a §13 está aprovada. Corrigido, com a ressalva de que a **aprovação formal de
+encerramento da T1 é ato do mantenedor**, não desta auditoria. Acrescentadas as linhas de
+H1-A (autorizada, não iniciada) e H1-B/C/C2/P.
+
+### Estado
+
+`SPEC.md`: 13 seções, 66.774 bytes. Suíte: **28/28**. `core/model.mjs` (`67da11…`), `tools/`
+(`c6216f…`) e fixture (`a41070…`) inalterados.
+
+**Próxima tarefa: H1-A.** Escopo, conforme §13.4 e §13.9: gerador determinístico (13.2),
+PCG32 versionado (13.3), catálogo de 13 candidatos pré-computado, resíduo normalizado na
+janela [200,400), três estados com dois limiares congelados, e os seis testes de não vazamento
+NV-01 a NV-06 (13.8). *Inverse crime* declarado em 13.1, com a conclusão admissível restrita.
