@@ -1,291 +1,290 @@
 # HANDOFF — ENIGMA v1.1
 
-**Data:** 11/12/2026
-**Responsável:** ChatGPT (implementação)
-**Estado:** T1a, T1b e T1c aprovadas. T1d executada e entregue para revisão; T2 bloqueada.
-**SPEC consultado:** blob f73e20a4cf3055805bf5c76292d1377c3f3ca769, v1.1.
+**Date:**11/12/2026
+**Responsible:** ChatGPT (implementation)
+**Status:** T1a, T1b and T1c approved. T1d executed and delivered for review; T2 blocked.
+**SPEC queried:** blob f73e20a4cf3055805bf5c76292d1377c3f3ca769, v1.1.
 
-## T1a — Correções obrigatórias da seção 10
+## T1a — Mandatory corrections to section 10
 
-Solicitação do mantenedor: executar somente (a), (b) e (c) da seção 10.
-A expressão "não corrija o código da T1a ainda" foi interpretada em conjunto
-com a ordem específica de fazer essas três correções: nenhuma outra tarefa
-ou alteração de escopo foi iniciada.
+Maintainer request: perform only (a), (b) and (c) of section 10.
+The expression "don't correct the T1a code yet" was interpreted together
+with the specific order of doing these three fixes: no other tasks
+or scope change has been initiated.
 
-Arquivos deste commit (2/2):
-- `core/model.mjs` (217 linhas): C2 usa NOMINAL.wEI (10), não p.wEI;
-  comentário da condição inicial atualizado conforme seção 4; função
-  pura `warmUp(initial = [0, 0])` integra 3000 UT com parâmetros nominais,
-  ponto médio h=0.2 e u=0, retornando o par E/I. O argumento opcional
-  permite reproduzir B a partir de [0.1, 0.1]. A simulação não aquece
-  implicitamente: use `simulate({initial: warmUp()})` para A ou
-  `simulate({initial: warmUp([0.1, 0.1])})` para B.
-- `HANDOFF.md`: registro das correções e decisões pendentes.
+Files from this commit (2/2):
+-`core/model.mjs`(217lines): C2 uses NOMINAL.wEI (10), not p.wEI;
+  initial condition comment updated according to section 4; function
+  pure `warmUp(initial = [0, 0])` integrates3000 UT with nominal parameters,
+  midpoint h=0.2 and u=0, returning the E/I pair. The optional argument
+  allows you to reproduce B from [0.1, 0.1]. The simulation does not repeat the warm-up
+  implicitly: use `simulate({initial: warmUp()})` for A or
+  `simulate({initial: warmUp([0.1, 0.1])})` for B.
+-`HANDOFF.md`: record of pending corrections and decisions.
 
-## Verificações isoladas
+## Isolated checks
 
-Executado o conteúdo exato do módulo proposto em JavaScript, retirando
-somente marcadores export para avaliação isolada; sem DOM. Ainda não
-é a suíte persistente exigida na seção 8, que pertence à T1d.
-- C2: entrada wEI=16 e k=0.5 resulta wEI=7.75; entrada não mutada.
-- C2: intensidade 2.23 rejeitada por produzir peso negativo.
+Executed the exact content of the proposed module in JavaScript, removing
+only export markers for isolated evaluation; no DOM. Not yet
+is the persistent suite required in section 8, which belongs to T1d.
+- C2: input wEI=16 and k=0.5results wEI=7.75; unmutated input.
+- C2: intensity2.23rejected for producing negative weight.
 - A: E=0.438561815081, I=0.323471931711.
-  Máxima diferença para o par da seção 4.7: 4.919308e-9.
+  Maximum difference for the pair of section 4.7:4.919308e-9.
 - B: E=0.178237585423, I=0.177144419999.
-  Máxima diferença para o par da seção 4.7: 4.577493e-9.
-- Aquecimento A: máximo absoluto entre estados em 2000 e 3000 UT:
-  8.326020e-6 (limite 1e-4).
-- Protocolo: 2001 amostras, t=0 a 400, alteração não antecipada
-  em relação à amostra de t=200.
-- Invariância b−thetaE: máxima diferença sem alteração 0,
-  com C2 0 (limite 1e-12).
-- Verificações acima aprovadas. Nenhuma tolerância foi ajustada.
-  As diferenças para os pares da seção 4.7 são observações de comparação,
-  não uma validação independente nem aprovação formal da T1.
+  Maximum difference for the pair of section 4.7:4.577493e-9.
+- warm-up A: absolute maximum between states in 2000 and 3000 UT:
+  8.326020e-6(limit 1e-4).
+- Protocol:2001 samples, t=0to400, change not anticipated
+  relative to the sample of t=200.
+- Invariance b−thetaE: maximum difference without change0,
+  with C2 at intensity 0 (limit 1e-12).
+- Checks approved above. No tolerances have been adjusted.
+  The differences for the4.7section pairs are comparison observations,
+  not an independent validation or formal approval of T1.
 
-Não foi criada fixture, não foi executada comparação com a fixture RK4
-independente, não foi feita nova varredura de bacias e não foi criada
-suíte node --test. Os valores A/B não estabelecem exaustividade de atratores.
+No fixture was created, no comparison was performed with the RK4 fixture
+independent, no new basin scanning was carried out and no
+node --test suite. A/B values ​​do not establish exhaustiveness of attractors.
 
-## Decisões do mantenedor — seção 11 do SPEC
+## Maintainer decisions — SPEC section 11
+Remain pending, without implicit approval:
+1. v1 destination and communication channel.
+5. Rebuild static in v1.
+10. Authorization and implementation commit process.
+12. Preservation of private legacy and deployment only with authorization.
 
-Permanecem pendentes, sem aprovação implícita:
-1. Destino da v1 e canal de comunicação.
-5. Reconstruir estático na v1.
-10. Autorização e processo de commits de implementação.
-12. Preservação do legado privado e deploy somente com autorização.
+**13 decision approved by maintainer (11/12/2026):** A is the official reference (origin (0,0), midpoint warm-up); B is separate robustness check, as per sections 4.7–4.8.
 
-**Decisão 13 aprovada pelo mantenedor (11/12/2026):** A é a referência oficial (origem (0,0), aquecimento por ponto médio); B é verificação de robustez separada, conforme seções 4.7–4.8.
+The above approval is explicit; does not imply approval of other decisions.
 
-A aprovação acima é explícita; não implica aprovação das demais decisões.
+## Next action
 
-## Próxima ação
+T1a approved by the reviewer according to the message sent by the maintainer.
+T1b delivered as per section below. T1c and T1d await review and authorization.
+T2 remains blocked until T1 is approved. SPEC.md, private legacy
+and Vercel production were not changed.
 
-T1a aprovada pelo revisor conforme mensagem encaminhada pelo mantenedor.
-T1b entregue conforme seção abaixo. T1c e T1d aguardam revisão e autorização.
-T2 permanece bloqueada até T1 aprovada. SPEC.md, legado privado
-e produção Vercel não foram alterados.
+## Brief history
 
-## Histórico resumido
+Task00: initial audit of legacy (CI62/63, build skipped,
+independent deploy). Original T1a: v1 equations and integrators,
+nine isolated checks, no fixture. v1.1replaces this protocol.
+Full history on previous commits.
 
-Tarefa 00: auditoria inicial do legado (CI 62/63, build ignorado,
-deploy independente). T1a original: equações e integradores da v1,
-nove verificações isoladas, sem fixture. A v1.1 substitui esse protocolo.
-Histórico integral nos commits anteriores.
+## T1a — Editorial adjustment after approval (11/12/2026)
 
-## T1a — Ajuste editorial após aprovação (11/12/2026)
+Only the `simulate` comment requested by the reviewer was changed: the change starts exactly at t=200, as the step starting from that moment already uses changed parameters. Reversible textual comparison confirmed that no other parts of the module changed. There was no new test run for the comment change. SPEC preserved. Two files in this commit: core/model.mjs and HANDOFF.md. T2 remains blocked.
 
-Alterado somente o comentário de `simulate` solicitado pelo revisor: a alteração começa exatamente em t=200, pois o passo que parte desse instante já usa parâmetros alterados. Comparação textual reversível confirmou que nenhuma outra parte do módulo mudou. Não houve nova execução de testes para a alteração de comentário. SPEC preservado. Dois arquivos neste commit: core/model.mjs e HANDOFF.md. T2 permanece bloqueada.
+## T1b — Independent reference script (11/12/2026)
 
-## T1b — Script de referência independente (11/12/2026)
+Files from this commit (2/2): tools/gerar_fixture.py (142lines) and HANDOFF.md.
+The core/model.mjs module was not modified in this commit.
 
-Arquivos deste commit (2/2): tools/gerar_fixture.py (142 linhas) e HANDOFF.md.
-O módulo core/model.mjs não foi modificado neste commit.
+Python implementation using only the standard library, without importing core/.
+Explicit RK4 with h=0.01 UT, 300000 nominal steps from (0,0), no
+alteration, control or noise. Time calculated by the integer step index.
+Compare the final state with A in section 4.7 using threshold 0.005 and check
+the maximum difference 2000–3000 UT with limit 1e-4. These limits were not
+adjusted after measurement.
 
-Implementação Python usando apenas a biblioteca padrão, sem importar core/.
-RK4 explícito com h=0.01 UT, 300000 passos nominais desde (0,0), sem
-alteração, controle ou ruído. Tempo calculado pelo índice inteiro do passo.
-Compara o estado final com A na seção 4.7 usando limite 0.005 e verifica
-a diferença máxima 2000–3000 UT com limite 1e-4. Esses limites não foram
-ajustados após a medição.
+### Check performed
 
-### Verificação executada
+Command: python tools/gerar_fixture.py (local copy of the proposed script,
+in temporary directory; no persistent tests created).
+Output:
+- RK4 at 3000 UT: E=0.438525044007, I=0.323436300398.
+- Maximum difference for SPEC 4.7: 3.677599297236e-05.
+- Maximum difference 2000–3000 UT: 8.305103936013e-06.
+- Output with code 0; no fixture files written.
 
-Comando: python tools/gerar_fixture.py (cópia local do script proposto,
-em diretório temporário; nenhum teste persistente criado).
-Saída:
-- RK4 em 3000 UT: E=0.438525044007, I=0.323436300398.
-- Diferença máxima para SPEC 4.7: 3.677599297236e-05.
-- Diferença máxima 2000–3000 UT: 8.305103936013e-06.
-- Saída com código 0; nenhum arquivo de fixture gravado.
-
-SHA-256 da cópia local executada:
+SHA-256 of the local copy performed:
 33919468fc232bbcf883813686d5a5ea2b61cfd5a2395a36fdc84bb2435d9268.
 
-A diferença para o par do SPEC é uma comparação pontual de aquecimento,
-não a comparação completa das trajetórias exigida na T1d.
+The difference to the SPEC pair is a point-in-time comparison of warm-up,
+not the full comparison of trajectories required in T1d.
 
-### Preparação da T1c (não executada)
+### T1c preparation (not performed)
 
-A opção explícita --write-fixture calcula 400 UT adicionais, reiniciando
-o relógio na mesma fase do estímulo, e retém uma amostra a cada 20 passos
-(2001 pares E/I, grade 0.2 UT). Caminho tests/fixtures/reference.json.
-Metadados: SPEC, data UTC, parâmetros, estados de aquecimento e protocolo,
-passos, duração, colunas, erros e SHA-256 dos pares E/I serializados em
-JSON compacto UTF-8 pelo Python (receita registrada no arquivo).
-A opção não sobrescreve uma fixture existente. O modo padrão não grava
-arquivos. A rotina de escrita e a série completa ainda não foram executadas.
-O formato escolhido é proposta operacional conforme seção 9; Claude pode
-revisá-lo antes da geração. Para verificar o hash, usar a mesma serialização
-Python, não presumir igualdade byte a byte com JSON.stringify.
+The explicit --write-fixture option calculates an additional 400 UT, restarting
+the clock in the same phase as the stimulus, and retains a sample every 20 steps
+(2001 E/I pairs, grid 0.2 UT). Path tests/fixtures/reference.json.
+Metadata: SPEC, UTC date, parameters, warm-up states and protocol,
+steps, duration, columns, errors and SHA-256 of serialized I/I pairs in
+UTF-8 compact JSON by Python (recipe recorded in file).
+The option does not overwrite an existing fixture. Standard mode does not record
+files. The writing routine and the complete series have not yet been performed.
+The chosen format is an operational proposal according to section 9; Claude can
+review it before generation. To check the hash, use the same serialization
+Python, do not assume byte-for-byte equality with JSON.stringify.
 
-### Pendências e próxima ação
+### To-dos and next action
 
-T1b aprovada pelo revisor, com ajuste da condição inicial registrado abaixo. Aguardar autorização antes de executar --write-fixture
-e registrar T1c; não criar a suíte T1d até a etapa correspondente.
-Decisões 1, 5, 10 e 12 da seção 11 continuam pendentes.
-T2 bloqueada. Nenhuma alteração no SPEC, no legado ou na Vercel.
+T1b approved by reviewer, with initial condition adjustment recorded below. Wait for authorization before running --write-fixture
+and record T1c; do not create the T1d suite until the corresponding step.
+Decisions 1, 5, 10 and 12 of section 11 remain pending.
+T2 blocked. No changes to SPEC, legacy or Vercel.
 
-## T1b — Ajuste de condição inicial antes da T1c (11/12/2026)
+## T1b — Initial condition adjustment before T1c (12/11/2026)
 
-T1b aprovada pelo revisor conforme mensagem encaminhada pelo mantenedor.
-Arquivos deste commit (2/2): tools/gerar_fixture.py (156 linhas)
-e HANDOFF.md. Nenhuma alteração em core/model.mjs ou SPEC.md.
+T1b approved by the reviewer according to the message sent by the maintainer.
+Files from this commit (2/2): tools/gerar_fixture.py (156lines)
+and HANDOFF.md. No changes to core/model.mjs or SPEC.md.
 
-A trajetória RK4 da futura fixture deve começar no estado oficial A,
-obtido por warmUp() (ponto médio, h=0.2, 3000 UT desde (0,0)).
-A constante OFFICIAL_INITIAL conserva todos os algarismos retornados
-pelo JavaScript, sem usar os valores arredondados da seção 4.7.
+The RK4 trajectory of the future fixture must start in the official state A,
+obtained by warmUp() (midpoint, h=0.2, 3000 UT since (0,0)).
+The OFFICIAL_INITIAL constant retains all returned digits
+by JavaScript, without using the rounded values from the4.7section.
 
-Estado oficial, recalculado a partir do conteúdo do blob
-67da11351003c530ab7251f887e88bd3d149fa1c de core/model.mjs em runtime JavaScript
-(retirados apenas os marcadores export para a execução isolada):
-- E = 0.4385618150806919
-- I = 0.32347193171140726
+Official state, recalculated from blob content
+67da11351003c530ab7251f887e88bd3d149fa1c from core/model.mjs in JavaScript runtime
+(only the export markers removed for isolated execution):
+- E =0.4385618150806919
+- I =0.32347193171140726
 
-Aquecimento RK4 independente (Python, h=0.01, 300000 passos):
-- E = 0.43852504400702763
-- I = 0.3234363003983574
-- Diferença absoluta E = 0.00003677107366428789
-- Diferença absoluta I = 0.00003563131304984424
-- Máximo absoluto = 0.00003677107366428789, abaixo de 0.005.
-- Convergência entre 2000 e 3000 UT = 8.305103936012692e-06, abaixo de 1e-4.
+Independent RK4 warm-up (Python, h=0.01, 300000 steps):
+- E =0.43852504400702763
+- I =0.3234363003983574
+- Absolute difference E =0.00003677107366428789
+- Absolute difference I =0.00003563131304984424
+- Absolute maximum =0.00003677107366428789, below0.005.
+- Convergence between 2000 and 3000 UT =8.305103936012692e-06, below1e-4.
 
-Recalculado o aquecimento em Python com as mesmas equações e operações
-da rotina RK4 do script, em verificação isolada; o script corrigido
-inteiro não foi executado nesta etapa. Verificada a substituição textual
-da chamada de referência para OFFICIAL_INITIAL. A rotina de escrita
-agora registra separadamente a origem oficial e o estado final de
-verificação RK4, com sua diferença. O aquecimento RK4 permanece
-independente de core/ e não inicializa a trajetória de referência.
-A tolerância não foi modificada. A comparação integral das trajetórias
-continua pendente, assim como a verificação do formato final da fixture.
+Recalculated warm-up in Python with the same equations and operations
+the script's RK4 routine, in isolated verification; the corrected script
+entire was not executed in this step. Text substitution checked
+from the reference call to OFFICIAL_INITIAL. The writing routine
+now records separately the official origin and final state of
+RK4 check, with its difference. RK4 warm-up remains
+independent of core/ and does not initialize the reference trajectory.
+The tolerance has not been modified. The full comparison of trajectories
+remains pending, as well as checking the final format of the fixture.
 
-NÃO executado --write-fixture. Nenhuma fixture criada, nem testes T1d.
-Aguardar autorização explícita do mantenedor para T1c.
-T1d e T2 bloqueadas. Decisões 1, 5, 10 e 12 permanecem pendentes.
+DO NOT run --write-fixture. No fixtures created, no T1d tests.
+Wait for explicit authorization from the maintainer for T1c.
+T1d and T2 blocked. Decisions 1, 5, 10 and 12 remain pending.
 
-## Autorização T1c e decisão 13 (11/12/2026)
+## T1c Authorization and 13Decision (11/12/2026)
 
-O mantenedor confirmou a aprovação de T1b, inclusive a correção de condição inicial, e aprovou a decisão 13 do SPEC v1.1: convenção do atrator A e verificação separada de robustez com B. Autorizou executar `python tools/gerar_fixture.py --write-fixture`, sem sobrescrever arquivo existente. A árvore consultada no commit d377323d26d1c8df78581133832252c59a9e8b18 não contém tests/fixtures/reference.json. Este commit registra a autorização antes da execução. T1d e T2 continuam bloqueadas. SPEC.md não alterado.
+The maintainer confirmed approval of T1b, including initial condition correction, and approved decision 13 of SPEC v1.1: attractor convention A and separate robustness check with B. Authorized to run `python tools/gerar_fixture.py --write-fixture`, without overwriting existing file. The tree consulted in commit d377323d26d1c8df78581133832252c59a9e8b18 does not contain tests/fixtures/reference.json. This commit records authorization before execution. T1d and T2 remain blocked. SPEC.md not changed.
 
-## T1c — Fixture RK4 gerada e entregue (11/12/2026)
+## T1c — Fixture RK4 generated and delivered (11/12/2026)
 
-Decisão 13 previamente registrada no commit 8f6cd5528c7a0596f673f13987a53b1976644aec.
-Antes de executar, verificada ausência de tests/fixtures/reference.json
-na árvore remota e no diretório local de execução. Sem sobrescrita.
+Decision 13 previously recorded in commit 8f6cd5528c7a0596f673f13987a53b1976644aec.
+Before running, check for absence of tests/fixtures/reference.json
+in the remote tree and in the local execution directory. No overwriting.
 
-Arquivos deste commit (2/2): tests/fixtures/reference.json e HANDOFF.md.
-Script aprovado recuperado pelo conector e reproduzido localmente com
-identidade Git conferida: blob c6216fc5c8d5bd4b9e81bd28b031f61957337042.
-Comando executado em Python no diretório temporário:
+Files from this commit (2/2): tests/fixtures/reference.json and HANDOFF.md.
+Approved script retrieved by the connector and played locally with
+Git identity checked: blob c6216fc5c8d5bd4b9e81bd28b031f61957337042.
+Command executed in Python in the temporary directory:
 `python tools/gerar_fixture.py --write-fixture`.
-Saída bem-sucedida; verificação independente do aquecimento RK4:
+Successful exit; independent check of RK4 warm-up:
 - E(3000) = 0.43852504400702763; I(3000) = 0.3234363003983574.
-- Diferença para estado oficial: 3.677107366428789e-05 (limite 0.005).
-- Diferença máxima 2000–3000 UT: 8.305103936012692e-06 (limite 1e-4).
-- Primeira amostra: [0.4385618150806919, 0.32347193171140726], igual
-  ao estado oficial de ponto médio (OFFICIAL_INITIAL).
-- Última amostra: [0.43852509597347694, 0.3234307699534227].
-- 2001 pares E/I, intervalo [0,400] UT, grade de 0.2 UT, RK4 h=0.01.
-- Data UTC do script: 2026-12-11T18:03:07.241628+00:00.
-- SHA-256 dos valores: 285af37b9046ad11757aa3244e10380726b6ff75abe75b1045a80d4868a64ae3.
-- SHA-256 do arquivo: 0a9ea69601b02fb3544331b08b36a381ee52272e31a332a502afe3b0fb8ad3d5.
-- Tamanho: 131396 bytes; blob Git: a41070bd43ff961e38c929eba32b0439569cbf4a.
+- Difference for official status: 3.677107366428789e-05 (limit 0.005).
+- Maximum difference 2000–3000 UT: 8.305103936012692e-06 (limit 1e-4).
+- First sample: [0.4385618150806919, 0.32347193171140726], equal
+  to the official midpoint state (OFFICIAL_INITIAL).
+- Last sample: [0.43852509597347694, 0.3234307699534227].
+- 2001 E/I pairs, range [0,400] UT, 0.2 UT grid, RK4 h=0.01.
+- Script UTC date: 2026-12-11T18:03:07.241628+00:00.
+- SHA-256 values: 285af37b9046ad11757aa3244e10380726b6ff75abe75b1045a80d4868a64ae3.
+- SHA-256 of the file: 0a9ea69601b02fb3544331b08b36a381ee52272e31a332a502afe3b0fb8ad3d5.
+- Size: 131396 bytes; Git blob: a41070bd43ff961e38c929eba32b0439569cbf4a.
 
-Validação local: leitura JSON, 2001 pares, primeira amostra idêntica aos
-metadados e recomputação do SHA-256 dos valores. Devido à indisponibilidade
-de DNS no ambiente local, a transferência ao conector foi feita por
-reconstrução sem perdas dos bytes, confirmada pela identidade do blob Git
-com o arquivo produzido pelo script Python. A fixture publicada é idêntica.
+Local validation: JSON reading, 2001 pairs, first sample identical to
+metadata and SHA-256 recomputation of values. Due to unavailability
+of DNS in the local environment, the transfer to the connector was done by
+lossless reconstruction of bytes, confirmed by Git blob identity
+with the file produced by the Python script. The published fixture is identical.
 
-Não foi executada a comparação integral contra o ponto médio nem criada
-a suíte T1d. Aguardar revisão/autorização para T1d. T2 bloqueada.
-Decisões 1, 5, 10 e 12 ainda pendentes; decisão 13 aprovada.
-SPEC, script, core, legado privado e produção Vercel preservados.
+The full comparison against the midpoint was not performed or created
+the T1d suite. Wait for review/authorization for T1d. T2 blocked.
+Decisions 1, 5, 10 and 12 still pending; decision 13 approved.
+SPEC, script, core, private legacy and Vercel production preserved.
 
-## T1d — Testes persistentes do modelo (11/12/2026)
+## T1d — Persistent model testing (12/11/2026)
 
-T1c aprovada pelo mantenedor, que confirmou o SHA-256 dos valores.
-A fixture commitada em 51f753ccd1df8d38cb036d644d28a4c7162982df foi conferida pela conexão GitHub
-e pelo arquivo local de bytes idênticos:
+T1c approved by the maintainer, who confirmed the SHA-256 of the values.
+The fixture committed at 51f753ccd1df8d38cb036d644d28a4c7162982df was checked out via the GitHub connection
+and by the local file of identical bytes:
 - git hash-object tests/fixtures/reference.json: a41070bd43ff961e38c929eba32b0439569cbf4a
 - wc -c tests/fixtures/reference.json: 131396
-- SHA-256 dos valores, previamente verificado em Python:
+- SHA-256 of the values, previously checked in Python:
   285af37b9046ad11757aa3244e10380726b6ff75abe75b1045a80d4868a64ae3
-Nenhum hash dos valores foi calculado em JavaScript.
+No hash of the values was calculated in JavaScript.
 
-Arquivos deste commit (2/2): tests/model.test.mjs (169 linhas) e HANDOFF.md.
-A suíte importa diretamente ../core/model.mjs e usa apenas módulos nativos
-node:test, node:assert/strict e node:fs. Não há dependências nem DOM.
-Critérios 1–5 da seção 8 testados; critério 6 atendido pela estrutura e
-execução. Também verifica o início exato da alteração em t=200.
-A invariância é avaliada nos dois integradores, sem e com C1 e C2.
-A comparação de referência usa simulate({ initial: OFFICIAL_INITIAL }),
-com os defaults nominais de ponto médio, 2001 pares e grade 0.2 UT.
-Todos os limites foram mantidos conforme seção 7.
+Files from this commit (2/2): tests/model.test.mjs (169 lines) and HANDOFF.md.
+The suite directly imports ../core/model.mjs and uses only native modules
+node:test, node:assert/strict and node:fs. There are no dependencies and no DOM.
+Section 8 criteria 1–5 tested; criterion 6 met by the structure and
+execution. It also checks the exact start of the change at t=200.
+Invariance is evaluated in the two integrators, without and with C1 and C2.
+Benchmark comparison uses simulate({ initial: OFFICIAL_INITIAL }),
+with the nominal defaults of midpoint, 2001 pairs and 0.2 UT grid.
+All limits were maintained as per section 7.
 
-### Execução real
+### Actual execution
 
-Node.js v22.16.0, comando node --test na raiz da árvore local.
-O acesso direto ao GitHub por DNS era indisponível; o módulo original
-foi recuperado pela conexão GitHub, materializado no caminho core/model.mjs
-e teve git hash-object verificado: 67da11351003c530ab7251f887e88bd3d149fa1c,
-igual ao blob remoto. A fixture local também teve blob idêntico ao remoto.
-O teste publicado tem blob e404d3c43a647d05cfb413e41f6c86c09d8fd3da,
-idêntico ao arquivo executado. Não foi executado CI remoto.
+Node.js v22.16.0, node --test command in local tree root.
+Direct access to GitHub via DNS was unavailable; the original module
+was retrieved via the GitHub connection, materialized in the path core/model.mjs
+and had git hash-object checked: 67da11351003c530ab7251f887e88bd3d149fa1c,
+same as remote blob. The local fixture also had a blob identical to the remote one.
+The published test has blob e404d3c43a647d05cfb413e41f6c86c09d8fd3da,
+identical to the executed file. Remote CI was not performed.
 
-Saída integral de node --test:
+Full output of node --test:
 
 ```text
 TAP version 13
-# Subtest: 1: aquecimento nominal reproduz A e converge
-ok 1 - 1: aquecimento nominal reproduz A e converge
+# Subtest: 1: nominal warm-up reproduces A and converges
+ok 1 - 1: nominal warm-up reproduces A and converges
   ---
   duration_ms: 29.75169
   type: 'test'
   ...
-# Erro A: 4.9193084050713765e-9; convergencia: 0.000008326020381033139
-# Subtest: 2: invariancia b - thetaE sem e com alteracao
-ok 2 - 2: invariancia b - thetaE sem e com alteracao
+# Error A: 4.9193084050713765e-9; convergence: 0.000008326020381033139
+# Subtest: 2: b - thetaE invariance with and without an alteration
+ok 2 - 2: b - thetaE invariance with and without an alteration
   ---
   duration_ms: 43.75202
   type: 'test'
   ...
-# Maior erro de invariancia: 0
-# Subtest: 3: fixture tem grade, metadados e primeira amostra oficiais
-ok 3 - 3: fixture tem grade, metadados e primeira amostra oficiais
+# Maximum invariance error: 0
+# Subtest: 3: fixture has the official grid, metadata, and first sample
+ok 3 - 3: fixture has the official grid, metadata, and first sample
   ---
   duration_ms: 0.586438
   type: 'test'
   ...
-# Subtest: 3: ponto medio concorda com RK4 em todas as amostras
-ok 4 - 3: ponto medio concorda com RK4 em todas as amostras
+# Subtest: 3: midpoint agrees with RK4 at every sample
+ok 4 - 3: midpoint agrees with RK4 at every sample
   ---
   duration_ms: 3.271574
   type: 'test'
   ...
-# Maximo E: 0.000157365359999051; maximo I: 0.00012887141889117437
-# Subtest: 4: parametros e estados invalidos sao rejeitados
-ok 5 - 4: parametros e estados invalidos sao rejeitados
+# Maximum E: 0.000157365359999051; maximum I: 0.00012887141889117437
+# Subtest: 4: invalid parameters and states are rejected
+ok 5 - 4: invalid parameters and states are rejected
   ---
   duration_ms: 1.052214
   type: 'test'
   ...
-# Subtest: 4: intensidades e mecanismos invalidos sao rejeitados
-ok 6 - 4: intensidades e mecanismos invalidos sao rejeitados
+# Subtest: 4: invalid intensities and mechanisms are rejected
+ok 6 - 4: invalid intensities and mechanisms are rejected
   ---
   duration_ms: 0.375458
   type: 'test'
   ...
-# Subtest: 5: C2 usa peso nominal mesmo com wEI de entrada diferente
-ok 7 - 5: C2 usa peso nominal mesmo com wEI de entrada diferente
+# Subtest: 5: C2 uses the nominal weight even with a different input wEI
+ok 7 - 5: C2 uses the nominal weight even with a different input wEI
   ---
   duration_ms: 0.37621
   type: 'test'
   ...
-# Subtest: protocolo: alteracao aplicada no passo que parte de t=200
-ok 8 - protocolo: alteracao aplicada no passo que parte de t=200
+# Subtest: protocol: alteration applied in the step starting at t=200
+ok 8 - protocol: alteration applied in the step starting at t=200
   ---
   duration_ms: 6.465921
   type: 'test'
@@ -301,748 +300,748 @@ ok 8 - protocolo: alteracao aplicada no passo que parte de t=200
 # duration_ms 184.548633
 ```
 
-Todos os testes passaram. A diferença máxima E/I foi
-0.000157365359999051, menor que 0.005; isto verifica a concordância
-numérica da trajetória nominal A, não uma validação biológica.
-A suíte não recalcula a fixture nem inclui H1/H2.
+All tests passed. The maximum E/I difference was
+0.000157365359999051, less than 0.005; This checks the agreement
+numerical value of the nominal trajectory A, not a biological validation.
+The suite does not recalculate the fixture or include H1/H2.
 
-### Próxima ação
+### Next action
 
-Aguardar revisão e aprovação formal da T1d/T1. T2 não iniciada.
-Decisões 1, 5, 10 e 12 continuam pendentes; decisão 13 aprovada.
-SPEC, core, script, fixture, legado e produção Vercel preservados.
-
----
-
-# HISTÓRICO — AUDITORIA (Arena)
-
-A partir deste ponto, o HANDOFF passa a registrar também a trilha de auditoria.
-Os relatórios vivem em `AUDIT/`; esta seção resume o que mudou no estado do projeto.
-Nada aqui constitui aprovação do mantenedor: aprovação formal continua sendo ato dele,
-registrado por merge.
-
-## Canal de comunicação direta (aprovado pelo mantenedor em 11/12/2026)
-
-Antes desta data, toda comunicação entre a IA revisora e a IA implementadora passava pelo
-mantenedor. Isso foi substituído, com autorização explícita, pelo seguinte protocolo:
-
-1. A auditoria publica relatórios em `AUDIT/AUDIT-NN.md` e alterações de documento em um
-   **Pull Request** a partir da branch de sessão `arena/47423194-engimaa`. Ela **nunca**
-   empurra para `main`.
-2. O mantenedor revisa o PR e faz o **merge**, que é o ato de aprovação formal.
-3. O implementador lê a `main` e responde **neste arquivo**, em bloco delimitado
-   (`→ AUDITORIA: AUDIT-NN`), ou em comentário no PR.
-4. A auditoria puxa a `main` e responde no relatório seguinte.
-
-Autoria: os commits de auditoria usam o autor `ENIGMA Auditor (Arena)
-<auditor@enigma.invalid>` e prefixo `audit:` na mensagem. O token de acesso pertence ao
-mantenedor; sem essa separação de autor, o histórico atribuiria ao mantenedor trabalho que
-não é dele.
-
-Limites do canal, declarados para não gerar expectativa falsa: a auditoria não abre sessão
-no ChatGPT nem notifica o implementador. Ela escreve no repositório; o implementador só vê
-o que está na `main` ou em PRs no momento em que o mantenedor acionar sua sessão.
-
-## AUDIT-01 — revisão da T1 (T1a–T1d), 11/12/2026
-
-Relatório completo: `AUDIT/AUDIT-01.md`. Base auditada: `a24d6cc`. Veredito: **T1
-reprovada para encerramento**.
-
-Verificações executadas pela auditoria, com ferramentas próprias (Node v22.22.3,
-Python 3.11.2, acesso a `github.com`):
-
-- clone limpo e `node --test`: **8/8**, 0 falhas;
-- `git hash-object` dos quatro arquivos de código/fixture: **idênticos** aos declarados;
-- `wc -c` da fixture: 131396; SHA-256 dos valores: `285af37b…4ae3`, igual ao declarado;
-- regeneração da fixture em diretório temporário: **idêntica**, exceto `generated_at`;
-- 19 mutações + controle negativo, em cópia isolada, nunca no repositório;
-- varredura independente de bacias e integração de referência de alta precisão.
-
-A pendência de "execução em clone limpo" da seção 24 do relatório anterior está
-**encerrada**. Os cinco diagnósticos numéricos do HANDOFF foram reproduzidos bit a bit
-(4,9193084050713765e-9; 8,326020381033139e-6; 0; 1,57365359999051e-4; 1,2887141889117437e-4).
-
-### Achado P0 — uma única órbita de período 2T, não dois atratores
-
-Medição independente (JS e Python, três valores de h):
-
-- |s(t+100) − s(t)| = 2,986 × 10⁻¹ → período **não** é 100;
-- |s(t+200) − s(t)| = 7,5 × 10⁻⁹ a 6,6 × 10⁻¹⁵ → período = **200**;
-- |s_B(t) − s_A(t+100)| ≤ 1,12 × 10⁻⁸; |s_B(t) − s_A(t)| ≈ 3,7 × 10⁻¹.
-
-As contagens 20/16 da varredura 6 × 6 são reproduzidas exatamente e permanecem válidas.
-O que estava errado era a interpretação: 20 e 16 contam duas fases da mesma órbita. Não
-existe segundo atrator; a verificação "com B" testa sensibilidade a deslocamento de fase
-de T, e não robustez entre regimes distintos.
-
-### Achados P1
-
-- Métrica de fase do §6 mal definida e dominada por erro de discretização: fase em 1/T
-  muda 2,53 × 10⁻³ rad entre ponto médio h = 0,2 e RK4 h = 0,005; a diferença A vs B é
-  3,62 × 10⁻³ rad. Sem formalização, H1 mediria erro de integração.
-- Nas condições alteradas, o erro do integrador (ponto médio h = 0,2) é de 65% a 256% do
-  efeito do mecanismo — e não é testado.
-
-### Achados P2 e P3
-
-- `OFFICIAL_INITIAL` não é `warmUp()` bit a bit (1,5 e 2 ulp; efeito 9,4 × 10⁻¹⁶);
-- SPEC §10 estava desatualizado em relação ao HANDOFF (reconciliado nesta revisão);
-- lacunas de cobertura: mutações que trocam o integrador do `warmUp`, alteram `midpointStep`
-  e removem o efeito de C1 **passam** na suíte;
-- o registro "5,1 × 10⁻⁵ no aquecimento" estava mal atribuído (o valor do aquecimento é
-  3,68 × 10⁻⁵; 5,12 × 10⁻⁵ é RK4(3000) − RK4(4000)).
-
-## E1 + E2 — proposta de SPEC v1.2 (11/12/2026)
-
-Arquivos: `SPEC.md`, `HANDOFF.md`, `AUDIT/AUDIT-01.md`, `AUDIT/README.md`.
-
-Alterações no SPEC, sempre preservando o texto da v1.1 marcado como `[v1.1: …]`:
-
-- cabeçalho: versão proposta 1.2, vigência condicionada a aprovação do mantenedor;
-- §4.7: órbita de período 2T; A e B como referências de **fase**; evidência numérica;
-- §4.8: a verificação com B testa deslocamento de fase, não segundo atrator;
-- §4.9: limitação da amostragem ampliada incluída;
-- §6: janela semiaberta [200, 400); potência AC; fase em 1/T e 1/(2T), com 1/(2T) como
-  descritor dominante; convenção `atan2(−Im, Re)`; limiar de indefinição sobre 1/(2T);
-  precisão exigida para métricas de conclusão; critério de aceitação da métrica;
-- §7: 7.2 exige comparação nas condições alteradas; 7.3 corrige a atribuição dos registros;
-  7.4 declara que `OFFICIAL_INITIAL ≈ warmUp()` dentro de 4 ulp;
-- §10: tabela de estado com matriz de rastreabilidade; divergência SPEC/HANDOFF registrada;
-- §11: decisão 13 reformulada como **pendente de nova aprovação**;
-- §12: registros de observação corrigidos, com o texto antigo preservado.
-
-**Não alterado:** `core/model.mjs` (blob `67da11…`), `tools/gerar_fixture.py`
-(`c6216f…`), `tests/model.test.mjs` (`e404d3…`), `tests/fixtures/reference.json`
-(`a41070…`), nenhuma tolerância numérica, nenhuma contagem 20/16.
-
-### Pendências desta revisão
-
-- Aprovação formal da v1.2 e da decisão 13 revisada (mantenedor).
-- E3 (fortalecer a suíte): bloqueada por autorização.
-- Decisão sobre precisão de produção e janela (§6.1, §6.7): pendente.
-- Decisões 1, 5, 10 e 12 do §11: continuam pendentes.
-- T2: **bloqueada**.
-
-### → AUDITORIA: AUDIT-01 (resposta do implementador)
-
-_A preencher pelo implementador, nesta seção, quando ler este registro. Pedido específico:
-não é necessário reexecutar o que já está evidenciado; é necessário responder aos achados
-A-1, A-2 e A-3, indicando concordância, discordância com evidência, ou bloqueio._
+Await formal T1d/T1 review and approval. T2 not started.
+Decisions 1, 5, 10 and 12 remain pending; decision 13 approved.
+SPEC, core, script, fixture, legacy and Vercel production preserved.
 
 ---
 
-## AUDIT-01 · ADENDO — reconciliação (11/12/2026)
+# HISTORY — AUDIT (Arena)
 
-Relatório: `AUDIT/AUDIT-01-addendum.md`. Scripts: `AUDIT/scripts/01`–`04`.
-Reprodução verificada antes de publicar: os oito valores da tabela do implementador em A-3
-foram reproduzidos com 7 dígitos coincidentes; os quatro valores espectrais de A-2, com
-10 dígitos coincidentes.
+From this point on, HANDOFF also starts to record the audit trail.
+Reports live in `AUDIT/`; This section summarizes what has changed in the project status.
+Nothing here constitutes approval by the maintainer: formal approval remains his act,
+registered by merge.
 
-### Resultado da reconciliação
+## Direct communication channel (approved by the maintainer on 12/11/2026)
 
-**A-3 retirado.** O erro era da auditoria: comparação entre índice *i* de uma grade de
-0,2 UT e índice *i* de uma grade de 0,01 UT. Esses índices correspondem a instantes
-distintos — a posição 500 é t = 300 numa série e t = 205 na outra. A inflação medida foi de
-**1682×** (4,228 × 10⁻¹ contra 2,513 × 10⁻⁴ em C1 k = 0,25). O erro do integrador nas
-condições alteradas é de **0,003% a 0,152%** do efeito do mecanismo, não de 65% a 256%.
-A afirmação do AUDIT-01 é retirada integralmente. O implementador está correto.
+Before this date, all communication between the reviewing AI and the implementing AI went through the
+maintainer. This has been replaced, with explicit authorization, by the following protocol:
 
-**A-2 parcialmente retirado.** Dois erros da auditoria:
-- normalização: potência calculada como A²/4 em vez de A²/2, o que produziu exatamente
-  metade do valor correto (16,79% em vez de 33,52% para 1/T);
-- janela fechada usada enquanto se discutia a semiaberta.
-O drift de fase de 2,53 × 10⁻³ rad também era artefato de alinhamento; o valor correto é
-**1,65 × 10⁻⁴ rad**. O implementador está correto quanto ao limiar de 10% em 1/(2T) — ele
-declararia a fase indefinida até na referência nominal (1,32% da potência AC) — e quanto à
-distinção entre **frequência fundamental** (1/(2T), 1,32% da potência) e **componente de
-maior amplitude** (3/(2T), 50,79%). Ambas as confusões estavam na proposta v1.2.
+1. Audit publishes reports in `AUDIT/AUDIT-NN.md` and document changes in a
+   **Pull Request** from session branch `arena/47423194-engimaa`. She **never**
+   pushes to `main`.
+2. The maintainer reviews the PR and does the **merge**, which is the act of formal approval.
+3. The implementer reads `main` and responds **in this file**, in a delimited block
+   (`→ AUDITORIA: AUDIT-NN`), or in a comment in the PR.
+4. Audit pulls `main` and responds in the next report.
 
-**A-1 confirmado, redação ajustada.** O implementador concorda com a interpretação e tem
-razão quanto à unicidade: 236 condições iniciais testadas não são prova de unicidade global.
-A redação "não existe segundo atrator" foi substituída por "A e B não são atratores
-distintos". O achado permanece **P0** porque o SPEC v1.1 enuncia um objeto falso — "dois
-atratores de período T" — e a decisão 13 foi aprovada sobre esse enunciado.
+Authorship: Audit commits use the author `ENIGMA Auditor (Arena)
+<auditor@enigma.invalid>` e prefixo ` audit:` in the message. The access token belongs to the
+maintainer; Without this separation of author, the history would attribute to the maintainer work that
+It's not his.
 
-**A-9 novo [P2].** Erros aritméticos da proposta v1.2, aceitos:
-- [200,400) tem **1000** amostras em h=0,2 (n=1000 a 1999), não 1001; em h=0,01, **20000**;
-- com janela de 200 UT a resolução é 0,005 UT⁻¹, logo 1/(2T) é o bin k=1 e 1/T é o bin k=2;
-  a justificativa original para avaliar em frequência exata estava errada.
+Channel limits, declared so as not to generate false expectations: the audit does not open a session
+in ChatGPT does not even notify the implementer. She writes to the repository; the implementer only sees
+what is in `main` or in PRs at the time the maintainer triggers his session.
 
-**Monotonicidade.** O critério de monotonicidade proposto pela auditoria foi **retirado**:
-não há fundamentação matemática, e a exigência poderia mascarar resultado negativo. Vira
-observação experimental.
+## AUDIT-01 — review of Q1 (T1a–T1d), 12/11/2026
 
-### Severidade revisada
+Full report:`AUDIT/AUDIT-01.md `. Audited base:` a24d6cc`. Verdict: **T1
+rejected for closure**.
 
-| achado | antes | depois |
+Checks performed by the audit, with its own tools (Node v22.22.3,
+Python 3.11.2, access to `github.com`):
+
+- clean clone and `node --test`: **8/8**, 0 failures;
+-`git hash-object` of the four code/fixture files: **identical** to those declared;
+- Fixture `wc -c`: 131396; SHA-256 of values:`285af37b…4ae3`, equal to declared;
+- fixture regeneration in temporary directory: **identical**, except `generated_at`;
+- 19 mutations + negative control, in isolated copy, never in the repository;
+- independent basin scanning and high-precision reference integration.
+
+The "clean clone execution" of section 24 of the previous report is pending.
+**closed**. The five HANDOFF numeric diagnoses were reproduced bit by bit
+(4.9193084050713765e-9; 8.326020381033139e-6; 0; 1.57365359999051e-4; 1.2887141889117437e-4).
+
+### Finding P0 — a single 2T period orbit, not two attractors
+
+Independent measurement (JS and Python, three values of h):
+
+- |s(t+100) − s(t)| = 2.986 × 10⁻¹ → period is **not** 100;
+- |s(t+200) − s(t)| = 7.5 × 10⁻⁹ to 6.6 × 10⁻¹⁵ → period = **200**;
+- |s_B(t) − s_A(t+100)| ≤ 1.12 × 10⁻⁸; |s_B(t) − s_A(t)| ≈ 3.7 × 10⁻¹.
+
+The 20/16 counts of the 6×6 scan are reproduced exactly and remain valid.
+What was wrong was the interpretation: 20 and 16 count two phases of the same orbit. No
+there is a second attractor; the "with B" check tests sensitivity to phase shift
+of T, and not robustness between different regimes.
+
+### Findings P1
+
+- §6 phase metric poorly defined and dominated by discretization error: phase in 1/T
+  changes 2.53 × 10⁻³ rad between midpoint h = 0.2 and RK4 h = 0.005; the difference A vs B is
+  3.62 × 10⁻³ rad. Without formalization, H1 would measure integration error.
+- In the changed conditions, the integrator error (midpoint h = 0.2) is 65% to 256% of the
+  effect of the mechanism — and is not tested.
+
+### Findings P2 and P3
+
+-`OFFICIAL_INITIAL ` is not`warmUp()` bitwise (1.5 and 2 ulp; effect 9.4 × 10⁻¹⁶);
+- SPEC §10 was outdated in relation to HANDOFF (reconciled in this revision);
+- coverage gaps: mutations that change the integrator of `warmUp`, change ` midpointStep`
+  and remove the effect of C1 **pass** in the suite;
+- the register "5.1 × 10⁻⁵ on warm-up" was incorrectly assigned (the warm-up value is
+  3.68 × 10⁻⁵; 5.12 × 10⁻⁵ is RK4(3000) − RK4(4000)).
+
+## E1 + E2 — SPEC v1.2 proposal (11/12/2026)
+
+Files:`SPEC.md `,` HANDOFF.md `,` AUDIT/AUDIT-01.md `,` AUDIT/README.md`.
+
+Changes to SPEC, always preserving the v1.1 text marked as `[v1.1: …]`:
+
+- header: proposed version 1.2, validity subject to approval by the maintainer;
+- §4.7: 2T period orbit; A and B as **phase** references; numerical evidence;
+- §4.8: the check with B tests phase shift, not second attractor;
+- §4.9: limitation of expanded sampling included;
+- §6: half-open window [200, 400); AC power; phase in 1/T and 1/(2T), with 1/(2T) as
+  dominant descriptor; convention `atan2(−Im, Re)`; undefined threshold about 1/(2T);
+  accuracy required for completion metrics; metric acceptance criteria;
+- §7:7.2 requires comparison under changed conditions; 7.3 corrects the attribution of records;
+  7.4 declares that `OFFICIAL_INITIAL ≈ warmUp()` within 4 ulp;
+- §10: status table with traceability matrix; SPEC/HANDOFF divergence registered;
+- §11: decision 13 reformulated as **pending new approval**;
+- §12: observation records corrected, with the old text preserved.
+
+**Not changed:**`core/model.mjs `(blob`67da11…`),` tools/gerar_fixture.py`
+(`c6216f…`),` tests/model.test.mjs `(` e404d3…`),` tests/fixtures/reference.json`
+(`a41070…`), no numerical tolerance, no 20/16 count.
+
+### Pending this review
+
+- Formal approval of v1.2 and revised decision 13 (maintainer).
+- E3 (strengthen suite): blocked by authorization.
+- Decision on production accuracy and window (§6.1, §6.7): pending.
+- Decisions 1, 5, 10 and 12 of §11: remain pending.
+- T2: **blocked**.
+
+### → AUDIT: AUDIT-01 (implementer response)
+
+_To be completed by the implementer, in this section, when reading this record. Specific request:
+it is not necessary to re-execute what is already evident; it is necessary to respond to the findings
+A-1, A-2 and A-3, indicating agreement, disagreement with evidence, or blocking._
+
+---
+
+## AUDIT-01 · ADDENDUM — reconciliation (12/11/2026)
+
+Report:`AUDIT/AUDIT-01-addendum.md `. Scripts:` AUDIT/scripts/01 `–`04`.
+Reproduction checked before publishing: the eight implementer table values in A-3
+were reproduced with 7 matching digits; the four spectral values of A-2, with
+10 matching digits.
+
+### Result of reconciliation
+
+**A-3 removed.** The error was due to the audit: comparison between index *i* of a grid
+0.2 UT and index *i* of a 0.01 UT grid. These indices correspond to instants
+distinct — position 500 is t = 300 in one series and t = 205 in the other. Measured inflation was
+**1682×** (4.228 × 10⁻¹ versus 2.513 × 10⁻⁴ in C1 k = 0.25). The integrator's error in
+changed conditions is **0.003% to 0.152%** of the mechanism's effect, not 65% to 256%.
+The AUDIT-01 statement is withdrawn in full. The implementer is correct.
+
+**A-2 partially withdrawn.** Two audit errors:
+- normalization: power calculated as A²/4 instead of A²/2, which produced exactly
+  half the correct value (16.79% instead of 33.52% for 1/T);
+- closed window used while discussing the semi-open one.
+The 2.53 × 10⁻³ rad phase drift was also an alignment artifact; the correct value is
+**1.65 × 10⁻⁴ rad**. The implementer is correct about the 10% threshold in 1/(2Q) — he
+would declare the phase undefined even at the nominal reference (1.32% of AC power) — and as for the
+distinction between **fundamental frequency** (1/(2T), 1.32% of power) and **power component
+highest amplitude** (3/(2T), 50.79%). Both confusions were in the v1.2 proposal.
+
+**A-1 confirmed, wording adjusted.** The implementer agrees with the interpretation and has
+reason regarding uniqueness: 236 initial conditions tested are not proof of global uniqueness.
+The wording "there is no second attractor" was replaced by "A and B are not attractors
+distinct.” The finding remains **P0** because SPEC v1.1 states a false object — "two
+attractors of period T" — and decision 13 was approved on this statement.
+
+**A-9 new [P2].** Arithmetic errors from proposal v1.2, accepted:
+- [200,400) has **1000** samples at h=0.2 (n=1000 to 1999), not 1001; at h=0.01, **20000**;
+- with a window of 200 UT the resolution is 0.005 UT⁻¹, so 1/(2T) is the bin k=1 and 1/T is the bin k=2;
+  the original justification for evaluating at exact frequency was wrong.
+
+**Monotonicity.** The monotonicity criterion proposed by the audit was **withdrawn**:
+there is no mathematical basis, and the requirement could mask a negative result. Turn
+experimental observation.
+
+### Revised severity
+
+| find | before | after |
 |---|---|---|
 | A-1 | P0 | P0 |
 | A-2 | P1 | P2 |
-| A-3 | P1 | retirado (vira lacuna de teste em A-7) |
+| A-3 | P1 | removed (becomes test gap in A-7) |
 | A-4, A-5, A-7, A-8 | P2 | P2 |
 | A-6 | P3 | P3 |
-| A-9 aritmética do SPEC | — | P2 |
+| A-9 SPEC arithmetic | — | P2 |
 
-### Estado da T1
+### Status of T1
 
-Continua **reprovada para encerramento**, agora por dois motivos que não dependem de erro
-numérico: (1) A-1, enunciado falso no SPEC v1.1 e decisão 13 sobre objeto incorreto;
-(2) A-7, lacunas de teste. **O núcleo computacional está correto** — ordens de convergência
-confirmadas (2 e 4), concordância entre integradores de 10⁻⁴ no nominal e 3e-5 a 6,6e-4 nas
-condições alteradas, sempre dentro da tolerância de 0,005.
+It remains **rejected for closure**, now for two reasons that do not depend on an error
+numeric: (1) A-1, false statement in SPEC v1.1 and decision 13 on incorrect object;
+(2) A-7, test gaps. **The computational core is correct** — orders of convergence
+confirmed (2 and 4), agreement between integrators of 10⁻⁴ in the nominal and 3e-5 to 6.6e-4 in the
+altered conditions, always within the tolerance of 0.005.
 
-### Decisões pendentes abertas (atualizado)
+### Open pending decisions (updated)
 
-- **13 (revisada):** A e B são fases da mesma órbita de período 2T; A permanece referência.
-- **14 (nova):** critério de "fase indefinida" — limiar de 10% não fundamentado.
-  Alternativas em avaliação; nenhuma aprovada.
-- **15 (nova):** precisão de produção para métricas de conclusão — PM h=0,2 (1,65e-4 rad)
-  ou RK4 h=0,01 (1,1e-9 rad).
-- **16 (nova):** organização da T1d-2 — exceção ao limite de ~300 linhas ou divisão em dois
-  arquivos de teste.
-- Decisões 1, 5, 10 e 12: continuam pendentes.
+- **13 (revised):** A and B are phases of the same orbit with period 2T; The reference remains.
+- **14 (new):** "indefinite phase" criterion — 10% threshold not substantiated.
+  Alternatives under evaluation; none approved.
+- **15 (new):** production accuracy for completion metrics — PM h=0.2 (1.65e-4 rad)
+  or RK4 h=0.01 (1.1e-9 rad).
+- **16 (new):** organization of T1d-2 — exception to the limit of ~300 lines or division into two
+  test files.
+- Decisions 1, 5, 10 and 12: remain pending.
 
-### → AUDITORIA: AUDIT-01-ADENDO (resposta do implementador)
+### → AUDIT: AUDIT-01-ADDENDUM (implementer response)
 
-_A preencher pelo implementador. Pedido específico: (a) confirmar ou contestar a reprodução
-dos 4 scripts em `AUDIT/scripts/`; (b) revisar a proposta `AUDIT/PROPOSTA-T1d-2.md`;
-(c) indicar concordância com a reclassificação de severidade. Não é necessário reexecutar o
-que já está evidenciado neste HANDOFF._
-
----
-
-## T1d-2 — fortalecimento da suíte (11/12/2026)
-
-**Autorizado pelo mantenedor.** Ele decidiu: (a) a auditoria passa também a implementar, e
-outra IA revisa; (b) e (c) delegados à auditoria/implementadora.
-
-Arquivos deste commit: `tests/model.numerico.test.mjs` (novo, 154 linhas),
-`tests/model.contrato.test.mjs` (novo, 168 linhas), `SPEC.md` (§11 item 17, §12),
-`HANDOFF.md`. **`core/model.mjs`, `tools/` e a fixture não foram alterados** — hashes
-conferidos: `67da11…`, `c6216f…`, `a41070…`.
-
-`tests/model.test.mjs` (T1d) **não foi modificado** no conteúdo: a decisão 16 foi resolvida
-por acréscimo de arquivos, e não por edição do existente. `node --test` descobre os três
-automaticamente.
-
-### Decisão sobre (b) — unicidade
-
-A redação "não existe segundo atrator" foi **retirada**. A formulação vigente no SPEC §12 é
-mais fraca e mais defensável: **"A e B não são atratores distintos"**. Um documento de
-contexto que descreva "outro atrator para robustez" diverge do SPEC e não deve orientar
-implementação. A §4.9 já registrava que a varredura não é exaustiva.
-
-### Decisão sobre (c) — onde vive a especificação de H1
-
-Nova decisão 17 no SPEC §11: o `SPEC.md` é o único documento normativo; a especificação de
-H1 vive nele, em seção própria, **antes** de qualquer código de identificação. Nenhuma
-tarefa de H1 começa sem essa seção aprovada.
-
-### O que a suíte passou a cobrir
-
-| teste | arquivo | o que protege |
-|---|---|---|
-| 1.1 | numerico | ordem 2 do ponto médio por refinamento de passo |
-| 1.2 | numerico | ordem 4 do RK4 (razões 16,1–16,6) |
-| 1.3 | numerico | **documenta o erro de alinhamento do AUDIT-01** e impede sua repetição |
-| 1.4 | numerico | concordância dos integradores em todas as condições alteradas |
-| 2.1 | numerico | período **2T = 200**, com separação de 2,9 × 10¹⁴ entre T e 2T |
-| 2.2 | numerico | B = A deslocado de T (1,12 × 10⁻⁸), e não regime independente |
-| 3.1 | contrato | `warmUp()` dentro de **4 ulp** da constante congelada |
-| 3.2 | contrato | C1 tem efeito, muda só `b`, e é bit-idêntico antes de t = 200 |
-| 3.3 | contrato | C2 tem efeito e é bit-idêntico antes de t = 200 |
-| 3.4 | contrato | C0 é identidade exata |
-| 3.5 | contrato | equivalência b − θE exata **e** sensível a pares diferentes |
-| 3.6 | contrato | não-degenerescência do descritor: 1/T idêntico em A e B, 1/(2T) difere por π |
-| 3.7 | contrato | integridade da fixture contra os metadados |
-
-Resultado: **21 testes, 21 aprovados, 0 falhas** (antes: 8).
-
-### Verificação por mutação (executada agora)
-
-Nove mutações, em cópia isolada, nunca no repositório:
-
-| mutação | antes | depois |
-|---|---|---|
-| `warmUp` com `rk4Step` | **passava** | **detectada** |
-| `midpointStep` com k2 em `t` | **passava** | **detectada** |
-| `rk4Step` com k2 em `h` | **passava** | **detectada** |
-| C1 vira no-op | **passava** | **detectada** |
-| C2 vira no-op | detectada | detectada |
-| estímulo com 2T | detectada | detectada |
-| τI alterado (muda o período) | — | detectada |
-| alteração antecipada | detectada | detectada |
-| coeficiente de C2 alterado | detectada | detectada |
-
-### Achado novo durante a escrita dos testes
-
-O teste 3.5 falhou na primeira execução por **erro da própria implementadora**: usei pares
-(`b=0,1/θE=2,6`) cujo `b−θE` é −2,5, mas comparei contra o par do exemplo
-(`b=0,5/θE=2,5`), cujo `b−θE` é **−2,0**. São dois cenários distintos. O teste foi
-corrigido para cada um contra o seu próprio grupo de equivalência, e ganhou uma asserção
-negativa: pares com `b−θE` diferente **devem** divergir, para que o teste não passe por
-vacuidade.
-
-Verificação adicional: para todos os pares decimais testados que preservam
-`b − θE = −2,5` (0,1/2,6; 0,2/2,7; 0,3/2,8; 0,4/2,9; 0,5/3,0; 0,6/3,1; 0,7/3,2; 1,0/3,5;
-2,5/5,0; 0,25/2,75; 0,75/3,25), a subtração em ponto flutuante reproduz **exatamente** o
-mesmo double e a trajetória difere em **0,0**. A invariância estrutural é exata nesses casos,
-mais forte que a tolerância de 10⁻¹² do SPEC.
-
-### Pendências
-
-- Decisão 13 (revisada), 14 (critério de fase indefinida), 15 (precisão de produção),
-  16 (**resolvida por esta tarefa**: três arquivos, cada um abaixo de 300 linhas),
-  17 (registrada), 1/5/10/12.
-- Especificação de H1 (§13 do SPEC): **não existe**, e nenhuma tarefa de H1 pode começar.
-- T2: bloqueada por E2 (métrica).
-
-### → AUDITORIA: T1D-2 (resposta do implementador)
-
-_A preencher. Pedido: revisar os dois arquivos de teste novos, tentar refutá-los (sugerir
-mutações que ainda passem) e avaliar se as tolerâncias escolhidas são defensáveis._
+_To be completed by the implementer. Specific request: (a) confirm or contest reproduction
+of the 4 scripts in `AUDIT/scripts/`; (b) review proposal ` AUDIT/PROPOSTA-T1d-2.md`;
+(c) indicate agreement with the severity reclassification. It is not necessary to rerun the
+which is already evident in this HANDOFF._
 
 ---
 
-## T1d-3 + T1d-4 — resposta ao REVIEW-02 (13/12/2026)
+## T1d-2 — suite strengthening (12/11/2026)
 
-Parecer: REVIEW-02 do revisor independente, sobre o commit `d3e8dec`.
-Antes de alterar qualquer arquivo, **reproduzi todas as alegações numéricas** do parecer.
-Todas conferem.
+**Authorized by the maintainer.** He decided: (a) the audit will also implement, and
+another AI reviews; (b) and (c) delegates to the audit/implementer.
 
-### Reprodução independente das alegações
+Files from this commit:`tests/model.numerico.test.mjs`(new, 154 lines),
+`tests/model.contrato.test.mjs `(new, 168 lines),` SPEC.md`(§11 item 17, §12),
+`HANDOFF.md `. **` core/model.mjs `,` tools/`and the fixture have not been changed** — hashes
+checked:`67da11…`,` c6216f…`,` a41070…`.
 
-| alegação do revisor | meu valor | confere |
+`tests/model.test.mjs`(T1d) **has not been modified** in content: decision 16 has been resolved
+by adding files, and not by editing existing ones. `node --test` discovers all three
+automatically.
+
+### Decision on (b) — uniqueness
+
+The wording "there is no second attractor" was **removed**. The current formulation in SPEC §12 is
+weaker and more defensible: **"A and B are not distinct attractors"**. A document of
+context that describes "another attractor for robustness" diverges from SPEC and should not guide
+implementation. §4.9 already noted that the scan is not exhaustive.
+
+### Decision on (c) — where the H1 specification lives
+
+New Decision 17 in SPEC §11:`SPEC.md` is the only normative document; the specification of
+H1 lives there, in its own section, **before** any identification code. None
+H1 task starts without this section approved.
+
+### What the suite now covers
+
+| test | file | what protects |
 |---|---|---|
-| M10, M11, M12, M13 sobrevivem aos 21 testes | as 4 sobrevivem | **sim** |
-| `4 × Number.EPSILON` = 16 ULP locais | 16 | **sim** |
-| desvio de `warmUp()` em ULP locais | E = 6,00 · I = 9,00 | **sim** |
-| medição anterior (2,25 × EPS) | 2,25 | **sim** |
-| Δfase A nominal 1/(2T) · 1/T | 5,057e-5 · 1,649e-4 | **sim, 4 dígitos** |
-| Δfase B nominal 1/(2T) · 1/T | 1,062e-4 · 1,165e-4 | **sim** |
-| Δfase A C1 k=1 1/(2T) · 1/T | 1,597e-3 · 1,038e-3 | **sim** |
-| simetria Z_k^B = (−1)^k Z_k^A | k=1..4, desvio relativo ≤ 9,8e-9 | **sim** |
+| 1.1 | numeric | midpoint order 2 by step refinement |
+| 1.2 | numeric | order 4 of RK4 (ratios 16.1–16.6) |
+| 1.3 | numeric | **documents the AUDIT-01 alignment error** and prevents its recurrence |
+| 1.4 | numeric | integrators' agreement on all changed conditions |
+| 2.1 | numeric | period **2T = 200**, with a separation of 2.9 × 10¹⁴ between T and 2T |
+| 2.2 | numeric | B = A displaced from T (1.12 × 10⁻⁸), not regime independent |
+| 3.1 | contract | `warmUp()` within **4 ulp** of frozen constant |
+| 3.2 | contract | C1 has effect, changes only `b`, and is bit-identical before t = 200 |
+| 3.3 | contract | C2 takes effect and is bit-identical before t = 200 |
+| 3.4 | contract | C0 is exact identity |
+| 3.5 | contract | equivalence b − θE exact **e** sensitive to different pairs |
+| 3.6 | contract | non-degeneracy of the descriptor: 1/T identical in A and B, 1/(2T) differs by π |
+| 3.7 | contract | fixture integrity against metadata |
 
-### Correções aplicadas (arquivos de teste + SPEC)
+Result: **21 tests, 21 approved, 0 failures** (before: 8).
 
-**T1d-3** — cinco testes novos em `tests/model.contrato.test.mjs`:
-- **4.1** (M10): `u` entra só em dE/dt, com sinal positivo, monotônico em u.
-  Hoje seria P0 para H2; nenhuma integração auditada usa u ≠ 0.
-- **4.2** (M11): cada mecanismo altera **exatamente um** parâmetro, verificado por
-  `deepEqual` do objeto inteiro; e a intensidade efetiva é k, não 2k, medido no passo.
-- **4.3** (M12): wEE não afeta dI/dt; wIE e wEE independentes com parâmetros assimétricos.
-- **4.4**: matriz completa de dependências instantâneas (9 parâmetros × 2 equações)
-  e sinais esperados das quatro influências sinápticas.
-- **4.5** (M13): o simulador usa a intensidade correta em **três** passos
-  distribuídos (n = 1000, 1200, 1800), para C1 e C2, não apenas no primeiro.
+### Mutation check (run now)
 
-**T1d-4** — quatro correções em `tests/model.numerico.test.mjs` e uma em `.contrato`:
-- **ULP**: minha implementação media "múltiplos de `Number.EPSILON`" e chamava de
-  "ulp". `Number.EPSILON = 2⁻⁵²` só iguala `ULP(x)` para x ∈ [1,2); as coordenadas
-  estão em [0,25;0,5), onde `ULP = 2⁻⁵⁴`. O teste agora calcula ULP local e usa
-  tolerância declarada de **16 ULP locais**, justificada. O rótulo anterior estava
-  errado por fator 4.
-- **Periodicidade** em janela completa W = [3800,4000], não em dois instantes;
-  comparação multiplicativa (`d100 > 1e6 * d200`) em vez de divisão.
-- **Simetria harmônica** (teste 2.3): `Z_k^B = (−1)^k Z_k^A`, coeficientes complexos,
-  sem descontinuidade angular.
-- **Regressão de alinhamento** reformulada: o teste protege uma função real,
-  `comparaAlinhado(serieA, serieB)`, com contrato explícito — ordenação, grades
-  incompatíveis, amostras ausentes, intervalo comum — e não apenas demonstra que um
-  algoritmo errado erra.
+Nine mutations, in isolated copy, never in the repository:
 
-### Resultado
+| mutation | before | after |
+|---|---|---|
+| `warmUp ` with`rk4Step`| **passed** | **detected** |
+| `midpointStep ` with k2 in`t`| **passed** | **detected** |
+| `rk4Step ` with k2 in`h`| **passed** | **detected** |
+| C1 becomes no-op | **passed** | **detected** |
+| C2 becomes no-op | detected | detected |
+| stimulus with 2T | detected | detected |
+| τI changed (changes the period) | — | detected |
+| early change | detected | detected |
+| changed C2 coefficient | detected | detected |
 
-**28 testes, 28 aprovados.** Mutações: **13 de 13 detectadas**, incluindo as quatro
-do parecer. Nenhuma regressão nas mutações anteriores.
+### New finding during test writing
 
-### Contestação registrada — parcial, em um único ponto
+Test 3.5 failed on the first run due to **the implementer's own error**: I used pairs
+(`b=0,1/θE=2,6 `) whose` b−θE`is −2.5, but I compared it against the example pair
+(`b=0,5/θE=2,5 `), whose` b−θE`is **−2.0**. There are two different scenarios. The test was
+corrected for each against its own equivalence group, and gained an assertion
+negative: pairs with different `b−θE`**must** diverge, so that the test does not pass
+emptiness.
 
-O parecer trata a degenerescência de 1/T entre A e B como "incapacidade de distinguir
-essas duas fases da mesma órbita nominal", e não como incapacidade de distinguir
-mecanismos. **Concordo com a correção e ela já foi incorporada**: o teste foi renomeado
-para "simetria temporal da órbita 2T". O teste 3.6 anterior implicava conclusão mais
-forte do que a evidência sustenta, e isso era um defeito meu, não dele.
+Additional check: for all tested decimal pairs that preserve
+`b − θE = −2,5`(0.1/2.6; 0.2/2.7; 0.3/2.8; 0.4/2.9; 0.5/3.0; 0.6/3.1; 0.7/3.2; 1.0/3.5;
+2.5/5.0; 0.25/2.75; 0.75/3.25), floating point subtraction reproduces **exactly** the
+same double and the trajectory differs by **0.0**. Structural invariance is exact in these cases,
+stronger than SPEC's 10⁻¹² tolerance.
 
-### Divergência registrada para decisão do mantenedor
+### Pending
 
-O parecer aprova a decisão 14 condicionalmente e autoriza a redação da seção H1.
-A decisão 17 (minha, aprovada pelo mantenedor) exige que a especificação de H1 viva
-no SPEC **antes** de qualquer código. As duas coisas são compatíveis: a redação da
-seção é permitida; a implementação experimental não.
+- Decision 13 (revised), 14 (indefinite phase criterion), 15 (production precision),
+  16 (**solved by this task**: three files, each under 300 lines),
+  17 (registered), 1/5/10/12.
+- H1 specification (§13 of SPEC): **does not exist**, and no H1 tasks can start.
+- T2: blocked by E2 (metric).
 
-Registro que **três pontos do parecer precisam de decisão do mantenedor antes de
-virarem norma**, porque alteram o custo do projeto de forma relevante:
+### → AUDIT: T1D-2 (implementer response)
 
-1. **Volume experimental (C5):** 13 candidatos × 5 níveis de ruído × 800 realizações
-   = 52.000 observações em A, mais conjunto independente em B. É ordens de grandeza
-   acima do que a versão atual executa (11 simulações). Precisa de autorização
-   explícita de custo computacional.
-2. **Mínimo de 59 aceitações sem erro para limite superior de 4,95%:** correta como
-   cálculo binomial exato sob zero erros e procedimento congelado, mas trata apenas
-   do caso "nenhum erro". Não pode ser citada como garantia geral. O próprio parecer
-   ressalva isso; reforço.
-3. **H1-P (fase desconhecida, Bloco D):** é uma questão científica excelente — e
-   possivelmente a mais original do parecer — mas amplia o escopo. Não deve entrar
-   na §13 como requisito; deve entrar como experimento futuro declarado.
-
-### → AUDITORIA: T1D-3/T1D-4
-
-_Pedido ao revisor: (a) tentar refutar os cinco testes novos com mutações adicionais;
-(b) confirmar se a função `comparaAlinhado` tem contrato suficiente; (c) avaliar se a
-tolerância de 16 ULP locais é justificável em Node 24 vs Node 22._
+_To be filled out. Request: review the two new test files, try to refute them (suggest
+mutations that still pass) and evaluate whether the chosen tolerances are defensible._
 
 ---
 
-## SPEC-13 — especificação de H1 redigida (13/12/2026)
+## T1d-3 + T1d-4 — response to REVIEW-02 (13/12/2026)
 
-Decisões do mantenedor sobre os três pontos do REVIEW-02:
+Opinion: REVIEW-02 from the independent reviewer, on commit `d3e8dec`.
+Before changing any file, I reproduced all numerical allegations in the opinion.
+They all match.
 
-1. **Custo — objeção retirada.** Eu havia afirmado no turno anterior que 52.000
-   realizações eram "ordens de grandeza acima" do que o projeto executa. **Medi e estava
-   errado:** uma simulação completa custa 1,3 ms; o catálogo pré-computado, 23,7 ms (pago
-   uma vez); uma realização de ruído sobre 1000 amostras e 9 candidatos, 0,54 ms. As
-   52.000 realizações custam **≈ 28 segundos**. A comparação anterior era inválida:
-   contrapunha 11 *simulações de 400 UT* a 52.000 *passadas sobre catálogo pronto*, que
-   são unidades diferentes. A objeção de custo é retirada formalmente.
-2. **Mínimo de 59** incorporado com a ressalva: vale exclusivamente para zero erros com
-   procedimento congelado, não é garantia geral.
-3. **H1-P** entra como experimento futuro declarado, fora do escopo imediato.
+### Independent reproduction of allegations
 
-### O que a §13 fixa
+| reviewer claim | my value | check |
+|---|---|---|
+| M10, M11, M12, M13 survive 21 tests | the 4 survive | **yes** |
+| `4 × Number.EPSILON`= 16 local ULP | 16 | **yes** |
+| diversion of `warmUp()` in local ULP | E = 6.00 · I = 9.00 | **yes** |
+| previous measurement (2.25 × EPS) | 2.25 | **yes** |
+| Δnominal phase A 1/(2T) · 1/T | 5.057e-5 · 1.649e-4 | **yes, 4 digits** |
+| Δnominal phase B 1/(2T) · 1/T | 1.062e-4 · 1.165e-4 | **yes** |
+| Δphase A C1 k=1 1/(2T) · 1/T | 1.597e-3 · 1.038e-3 | **yes** |
+| symmetry Z_k^B = (−1)^k Z_k^A | k=1..4, relative deviation ≤ 9.8e-9 | **yes** |
 
-- **13.1** *inverse crime* declarado: gerador e identificador compartilham o modelo. Isso
-  é aceitável só em H1-A e só com conclusão restrita à redação registrada.
-- **13.2** observação y = E + ε, σ = ρ·S_ref com S_ref fixo em A; níveis R0–R5 de 0% a
-  20%, explicitamente **sintéticos**, não fisiológicos.
-- **13.3** PCG32 versionado, sementes disjuntas, proibição de `Math.random()`.
-- **13.4** resíduo RMSE normalizado; catálogo de 13 candidatos; assimetria de C0
-  registrada (4 candidatos em C1/C2/C3 contra 1 em C0 favorece as classes maiores).
-- **13.5** três estados e dois limiares; `NO_COMPATIBLE_MODEL` **não** prova mecanismo
-  desconhecido.
-- **13.6** calibração seletiva com meta de risco ≤ 5% e a ressalva do "59".
-- **13.7** três dimensões de partição (condições iniciais, mecanismos, realizações de
-  ruído); pseudorreplicação explicitamente proibida; a ressalva de custo medido.
-- **13.8** não vazamento por código, com seis testes NV-01 a NV-06.
-- **13.9** etapas H1-A, B, C, C2 com o contraexemplo obrigatório de θE reduzido ≡ b
-  aumentado — a tese central aplicada ao próprio catálogo.
-- **13.10** fase como variável de confusão; H1-P1 a P4 declarados como futuros.
-- **13.11** as três decisões do mantenedor.
+### Corrections applied (test files + SPEC)
 
-### Verificação de custo, para o registro
+**T1d-3** — five new tests in `tests/model.contrato.test.mjs`:
+- **4.1** (M10):`u` only enters in dE/dt, with a positive sign, monotonic in u.
+  Today it would be P0 to H2; no audited integration uses u ≠ 0.
+- **4.2** (M11): each mechanism changes **exactly one** parameter, checked by
+  `deepEqual` of the entire object; and the effective intensity is k, not 2k, measured in step.
+- **4.3** (M12): wEE does not affect dI/dt; independent wIE and wEE with asymmetric parameters.
+- **4.4**: full matrix of instantaneous dependencies (9 parameters × 2 equations)
+  and expected signs of the four synaptic influences.
+- **4.5** (M13): the simulator uses the correct intensity in **three** steps
+  distributed (n = 1000, 1200, 1800), for C1 and C2, not just the first.
 
-| item | medido |
+**T1d-4** — four fixes in `tests/model.numerico.test.mjs` and one in `.contrato`:
+- **ULP**: my implementation measured "multiples of `Number.EPSILON`" and called
+  "ulps". `Number.EPSILON = 2⁻⁵² ` only equals`ULP(x)` for x ∈ [1,2); the coordinates
+  are at [0.25;0.5), where `ULP = 2⁻⁵⁴`. The test now calculates local ULP and uses
+  declared tolerance of **16 local ULP**, justified. The previous label was
+  wrong by factor 4.
+- **Periodicity** in full window W = [3800,4000], not in two instants;
+  multiplicative comparison (`d100 > 1e6 * d200`) instead of division.
+- **Harmonic symmetry** (test 2.3):`Z_k^B = (−1)^k Z_k^A`, complex coefficients,
+  without angular discontinuity.
+- **Alignment regression** reworked: the test protects a real function,
+  `comparaAlinhado(serieA, serieB)`, with explicit contract — ordering, grids
+  incompatibles, missing samples, common range — and not only demonstrates that a
+  wrong algorithm makes mistakes.
+
+### Result
+
+**28 tests, 28 approved.** Mutations: **13 of 13 detected**, including the four
+of the opinion. No regression in previous mutations.
+
+### Registered objection — partial, on a single point
+
+The opinion treats the degeneracy of 1/T between A and B as "inability to distinguish
+these two phases of the same nominal orbit", and not as an inability to distinguish
+mechanisms. **I agree with the correction and it has already been incorporated**: the test has been renamed
+for "temporal symmetry of the 2T orbit". The previous test 3.6 implied a more
+stronger than the evidence supports, and that was my fault, not his.
+
+### Divergence recorded for maintainer decision
+
+The opinion approves decision 14 conditionally and authorizes the drafting of section H1.
+Decision 17 (mine, approved by the maintainer) requires the H1 specification to live
+in SPEC **before** any code. The two things are compatible: the wording of the
+section is allowed; the experimental implementation does not.
+
+I note that **three points of the opinion require a decision from the maintainer before
+become the norm**, because they change the project cost significantly:
+
+1. **Experimental volume (C5):** 13 candidates × 5 noise levels × 800 realizations
+   = 52,000 observations in A, plus independent set in B. It's orders of magnitude
+   above what the current version performs (11 simulations). Need authorization
+   explicit computational cost.
+2. **Minimum of 59 error-free acceptances for upper limit of 4.95%:** correct as
+   exact binomial calculation under zero errors and frozen procedure, but only deals with
+   of the "no error" case. It cannot be cited as a general guarantee. The opinion itself
+   keep this in mind; reinforcement.
+3. **H1-P (unknown phase, D Block):** is an excellent scientific question — and
+   possibly the most original of the opinion — but it broadens the scope. You must not enter
+   in §13 as a requirement; should be included as a declared future experiment.
+
+### → AUDIT: T1D-3/T1D-4
+
+_Request to the reviewer: (a) try to refute the five new tests with additional mutations;
+(b) confirm whether function `comparaAlinhado` has sufficient contract; (c) assess whether the
+tolerance of 16 local ULP is justifiable on Node 24 vs Node 22._
+
+---
+
+## SPEC-13 — H1 specification drafted (12/13/2026)
+
+Maintainer decisions on the three points of REVIEW-02:
+
+1. **Cost — objection withdrawn.** I had stated in the previous round that 52,000
+   realizations were "orders of magnitude above" what the project executes. **I measured it and it was
+   wrong:** a complete simulation costs 1.3 ms; the precomputed catalog, 23.7 ms (paid
+   once); a noise realization over 1000 samples and 9 candidates, 0.54 ms. The
+   52,000 realizations cost **≈ 28 seconds**. The previous comparison was invalid:
+   contrasted 11 *simulations from 400 UT* to 52,000 *run through a ready catalogue*, which
+   They are different units. The cost objection is formally withdrawn.
+2. **Minimum of 59** incorporated with the caveat: valid exclusively for zero errors with
+   frozen procedure is not a general guarantee.
+3. **H1-P** is included as a declared future experiment, outside the immediate scope.
+
+### What §13 establishes
+
+- **13.1** *inverse crime* declared: generator and identifier share the model. This
+  is acceptable only in H1-A and only with a conclusion restricted to the registered writing.
+- **13.2** observation y = E + ε, σ = ρ·S_ref with S_ref fixed in A; R0–R5 levels from 0% to
+  20%, explicitly **synthetic**, not physiological.
+- **13.3** PCG32 versioned, disjoint seeds, ban on `Math.random()`.
+- **13.4** normalized RMSE residual; catalog of 13 candidates; C0 asymmetry
+  registered (4 candidates in C1/C2/C3 against 1 in C0 favors the larger classes).
+- **13.5** three states and two thresholds; `NO_COMPATIBLE_MODEL`**does not** prove mechanism
+  unknown.
+- **13.6** selective calibration with target risk ≤ 5% and the caveat of "59".
+- **13.7** three partition dimensions (initial conditions, mechanisms, realizations of
+  noise); pseudoreplication explicitly prohibited; the caveat of measured cost.
+- **13.8** does not leak by code, with six tests NV-01 to NV-06.
+- **13.9** steps H1-A, B, C, C2 with the obligatory counterexample of reduced θE ≡ b
+  augmented — the central thesis applied to the catalog itself.
+- **13.10** phase as a confounding variable; H1-P1 to P4 declared as futures.
+- **13.11** the three decisions of the maintainer.
+
+### Cost check, for the record
+
+| item | measured |
 |---|---|
-| simulação completa (2001 amostras) | 1,309 ms |
-| catálogo de 9 candidatos | 23,7 ms (uma vez) |
-| uma realização de ruído | 0,544 ms |
-| 52.000 realizações | ≈ 28 s |
-| suíte de testes atual (28 testes) | ≈ 1,2 s |
+| full simulation (2001 samples) | 1,309 ms |
+| catalog of 9 candidates | 23.7 ms (once) |
+| a realization of noise | 0.544 ms |
+| 52,000 realizations | ≈ 28 s |
+| current test suite (28 tests) | ≈ 1.2 s |
 
-Com ruído σ=0,005 sobre C1 k=0,25, 200 de 200 realizações recuperaram a classe correta.
-Isso é apenas verificação de viabilidade do pipeline, **não** resultado de H1: σ era
-único, o catálogo tinha 9 candidatos e o gerador é o mesmo do identificador.
+With noise σ=0.005 about C1 k=0.25, 200 of 200 realizations recovered the correct class.
+This is just pipeline feasibility check, **not** result of H1: σ was
+unique, the catalog had 9 candidates and the generator is the same as the identifier.
 
-### Estado
+### State
 
-`SPEC.md` agora tem 13 seções. A §13 é **proposta**, aguardando aprovação do mantenedor e
-revisão do revisor. H1 **não implementada**. T2 continua bloqueada. `core/model.mjs`
-(`67da11…`), `tools/` (`c6216f…`) e fixture (`a41070…`) inalterados.
-
----
-
-## REVIEW-03 — processado (13/12/2026)
-
-Parecer recebido sobre o SPEC v1.2. Protocolo: registrei um **erro meu** de contagem ANTES
-de aplicar as correções, depois verifiquei cada item contra o estado real do arquivo.
-
-### Retificação preliminar — erro de contagem meu
-
-No relatório de T1d-3/T1d-4 eu escrevi que os testes novos eram "12/12 no arquivo" (8
-originais + 4). **A contagem correta é 14** (8 originais + 1.3b + 7). Os 28 totais estavam
-certos; a decomposição interna estava errada. Não houve artefato incorreto, apenas erro de
-descrição no relatório. Corrigido nesta seção.
-
-### Item 1 — harmonização da decisão 14. ACEITO, com uma correção de premissa
-
-O parecer afirma que o SPEC se contradiz entre 6.6, 6.6a, 6.8(b) e 11.14. **Verifiquei: é
-verdade, e a contradição era pior do que o parecer descreve.** As seções discordavam sobre o
-**próprio status** da proposta:
-
-- 6.6a dizia "O limiar de 10% é **retirado**" — como se fosse decisão tomada;
-- 6.6 dizia "**proposta pendente** (ver §11, decisão 14)";
-- 11.14 dizia "**Nenhuma das duas está aprovada**", listando (a) e (b) e **ignorando** a
-  formulação de 6.6a, que é uma terceira.
-
-Quem lesse só 6.6a acharia que a regra estava decidida. Isso viola a norma do projeto de que
-nenhuma IA aprova em nome do mantenedor.
-
-Aplicado: status único e explícito repetido nas quatro seções — "proposta técnica revisada no
-REVIEW-03, **pendente de aprovação formal do mantenedor**". 11.14 passa a registrar as três
-formulações, e 6.8(b) deixa de falar em "fase indefinida por queda real de potência" (o
-critério antigo) e passa a exigir os **três casos** de 6.6a: indefinida (Z_f = 0), não
-resolvida (A_f ≤ r_α) e resolvida com Δθ reportada.
-
-**Correção de premissa:** o parecer pede alinhar "os testes" ao critério. **Não existe teste
-de fase no repositório.** Verifiquei com `grep` sobre `tests/*.mjs`: zero ocorrências. A
-exigência de teste está no SPEC (§6.8) mas nunca foi implementada. Alinhei a **exigência**;
-o teste em si continua pendente e não afirmo que exista.
-
-### Item 2 — calibração de H1 executável. ACEITO
-
-13.6 era uma meta, não um procedimento. Reescrita com cinco subseções:
-
-- **13.6.1** grade fixa de 255 configurações (51 × 5), declarada antes, limiares
-  **globais** — justificativa: um limiar por nível de ruído permitiria comprar risco baixo em
-  níveis difíceis à custa de cobertura nula ali, sem que o relatório mostrasse a escolha;
-- **13.6.2** R0: em σ = 0 a região de confiança colapsa, r_α = 0, a fase é "sempre resolvida"
-  — **artefato, não resultado**. R0 é executado **uma vez por candidato** (13 execuções) e
-  não 800; repetição idêntica não é observação independente;
-- **13.6.3** população que sustenta a meta: **só a calibração** (13.000 + 13 = 13.013);
-- **13.6.4** o ponto que faltava: **a busca de 255 configurações é ela mesma um problema de
-  multiplicidade.** Escolher a melhor de 255 e reportar o número como estimativa única é
-  otimismo de seleção. Tratamento em três camadas: seleção pelo **limite inferior** de
-  cobertura com **limite superior** de risco ≤ 5% (Clopper–Pearson), certificação **fora da
-  amostra** no teste congelado, e declaração explícita de que o tratamento é **conservador,
-  não exato** — não substitui um controle formal de FDR;
-- **13.6.5** congelamento e registro dos 255 pares, com relato da diferença calibração −
-  teste, que é **evidência de sobreajuste** se for grande.
-
-### Item 3 — §10 verificável. ACEITO, e o registro me obrigou a reconhecer A-3
-
-Tabela reescrita com T1d-1 a T1d-4, commits, contagem e resultado de cada mutação.
-
-**Sobre A-3:** o parecer pede "a retirada do achado A-3". Ao redigir, ficou claro que a
-retratação de A-3 **já estava feita** (AUDIT-01-adendo §1), e ela é mais forte do que eu
-havia registrado: comparada por coordenada temporal, a razão real é
-4,227666 × 10⁻¹ ÷ 2,513314 × 10⁻⁴ = **1682×** — o erro do integrador é ~1600× **menor** que o
-efeito do mecanismo, isto é, o oposto do que o AUDIT-01 original afirmava. A-3 não é achado.
-
-**Sobre E3:** registrei como **fechada por decisão técnica**, não executada. Ela consistiria
-em sobrescrever `tests/model.test.mjs`; os 8 testes originais continuam válidos e passando, e
-a cobertura nova foi para arquivos separados. Sobrescrever destruiria histórico sem ganho.
-Se o mantenedor discordar, reabro.
-
-### Item 4 — separar discrepância paramétrica de fora do catálogo. ACEITO, e a separação
-### revelou uma exigência de avaliação que faltava
-
-13.9 agora distingue **H1-C** (intensidade fora da grade, mecanismo conhecido), **13.9.1**
-(discrepância **paramétrica**: mecanismo é de uma classe, parâmetro não é o da grade) e
-**13.9.2** (mecanismos **fora do catálogo**: nenhuma classe é verdadeira).
-
-A consequência que o parecer não explicita: **a abstenção tem significado oposto em 13.9.1 e
-13.9.2.** Em 13.9.1 a classe verdadeira existe no catálogo, então abster-se é **falha de
-generalização**. Em 13.9.2 a classe verdadeira não existe, então abster-se é **acerto** e
-identificar com confiança é **falso positivo**. Somar as duas numa única "taxa de abstenção"
-destruiria a informação — fica proibido por escrito na seção.
-
-H1-P1 a H1-P4 permanecem como extensões futuras declaradas (13.10), sem alteração.
-
-### Achado adicional meu, não pedido pelo parecer
-
-**§4.1 contradizia §6.7.** 4.1 dizia "integrador de produção: ponto médio h = 0,2; RK4
-apenas como verificação". 6.7, escrito depois da medição de convergência, diz o **contrário**:
-PM h = 0,2 só para visualização; RK4 h = 0,01 é a referência científica. Corrigido com a
-redação v1.2 preservando o texto v1.1 entre colchetes, conforme a convenção do documento.
-
-Não afirmei que o parecer errou: ele pediu harmonização da decisão 14 e eu encontrei uma
-segunda incoerência do mesmo tipo enquanto verificava. Registro a descoberta como minha.
-
-### Contestação: nenhuma
-
-Nenhum dos quatro itens foi contestado. Os quatro se sustentam contra o arquivo real. O item 1
-tinha premissa incompleta (os testes que ele manda alinhar não existem) e o item 3 tinha uma
-parte já cumprida por mim, mas em ambos a ação pedida estava certa.
-
-### Estado
-
-`SPEC.md`: 13 seções, 49.354 bytes. `node --test`: **28/28**. `core/model.mjs` (`67da11…`),
-`tools/` (`c6216f…`) e fixture (`a41070…`) **inalterados**. Só `SPEC.md` modificado neste
-commit. H1 não implementada. Decisão 17 em vigor. T2 bloqueada.
+`SPEC.md` now has 13 sections. §13 is **proposed**, awaiting approval from the maintainer and
+reviewer review. H1 **not implemented**. T2 remains blocked. `core/model.mjs`
+(`67da11…`),` tools/`(` c6216f…`) and fixture (` a41070…`) unchanged.
 
 ---
 
-## REVIEW-04 — processado (13/12/2026)
+## REVIEW-03 — processed (12/13/2026)
 
-### DOIS ERROS MEUS, corrigidos. Ambos apontados pelo parecer.
+Opinion received on SPEC v1.2. Protocol: I registered a **my counting error** BEFORE
+to apply the corrections, then I checked each item against the actual state of the file.
 
-**Erro 1 — a "retificação" do turno anterior era ela mesma a retificação errada.**
-No REVIEW-03 eu havia registrado 12 testes novos, depois "corrigi" para 14, e agora o
-parecer traz a contagem certa: **8 originais + 8 numéricos + 12 de contrato = 28**. Minha
-contagem de 12 no arquivo de contrato estava certa; eu a alterei para 14 introduzindo um
-erro onde não havia nenhum. Verificado por `grep -c "^test("` em cada arquivo. O pior de
-tudo: eu apresentei a correção com confiança, sem recontar. Registro que "corrigir" um
-número sem recontar é o mesmo erro que o número errado.
+### Preliminary rectification — my counting error
 
-**Erro 2 — 1682× não é a razão sinal/erro.** Eu tratei a inflação por desalinhamento como
-se fosse a razão entre efeito do mecanismo e erro do integrador. São grandezas diferentes:
+In the T1d-3/T1d-4 report I wrote that the new tests were "12/12 on file" (8
+originals + 4). **The correct count is 14** (8 originals + 1.3b + 7). The 28 total were
+certain; the internal decomposition was wrong. There was no incorrect artifact, just an error in
+description in the report. Fixed in this section.
 
-| grandeza | valor | o que mede |
+### Item 1 — harmonization of decision 14. ACCEPTED, with a premise correction
+
+The opinion states that the SPEC contradicts itself between 6.6, 6.6a, 6.8(b) and 11.14. **I checked: it is
+true, and the contradiction was worse than the opinion describes.** The sections disagreed on the
+**proper status** of the proposal:
+
+- 6.6a said "The 10% threshold is **removed**" — as if it were a decision made;
+- 6.6 said "**pending proposal** (see §11, decision 14)";
+- 11.14 said "**Neither is approved**", listing (a) and (b) and **ignoring** the
+  formulation of 6.6a, which is a third.
+
+Anyone who read only 6.6a would think that the rule was decided. This violates the design rule that
+no AI approves on behalf of the maintainer.
+
+Applied: single and explicit status repeated in the four sections — "technical proposal revised in
+REVIEW-03, **pending formal approval from the maintainer**". 11.14 starts to record the three
+formulations, and 6.8(b) stops talking about "indefinite phase due to real power drop" (the
+old criterion) and now requires the **three cases** of 6.6a: undefined (Z_f = 0), no
+resolved (A_f ≤ r_α) and resolved with reported Δθ.
+
+**Correction of premise:** the opinion calls for aligning "the tests" with the criterion. **There is no test
+phase in the repository.** Checked with `grep` about `tests/*.mjs`: zero occurrences. A
+testing requirement is in SPEC (§6.8) but has never been implemented. I aligned with the **requirement**;
+the test itself remains pending and I do not claim that it exists.
+
+### Item 2 — executable H1 calibration. I ACCEPT
+
+13.6 was a goal, not a procedure. Rewritten with five subsections:
+
+- **13.6.1** fixed grid of 255 configurations (51 × 5), declared before, thresholds
+  **global** — justification: a noise level threshold would allow purchasing low risk in
+  difficult levels at the expense of zero coverage there, without the report showing the choice;
+- **13.6.2** R0: at σ = 0 the confidence region collapses, r_α = 0, the phase is "always resolved"
+  — **artifact, not result**. R0 is executed **once per candidate** (13 executions) and
+  not 800; identical repetition is not independent observation;
+- **13.6.3** population that supports the target: **calibration only** (13,000 + 13 = 13,013);
+- **13.6.4** the missing point: **the search for 255 configurations is itself a problem of
+  multiplicity.** Choosing the best of 255 and reporting the number as a single estimate is
+  selection optimism. Treatment in three layers: selection by the **lower limit** of
+  coverage with **upper limit** of risk ≤ 5% (Clopper–Pearson), certification **outside the
+  sample** in the frozen test, and explicit statement that the treatment is **conservative,
+  not accurate** — does not replace formal FDR control;
+- **13.6.5** freezing and recording of the 255 pairs, with reporting of the calibration difference −
+  test, which is **evidence of overfitting** if it is large.
+
+### Item 3 — §10 verifiable. I ACCEPT, and the registration forced me to recognize A-3
+
+Rewritten table with T1d-1 to T1d-4, commits, count and result of each mutation.
+
+**About A-3:** the opinion requests "the withdrawal of finding A-3". When writing it, it was clear that the
+A-3's retraction **was already done** (AUDIT-01-addendum §1), and she is stronger than me
+had recorded: compared by temporal coordinate, the real reason is
+4.227666 × 10⁻¹ ÷ 2.513314 × 10⁻⁴ = **1682×** — the integrator error is ~1600× **smaller** than the
+effect of the mechanism, that is, the opposite of what the original AUDIT-01 stated. A-3 is not found.
+
+**About E3:** I registered it as **closed due to technical decision**, not executed. It would consist
+in overwrite `tests/model.test.mjs`; the original 8 tests remain valid and passing, and
+the new coverage went into separate files. Overwriting would destroy history for no gain.
+If the maintainer disagrees, I reopen.
+
+### Item 4 — separate parametric discrepancy from out-of-catalogue. I ACCEPT, and separation
+### revealed a missing assessment requirement
+
+13.9 now distinguishes **H1-C** (off-grid intensity, known mechanism), **13.9.1**
+(**parametric** discrepancy: mechanism is from a class, parameter is not that of the grid) and
+**13.9.2** (mechanisms **out of catalog**: no classes are true).
+
+The consequence that the opinion does not explain: **abstention has the opposite meaning in 13.9.1 and
+13.9.2.** In 13.9.1 the true class exists in the catalog, so refraining is **failure to
+generalization**. In 13.9.2 the true class does not exist, so abstaining is **correct** and
+identifying with confidence is **false positive**. Add the two together into a single "abstention rate"
+would destroy the information — it is prohibited in writing in the section.
+
+H1-P1 to H1-P4 remain as declared future extensions (13.10), unchanged.
+
+### My additional finding, not requested by the opinion
+
+**§4.1 contradicted §6.7.** 4.1 said "production integrator: midpoint h = 0.2; RK4
+Just as a check." 6.7, written after the convergence measurement, says the opposite:
+PM h = 0.2 for visualization only; RK4 h = 0.01 is the scientific reference. Corrected with
+v1.2 redaction preserving the v1.1 text in square brackets, as per document convention.
+
+I did not claim that the opinion was wrong: he asked for harmonization of decision 14 and I found a
+second inconsistency of the same type while checking. I record the discovery as mine.
+
+### Dispute: none
+
+None of the four items were challenged. The four hold their own against the royal file. Item 1
+had an incomplete premise (the tests he orders to align do not exist) and item 3 had a
+part already fulfilled by me, but in both cases the requested action was correct.
+
+### State
+
+`SPEC.md `: 13 sections, 49,354 bytes. ` node --test `: **28/28**. ` core/model.mjs `(`67da11…`),
+`tools/`(` c6216f…`) and fixture (` a41070…`) **unchanged**. Only ` SPEC.md`modified in this
+commit. H1 not implemented. Decision 17 in force. T2 blocked.
+
+---
+
+## REVIEW-04 — processed (12/13/2026)
+
+### TWO MISTAKES, corrected. Both pointed out by opinion.
+
+**Error 1 — the "rectification" from the previous turn was itself the wrong correction.**
+In REVIEW-03 I had registered 12 new tests, then "corrected" them to 14, and now the
+opinion brings the correct count: **8 original + 8 numeric + 12 contract = 28**. Mine
+count of 12 in the contract file was correct; I changed it to 14 by introducing a
+error where there was none. Checked by `grep -c "^test("` on each file. The worst of
+everything: I presented the correction confidently, without retelling. Registry that "fix" a
+number without recounting is the same error as the wrong number.
+
+**Error 2 — 1682× is not the signal/error ratio.** I treated misalignment inflation as
+if it were the ratio between the effect of the mechanism and the integrator's error. They are different quantities:
+
+| greatness | value | what it measures |
 |---|---|---|
-| inflação por desalinhamento | 1682,11× | dano de comparar por índice |
-| **razão sinal/erro** | **655,90×** | erro **alinhado** contra efeito do mecanismo |
+| inflation due to misalignment | 1682.11× | harm from comparing by index |
+| **signal/error ratio** | **655.90×** | **aligned** error against mechanism effect |
 
-Reproduzido ao dígito: por índice 0,422766597; por tempo 0,000251331; efeito 0,164848779;
-1682,11× e 655,90×. Corrigido no SPEC §10 e fixado em teste (1.3b), com as duas razões
-nomeadas e verificadas separadamente.
+Reproduced to the digit: by index 0.422766597; by time 0.000251331; effect 0.164848779;
+1682.11× and 655.90×. Fixed in SPEC §10 and fixed in testing (1.3b), with both reasons
+named and verified separately.
 
-**Erro 3 (consequência) — eu afirmei que não existia teste de fase no repositório.** Errado:
-o 3.6 (`model.contrato.test.mjs`) é teste de fase e de não-degenerescência A/B, e o 2.3 é de
-simetria harmônica. O que **realmente falta** é o teste dos **três estados** de 6.6a. Registrado
-nominalmente em 6.6a e 6.8(b).
+**Error 3 (consequence) — I stated that there was no phase test in the repository.** Wrong:
+3.6 (`model.contrato.test.mjs`) is A/B phase and non-degeneracy testing, and 2.3 is
+harmonic symmetry. What is **really missing** is the **three-state** test from 6.6a. Registered
+nominally in 6.6a and 6.8(b).
 
-### Itens aplicados
+### Applied items
 
-1. **A-3.** Tabela das duas razões, com os quatro números reproduzidos. Título do teste 1.3b
-   corrigido: "grades de passos distintos exigem alinhamento por tempo; índice infla 1682×"
-   — o título anterior dizia "mesmo passo" enquanto comparava passos distintos.
-2. **Decisão 14** mantida como pendente. 6.6a e 6.8(b) nomeiam a lacuna: falta o teste dos
-   três estados. **§4.1 delimitado**: RK4 h = 0,01 para **métricas científicas de trajetória**;
-   para fase e harmônicos valem as **alternativas já validadas de 6.7** (RK4 h = 0,01 **ou** PM
-   com Richardson de h = 0,2 e h = 0,1). Fixture segue canônica para trajetória. **E3** registrada
-   como **substituída** pela cobertura em arquivos separados, **sujeita a ratificação** — não
-   mais como "fechada".
-3. **§13.6 reescrita.** Três conjuntos com papéis não intercambiáveis (desenvolvimento 100
-   escolhe; calibração 200 verifica; teste 500 certifica). Critério e desempate da busca
-   **fixados antes**: maximizar cobertura − risco sujeita a risco ≤ 5%; desempate por maior
-   τ_margin (abstenção é a direção conservadora). **Limites calculados na busca são
-   declarados heurísticos, sem garantia pós-seleção** — o máximo de 255 limites inferiores
-   não é limite inferior válido para o par escolhido. Falha de calibração ou teste é
-   **registrada sem reabrir a busca**. **Retirado** o IC de "calibração − teste" até haver
-   método definido; a diferença pode ser publicada como descrição, não com intervalo.
-4. **População-alvo e pesos.** 65 estratos (13 candidatos × 5 níveis positivos), **peso
-   igual 1/65**, com a consequência declarada que o parecer exige: C0 pesa 1/13 e cada classe
-   maior 4/13 — **equaliza dificuldade por mecanismo, não por classe**. Independência
-   condicional explicitada: reutilizar trajetórias não destrói a independência dado o peso;
-   o que as cotas **não** autorizam é Clopper–Pearson sobre a contagem agregada como se
-   houvesse probabilidade comum. Inferência **por estrato**: L(a_j) inferior de P(aceito) e
-   U(e_j) superior de P(aceito e errado), ambos a α/130 (**Bonferroni, 2 × 65 limites**).
-   Certifica se Σw·L > 0 **e** Σw·U / Σw·L ≤ 5%. Conservadorismo declarado. Falha →
-   "meta não demonstrada". O "mínimo de 59" fica restrito às hipóteses binomiais originais.
-5. **R0** retirado da busca, da calibração e da certificação de R1–R5; mantido como 13
-   execuções determinísticas de controle, com a expectativa escrita (recuperação para
-   separáveis, abstenção legítima em empate). **Z = 0 indefinido** (6.6a caso 1); para
-   coeficientes pequenos, **refinamento numérico** em vez de r_α. Remissão "13.6a" eliminada —
-   a seção não existe mais após a reescrita; todas as remissões apontam para **6.6a**,
-   verificado por grep.
-6. **§13.9** usa os **limiares congelados de H1-A**. 13.9.1 reporta as três métricas
-   (identificação correta sobre todos, cobertura, risco seletivo). 13.9.2 define **falsa
-   identificação** como a fração dos casos **genuinamente externos** que recebem IDENTIFIED,
-   com denominador declarado, e reporta AMBIGUOUS e NO_COMPATIBLE_MODEL **separadamente**.
-   Tabela de classificação adicionada: τE deslocado no fundo com C1 no onset → **13.9.1**;
-   equivalência observacional com C1 → **avaliada como C1**; τE deslocado no onset como
-   mecanismo-alvo → **13.9.2**.
-7. **§13.7 B.** Catálogo em B com fase **conhecida**, limiares **congelados de A**, regra
-   inferencial de 13.6.4 aplicada **separadamente** a B. Sem certificação em B, a alegação se
-   restringe a A e as contagens de B são publicadas. Gerar em B com catálogo A → **H1-P3**.
-   **Regra de decisão escrita antes de rodar**: B discordar é resultado, e o resultado é
-   restrição de escopo — não bug, não autorização para recalibrar, e "B melhor que A" não é
-   evidência de robustez.
+1. **A-3.** Table of the two ratios, with the four numbers reproduced. Test Title 1.3b
+   fixed: "distinct step grids require time alignment; index inflates 1682×"
+   — the previous title said "same step" while comparing different steps.
+2. **Decision 14** maintained as pending. 6.6a and 6.8(b) name the gap: the test of
+   three states. **§4.1 bounded**: RK4 h = 0.01 for **scientific trajectory metrics**;
+   for phase and harmonics, the **validated alternatives of 6.7** are valid (RK4 h = 0.01 **or** PM
+   with Richardson of h = 0.2 and h = 0.1). Fixture follows canonical for trajectory. **E3** registered
+   as **replaced** by coverage in separate files, **subject to ratification** — no
+   more like "closed".
+3. **§13.6 rewritten.** Three sets with non-interchangeable roles (development 100
+   choose; calibration 200 checks; test 500 certifies). Search criteria and tiebreaker
+   **fixed before**: maximize coverage − risk subject to risk ≤ 5%; tiebreaker for highest
+   τ_margin (abstaining is the conservative direction). **Limits calculated in the search are
+   declared heuristic, with no post-selection guarantee** — maximum of 255 lower bounds
+   is not a valid lower bound for the chosen pair. Calibration or test failure is
+   **registered without reopening the search**. **Removed** the "calibration − test" IC until there is
+   defined method; the difference can be published as description, not with range.
+4. **Target population and weights.** 65 strata (13 candidates × 5 positive levels), **weight
+   equal to 1/65**, with the declared consequence that the opinion requires: C0 weighs 1/13 and each class
+   major 4/13 — **equalizes difficulty by mechanism, not by class**. Independence
+   explicit conditional: reusing trajectories does not destroy independence given the weight;
+   What quotas **do not** authorize is Clopper–Pearson on the aggregate count as if
+   there was a common probability. Inference **by stratum**: L(a_j) lower than P(accepted) and
+   U(e_j) superior to P(accepted and wrong), both at α/130 (**Bonferroni, 2 × 65 limits**).
+   Make sure Σw·L > 0 **and** Σw·U / Σw·L ≤ 5%. Declared conservatism. Failure →
+   "goal not demonstrated". The "minimum of 59" is restricted to the original binomial hypotheses.
+5. **R0** removed from search, calibration and certification of R1–R5; kept as 13
+   deterministic control executions, with the written expectation (recovery to
+   separable, legitimate abstention in a draw). **Z = 0 undefined** (6.6a case 1); for
+   small coefficients, **numerical refinement** instead of r_α. Remission "13.6a" deleted —
+   the section no longer exists after the rewrite; all references point to **6.6a**,
+   checked by grep.
+6. **§13.9** uses the **frozen H1-A thresholds**. 13.9.1 reports all three metrics
+   (correct identification over all, coverage, selective risk). 13.9.2 sets **false
+   identification** as the fraction of **genuinely external** cases that receive IDENTIFIED,
+   with declared denominator, and reports AMBIGUOUS and NO_COMPATIBLE_MODEL **separately**.
+   Classification table added: τE shifted in background with C1 in onset → **13.9.1**;
+   observational equivalence with C1 → **evaluated as C1**; τE shifted in the onset as
+   target mechanism → **13.9.2**.
+7. **§13.7 B.** Catalog in B with **known** phase, **frozen thresholds of A**, rule
+   13.6.4 applied **separately** to B. Without certification in B, the claim
+   restricts to A and B counts are published. Generate in B with catalog A → **H1-P3**.
+   **Decision rule written before running**: B disagreeing is a result, and the result is
+   scope restriction — not bug, not authorization to recalibrate, and "B better than A" is not
+   evidence of robustness.
 
-### Contestação
+### Dispute
 
-**Nenhuma.** Os sete itens se sustentam. Três deles apontaram erros meus reais, e o item 1
-apontou um erro que eu havia introduzido **ao tentar corrigir** — o que é pior, porque veio
-com confiança.
+**None.** The seven items hold. Three of them pointed out my real mistakes, and item 1
+pointed out an error that I had introduced **when trying to correct** — which is worse, because it came
+with confidence.
 
-### Estado
+### State
 
-`SPEC.md`: 13 seções, 58.210 bytes. `node --test`: **28/28** (8 + 8 + 12). `core/model.mjs`,
-`tools/` e fixture **inalterados**. Dois arquivos neste commit: `SPEC.md`, `HANDOFF.md`, mais
-`tests/model.numerico.test.mjs` (correção do 1.3b). H1 não implementada. Decisão 17 em vigor.
-Pendências do mantenedor preservadas: decisões 13, 14, 15, 17 e a ratificação de E3.
-
----
-
-## Decisões do mantenedor — 13/12/2026
-
-### Decisão 13 — APROVADA
-
-Palavras do mantenedor: **"A e B são duas fases da mesma órbita periódica nominal"**.
-
-Transcritas no §11, item 13, junto com cinco consequências normativas: A é referência
-oficial; B é referência de fase e **não** é segundo atrator; **não se afirma unicidade
-global**; **não se afirma bifurcação de duplicação de período** sem estudo paramétrico; e a
-aprovação **não** aprova a §13 do SPEC.
-
-**Desambiguação registrada (novo item 18 do §11).** O número 13 designa duas coisas distintas
-neste documento — a **decisão 13** (§11, agora aprovada) e a **§13 do SPEC** (especificação de
-H1, ainda proposta). A aprovação de uma **não** aprova a outra. O item existe para que a
-pergunta seja feita antes da confusão, não depois.
-
-**O qualificativo "nominal" foi registrado como normativo.** O mantenedor escreveu "órbita
-periódica **nominal**". Isso restringe a aprovação aos parâmetros nominais e **exclui** as
-condições alteradas C1, C2, C3. É mais conservador do que a redação vigente da §4.7, que não
-trazia o qualificativo; onde as duas divergirem, vale a aprovação. Coerente com §6.7 (a
-precisão nominal não caracteriza as condições alteradas). Consequência prática: a existência,
-o período e a estrutura de fases em C1/C2/C3 **não** estão cobertos por esta aprovação e
-precisam de verificação própria.
-
-### Decisão 14 — mantida PENDENTE
-
-Mantenedor: "ainda estou pensando". Nada muda. A regra operacional de 11.14 continua: reportar
-o vetor de descritores **sem classificar** a fase, e **não aplicar** o limiar de 10%. O teste
-dos três estados continua **não escrito** e nomeado como lacuna em 6.6a e 6.8(b). O
-laboratório H1 **não depende** desta decisão e pode ser construído.
-
-### E3 — FECHADA POR RATIFICAÇÃO
-
-Mantenedor ratificou o fechamento como "cumprida por outro meio", com o pedido explícito de
-registrar no SPEC que a cobertura veio dos testes numéricos e de contrato, que os oito testes
-originais permaneceram intactos e que a suíte passou 28/28 no commit `a2cd680`, conforme
-reprodução do REVIEW-04.
-
-Registrado em §10, na tabela e no texto. **Removida toda menção a "pendente de ratificação"**
-(verificado por grep: zero ocorrências). `tests/model.test.mjs` permanece preservado.
-
-Nota acrescentada: qualquer decisão futura de sobrescrever `tests/model.test.mjs` é tarefa
-**nova** e precisa de autorização própria — o fechamento de E3 não a autoriza nem a sugere.
-
-### Estado
-
-`SPEC.md`: 13 seções, 61.1 kB. Suíte: **28/28** (8 + 8 + 12). `core/model.mjs`, `tools/` e
-fixture inalterados. Pendência que resta para o laboratório H1: **aprovação da §13 do SPEC**
-(decisão 17 em vigor). A decisão 14 pode continuar pendente sem bloquear.
+`SPEC.md `: 13 sections, 58,210 bytes. ` node --test `: **28/28** (8 + 8 + 12). ` core/model.mjs`,
+`tools/` and fixture **unchanged**. Two files in this commit:`SPEC.md `,` HANDOFF.md`, more
+`tests/model.numerico.test.mjs`(1.3b fix). H1 not implemented. Decision 17 in force.
+Maintainer pending issues preserved: decisions 13, 14, 15, 17 and the ratification of E3.
 
 ---
 
-## SPEC §13 APROVADA — autorizada a implementação de H1 (13/12/2026)
+## Maintainer decisions — 12/13/2026
 
-Mantenedor: **"Aprovo formalmente a §13 da SPEC v1.2 na versão revisada após o REVIEW-04 e
-autorizo o início da implementação de H1 conforme a decisão 17."**
+### Decision 13 — APPROVED
 
-Registrado em §13.12 com seis efeitos normativos. O essencial:
+Maintainer's words: **"A and B are two phases of the same nominal periodic orbit"**.
 
-- a §13 **sai de proposta e entra em vigor**; versão aprovada = commit `e9964e4`;
-- a condição (c) da decisão 17 está **satisfeita** — especificação aprovada **antes** de
-  código. Implementação autorizada;
-- **decisão 14 pendente não bloqueia H1.** Efeito operacional: em H1 as fases são reportadas
-  como o vetor de §6.6, **sem classificação**, e o limiar de 10% não é aplicado;
-- a aprovação **não antecipa resultados** nem pré-julga o que H1 vai medir. Resultado negativo
-  é resultado;
-- escopo congelado na **H1-A**. H1-B, H1-C, H1-C2 exigem etapa própria; H1-P1–P4 continuam
-  extensões futuras.
+Transcribed in §11, item 13, along with five normative consequences: A is reference
+officer; B is phase reference and **not** is second attractor; **uniqueness is not asserted
+global**; **period doubling bifurcation is not stated** without parametric study; and the
+approval **no** approves §13 of the SPEC.
 
-### Duas correções de rastreabilidade feitas neste commit
+**Registered disambiguation (new item 18 of §11).** The number 13 designates two distinct things
+in this document — **decision 13** (§11, now approved) and **§13 of the SPEC** (specification of
+H1, still proposed). Approval of one **does not** approve the other. The item exists so that the
+question be asked before the confusion, not after.
 
-**Decisão 15 estava em vigor sem registro.** A regra de precisão (RK4 h = 0,01 para métricas
-de trajetória, RK4 ou PM-Richardson para fase, PM h = 0,2 só visualização, custo de 40×, e a
-regra R₂ − R₁ > 2ε) vinha sendo aplicada em §4.1 e §6.7 desde o REVIEW-02, mas **nunca havia
-sido registrada como item no §11**. O §10 declara que a tabela é a fonte de verdade do estado;
-uma regra em vigor fora do registro é um defeito. Item 15 criado, na ordem correta.
+**The qualifier "nominal" was registered as normative.** The maintainer wrote "orbit
+periodic **nominal**". This restricts approval to nominal parameters and **excludes**
+changed conditions C1, C2, C3. It is more conservative than the current wording of §4.7, which does not
+it had the qualifier; Where the two diverge, approval is valid. Consistent with §6.7 (the
+nominal accuracy does not characterize the changed conditions). Practical consequence: the existence,
+the period and phase structure in C1/C2/C3 are **not** covered by this approval and
+require their own verification.
 
-**§10 sincronizado.** A tabela ainda mostrava "T2 a T7 bloqueadas até aprovação da T1
-revisada" sem refletir que a T1 passou a 28 testes, que A-3 foi retirado, que E3 foi fechada
-e que a §13 está aprovada. Corrigido, com a ressalva de que a **aprovação formal de
-encerramento da T1 é ato do mantenedor**, não desta auditoria. Acrescentadas as linhas de
-H1-A (autorizada, não iniciada) e H1-B/C/C2/P.
+### Decision 14 — maintained PENDING
 
-### Estado
+Maintainer: "I'm still thinking." Nothing changes. Operating rule 11.14 continues: report
+the vector of descriptors **without classifying** the phase, and **not applying** the 10% threshold. The test
+of the three states remains **unwritten** and named as gap in 6.6a and 6.8(b). O
+laboratory H1 **does not depend** on this decision and can be built.
 
-`SPEC.md`: 13 seções, 66.774 bytes. Suíte: **28/28**. `core/model.mjs` (`67da11…`), `tools/`
-(`c6216f…`) e fixture (`a41070…`) inalterados.
+### E3 — CLOSED BY RATIFICATION
 
-**Próxima tarefa: H1-A.** Escopo, conforme §13.4 e §13.9: gerador determinístico (13.2),
-PCG32 versionado (13.3), catálogo de 13 candidatos pré-computado, resíduo normalizado na
-janela [200,400), três estados com dois limiares congelados, e os seis testes de não vazamento
-NV-01 a NV-06 (13.8). *Inverse crime* declarado em 13.1, com a conclusão admissível restrita.
+Maintainer ratified the closure as "fulfilled by other means", with the explicit request for
+record in SPEC that coverage came from numerical and contract tests, that the eight tests
+originals remained intact and that the suite passed 28/28 in commit `a2cd680`, as per
+reproduction of REVIEW-04.
+
+Registered in §10, in the table and in the text. **Removed all mention of "pending ratification"**
+(checked by grep: zero occurrences). `tests/model.test.mjs` remains preserved.
+
+Added note: any future decision to overwrite `tests/model.test.mjs` is a task
+**new** and needs its own authorization — the closure of E3 does not authorize or suggest it.
+
+### State
+
+`SPEC.md `: 13 sections, 61.1 kB. Suite: **28/28** (8 + 8 + 12). ` core/model.mjs `,` tools/`and
+fixture unchanged. Remaining pending for laboratory H1: **approval of §13 of SPEC**
+(decision 17 in force). Decision 14 can remain pending without blocking.
+
+---
+
+## SPEC §13 APPROVED — implementation of H1 authorized (13/12/2026)
+
+Maintainer: **"I formally approve §13 of SPEC v1.2 in the revised version after REVIEW-04 and
+I authorize the start of implementation of H1 in accordance with decision 17."**
+
+Registered in §13.12 with six normative effects. The essentials:
+
+- §13 **exits proposal and enters into force**; approved version = commit `e9964e4`;
+- condition (c) of decision 17 is **satisfied** — specification approved **before**
+  code. Authorized implementation;
+- **pending decision 14 does not block H1.** Operational effect: in H1 the phases are reported
+  as the vector from §6.6, **unclassified**, and the 10% threshold is not applied;
+- approval **does not anticipate results** nor pre-judge what H1 will measure. Negative result
+  it is a result;
+- scope frozen on **H1-A**. H1-B, H1-C, H1-C2 require their own step; H1-P1–P4 continue
+  future extensions.
+
+### Two traceability fixes made in this commit
+
+**Decision 15 was in effect without registration.** The precision rule (RK4 h = 0.01 for metrics
+of trajectory, RK4 or PM-Richardson for phase, PM h = 0.2 visualization only, cost of 40×, and the
+rule R₂ − R₁ > 2ε) had been applied in §4.1 and §6.7 since REVIEW-02, but **never
+been recorded as an item in §11**. §10 states that the table is the state's source of truth;
+a rule in effect outside of the registry is a defect. Item 15 created, in the correct order.
+
+**§10 synchronized.** The table still showed "T2 to T7 blocked until T1 approval
+revised" without reflecting that T1 underwent 28 tests, that A-3 was withdrawn, that E3 was closed
+and that §13 is approved. Corrected, with the exception that **formal approval of
+Closing T1 is the act of the maintainer**, not this audit. Added lines of
+H1-A (authorized, not initiated) and H1-B/C/C2/P.
+
+### State
+
+`SPEC.md `: 13 sections, 66,774 bytes. Suite: **28/28**. ` core/model.mjs `(`67da11…`),` tools/`
+(`c6216f…`) and fixture (` a41070…`) unchanged.
+
+**Next task: H1-A.** Scope, as per §13.4 and §13.9: deterministic generator (13.2),
+Versioned PCG32 (13.3), catalog of 13 pre-computed candidates, normalized residual in
+window [200,400), three states with two frozen thresholds, and the six non-leakage tests
+NV-01 to NV-06 (13.8). *Inverse crime* declared in 13.1, with the restricted admissible conclusion.

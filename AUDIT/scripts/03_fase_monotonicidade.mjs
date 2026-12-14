@@ -1,7 +1,7 @@
-// AUDIT-02 · Monotonicidade da fase e sua fundamentacao matematica.
-// Testa se a nao monotonicidade pode ser explicada por travamento de fase
+// AUDIT-02· Phase monotonicity and its mathematical basis.
+// Tests whether non-monotonicity can be explained by phase locking
 // (phase locking) da propria forca externa, o que a tornaria artefato do
-// descritor e nao propriedade do mecanismo.
+// descriptor and not property of the mechanism.
 // Uso: node AUDIT/scripts/03_fase_monotonicidade.mjs
 import { simulate } from '../../core/model.mjs';
 
@@ -30,7 +30,7 @@ const wrap = x => Math.atan2(Math.sin(x), Math.cos(x));
 const ref = componente(SEMI(simulate({ initial: A })), 1 / T);
 const ref1 = componente(SEMI(simulate({ initial: A })), 1 / (2 * T));
 
-console.log('=== Fase em 1/T e 1/(2T) contra k, e fracao de potencia ===');
+console.log('=== Phase in1/T and1/(2T) against k, and power fraction ===');
 console.log('mec  k      dFase(1/T)   frac(1/T)   dFase(1/2T)  frac(1/2T)');
 const dados = {};
 for (const mech of ['drive', 'inhibition']) {
@@ -46,7 +46,7 @@ for (const mech of ['drive', 'inhibition']) {
   }
 }
 
-console.log('\n=== Teste de monotonicidade (violacoes) ===');
+console.log('\n=== Monotonicity test (violations) ===');
 for (const mech of ['drive', 'inhibition']) {
   for (const campo of ['d1', 'd2']) {
     const serie = dados[mech].map(o => o[campo]);
@@ -56,20 +56,20 @@ for (const mech of ['drive', 'inhibition']) {
   }
 }
 
-console.log('\n=== Diagnostico: a fase segue a fase da forca externa? ===');
-// A forca P(t) tem fase fixa. Se dFase(1/T) ~ 0 para todo k, o sistema esta travado
-// em fase com a forca e a fase de 1/T nao carrega informacao sobre o mecanismo.
+console.log('\n=== Diagnosis: does the phase follow the phase of the external force? ===');
+// The force P(t) has a fixed phase. If dPhase(1/T) ~0for all k, the system is locked
+// in phase with the force and the phase of1/T does not carry information about the mechanism.
 for (const mech of ['drive', 'inhibition']) {
   const maxd1 = Math.max(...dados[mech].map(o => Math.abs(o.d1)));
   const maxd2 = Math.max(...dados[mech].map(o => Math.abs(o.d2)));
   console.log(`${mech.padEnd(11)} max|dFase(1/T)|=${maxd1.toFixed(4)} rad   max|dFase(1/2T)|=${maxd2.toFixed(4)} rad`);
 }
-console.log('Interpretacao: |dFase(1/T)| pequeno em toda a faixa indica travamento de fase');
-console.log('com a forca externa de periodo T. Nesse regime, a fase de 1/T e um descritor ruim,');
-console.log('pois nao discrimina mecanismos; a sub-harmonica 1/(2T) acumula a diferenca.');
+console.log('Interpretation: |dPhase(1/T)| small across the range indicates phase lock');
+console.log('with the external force of period T. In this regime, the phase of1/T is a bad descriptor,');
+console.log('as it does not discriminate mechanisms; the subharmonic1/(2T) accumulates the difference.');
 
 console.log('\n=== Conclusao metodologica ===');
-console.log('A nao monotonicidade de 1/T nao precisa ser explicada por dinamica nao linear');
-console.log('complexa: e consistente com travamento de fase somado a transicao de regime.');
-console.log('Portanto monotonicidade NAO deve ser criterio de aceitacao. Deve ser registrada');
-console.log('como observacao, e o descritor deve evitar frequencias sem folga de fase.');
+console.log('The non-monotonicity of1/T does not need to be explained by non-linear dynamics');
+console.log('complex: it is consistent with phase locking plus regime transition.');
+console.log('Therefore monotonicity should NOT be an acceptance criterion. Must be registered');
+console.log('as an observation, and the descriptor should avoid frequencies without phase gap.');

@@ -1,1096 +1,1095 @@
-# ENIGMA · Especificação v1.2 (proposta)
+# ENIGMA · Specification v1.2 (proposed)
 
-Status: substitui a v1.1. Muda a descrição do objeto dinâmico (seção 4.7), a verificação
-de robustez (4.8), a definição de fase (seção 6), a apresentação das tolerâncias (seção 7)
-e o estado das tarefas (seção 10). As seções 4.1–4.6 e as tolerâncias numéricas da seção 7
-permanecem inalteradas.
+Status: Replaces v1.1. Changes the description of the dynamic object (section 4.7), the check
+of robustness (4.8), the definition of phase (section 6), the presentation of tolerances (section 7)
+and the status of tasks (section 10). Sections 4.1–4.6 and section 7 numerical tolerances
+remain unchanged.
 
-Esta versão é uma **proposta submetida ao mantenedor**. Ela só entra em vigor quando o
-mantenedor a aprovar formalmente (merge do PR correspondente). Até então, vale a v1.1.
+This version is a **proposal submitted to the maintainer**. It only comes into effect when the
+maintainer formally approves (merge the corresponding PR). Until then, v1.1 is valid.
 
-Origem da revisão: AUDIT-01 (pasta `AUDIT/`), que mediu independentemente o objeto
-dinâmico descrito na seção 4.7 e encontrou divergência factual.
+Review source: AUDIT-01 (folder `AUDIT/`), which independently measured the object
+dynamic described in section 4.7 and found factual divergence.
 
-Convenção desta revisão: o texto da v1.1 **não é apagado**. Onde uma afirmação foi
-corrigida, ela permanece marcada com `[v1.1: …]`, seguida da redação vigente. Isso permite
-reconstruir o histórico e impede que uma correção se apresente como se sempre tivesse
-existido.
+Convention of this revision: text from v1.1 **is not deleted**. Where a statement was
+corrected, it remains marked with `[v1.1: …]`, followed by the current wording. This allows
+reconstruct history and prevents a correction from appearing as if it had always been
+existed.
 
-Status da v1.1: substituía a v1, mudando o protocolo (seção 4) e a definição da inibição
-(seção 5). Itens [MANTENEDOR] pendentes estão na seção 11. Nenhuma tarefa de implementação
-deve usar o protocolo da v1, porque ele assumia um transitório que não decai.
+v1.1 status: replaced v1 by changing protocol (section 4) and inhibit setting
+(section 5). Pending [MAINTAINER] items are in section 11. No implementation tasks
+you must use the v1 protocol, because it assumed a transient that does not decay.
 
-## 1. Tese e natureza do projeto
+## 1. Thesis and nature of the project
 
-Tese: "Quando o sinal não permite distinguir mecanismos, o sistema deve dizer 'não sei'."
+Thesis: "When the signal does not allow distinguishing mechanisms, the system must say 'I don't know'."
 
-- Projeto científico independente. Sem afiliação ao ENIGMA Consortium (USC).
-- Dados sintéticos. Sem uso clínico, diagnóstico ou tratamento.
-- Arquitetura neuro-simbólica hierárquica: proposta de longo prazo, não implementada.
-- Modelo: taxas com duas populações (E, I), inspirado em Wilson–Cowan, simplificado e
-  sem refratariedade. Não é de neurônios individuais nem de doença específica.
-- Tempo em UT (unidades arbitrárias do modelo), nunca em milissegundos.
+- Independent scientific project. No affiliation with the ENIGMA Consortium (USC).
+- Synthetic data. No clinical use, diagnosis or treatment.
+- Hierarchical neuro-symbolic architecture: long-term proposal, not implemented.
+- Model: rates with two populations (E, I), inspired by Wilson–Cowan, simplified and
+  without refractoriness. It’s not about individual neurons or a specific disease.
+- Time in UT (arbitrary model units), never in milliseconds.
 
-## 2. Escopo da v1 (inalterado em relação à v1)
+## 2. Scope of v1 (unchanged from v1)
 
-Entra: início com tese, figura da referência e três cartões (Identificar, Reconstruir,
-Controlar); laboratório H1 (quatro classes, abstenção); laboratório H2 (PI vs LQR com
-acesso completo ao estado, declarado como hipótese de simulação); metodologia e limites;
-referências.
+Enter: beginning with thesis, reference figure and three cards (Identify, Reconstruct,
+Control); laboratory H1 (four classes, abstention); laboratory H2 (PI vs LQR with
+full access to the state, declared as a simulation hypothesis); methodology and limits;
+references.
 
-Fora da v1: rede neural no navegador e retreino; Fisher e perfis de verossimilhança;
-ADMM e MPC; observador EKF; H3 (transferência); reconstrução espacial e esferas
-condutoras; visualização 3D; exportação de JSON complexa; rótulos de revisão; notas de
-ambiente.
+Outside of v1: in-browser neural network and retraining; Fisher and likelihood profiles;
+ADMM and MPC; EKF observer; H3 (transfer); spatial reconstruction and spheres
+conductive; 3D visualization; complex JSON export; review labels; notes from
+environment.
 
-## 3. Modelo de referência
+## 3. Reference model
 
 τE·dE/dt = −E + σ(wEE·E − wEI·I + P(t) + b + u − θE)
 τI·dI/dt = −I + σ(wIE·E − wII·I − θI)
-σ(z) = 1/(1 + exp(−z)),  P(t) = P0 + A·sen(2πt/T)
-Nominais (UT): τE=10, τI=20, wEE=10, wEI=10, wIE=10, wII=2, θE=2.5, θI=3,
+σ(z) = 1/(1 + exp(−z)), P(t) = P0 + A·sin(2πt/T)
+Nominal (UT): τE=10, τI=20, wEE=10, wEI=10, wIE=10, wII=2, θE=2.5, θI=3,
 P0=1.5, A=0.35, T=100, b=0.
 
-## 4. Protocolo (alterado na v1.1)
+## 4. Protocol (changed in v1.1)
 
-[v1.1: "Integrador de produção: ponto médio, h = 0,2 UT. A referência RK4 (h = 0,01) é
-usada apenas como verificação."]
+[v1.1: "Production Integrator: Midpoint, h = 0.2 UT. Reference RK4 (h = 0.01) is
+used only as a check."]
 
-4.1 Redação vigente (v1.2), harmonizada com §6.7 — **contradição interna corrigida no
-REVIEW-03 (13/12/2026).** Durante algum tempo o documento teve duas regras incompatíveis:
-esta seção dizia que ponto médio h = 0,2 era o integrador de **produção** e que RK4 h = 0,01
-servia "apenas como verificação"; enquanto isso, §6.7, escrito depois da medição de
-convergência, dizia que ponto médio h = 0,2 serve para **visualização** e que a referência
-**científica** é RK4 h = 0,01. As duas afirmações não podem valer juntas.
+4.1 Current wording (v1.2), harmonized with §6.7 — **internal contradiction corrected in
+REVIEW-03 (13/12/2026).** For some time the document had two incompatible rules:
+this section said that midpoint h = 0.2 was the **production** integrator and that RK4 h = 0.01
+it served "just as a check"; Meanwhile, §6.7, written after measuring
+convergence, said that the midpoint h = 0.2 is used for **visualization** and that the reference
+**scientific** is RK4 h = 0.01. The two statements cannot be valid together.
 
-Regra única:
+Single rule:
 
-- **visualização interativa e exploração preliminar:** ponto médio, h = 0,2 UT;
-- **métricas científicas de trajetória** (posição, RMS, efeito de mecanismo, resíduo): RK4,
-  h = 0,01 UT, com verificação independente em h = 0,005;
-- **métricas de fase e harmônicos:** valem as alternativas já validadas em §6.7 — RK4
-  h = 0,01 **ou** ponto médio com extrapolação de Richardson a partir de h = 0,2 e h = 0,1.
-  A regra do RK4 é delimitada às métricas de trajetória precisamente para **não** revogar as
-  alternativas de 6.7, que foram medidas e aprovadas (REVIEW-04, item 2);
-- a fixture `tests/fixtures/reference.json` foi gerada com RK4 h = 0,01 e permanece a
-  **referência canônica** para trajetória. A correção desta seção confirma a procedência dela
-  em vez de invalidá-la (§10, T1c).
+- **interactive visualization and preliminary exploration:** midpoint, h = 0.2 UT;
+- **scientific trajectory metrics** (position, RMS, mechanism effect, residual): RK4,
+  h = 0.01 UT, with independent verification at h = 0.005;
+- **phase and harmonic metrics:** the alternatives already validated in §6.7 — RK4 apply
+  h = 0.01 **or** midpoint with Richardson extrapolation from h = 0.2 and h = 0.1.
+  The RK4 rule is limited to trajectory metrics precisely to **not** revoke the
+  6.7 alternatives, which were measured and approved (REVIEW-04, item 2);
+- fixture `tests/fixtures/reference.json` was generated with RK4 h = 0.01 and remains
+  **canonical reference** for trajectory. The correction of this section confirms its origin
+  rather than invalidating it (§10, T1c).
 
-Motivo de a regra ser esta e não a inversa: o erro de discretização do ponto médio h = 0,2
-na métrica de fase em 1/T é 1,65 × 10⁻⁴ rad no nominal, mas 1,04 × 10⁻³ rad em C1 k = 1 —
-6,3× a mais justamente nas condições alteradas, que são o objeto do projeto (§6.7). Um
-integrador cuja precisão se degrada exatamente onde o experimento acontece não pode ser o
-de produção.
+Reason why the rule is this and not the other way around: the discretization error of the midpoint h = 0.2
+in phase metric in 1/T it is 1.65 × 10⁻⁴ rad in nominal, but 1.04 × 10⁻³ rad in C1 k = 1 —
+6.3× more precisely in the changed conditions, which are the object of the project (§6.7). One
+integrator whose accuracy degrades exactly where the experiment takes place cannot be the
+of production.
 
-4.2 Aquecimento: a partir de E(0) = I(0) = 0, integrar 3000 UT com parâmetros nominais,
-sem alteração e sem controle. Como 3000 é múltiplo de T = 100, o estado em t = 3000 tem
-a mesma fase de P(t) que t = 0.
+4.2 warm-up: from E(0) = I(0) = 0, integrate 3000 UT with nominal parameters,
+without change and without control. Since 3000 is a multiple of T = 100, the state at t = 3000 has
+the same phase of P(t) as t = 0.
 
-4.3 Estado inicial oficial do protocolo: o estado obtido em 4.2. Esse estado é o
-ponto de partida em t = 0 da simulação de protocolo.
+4.3 Official initial state of the protocol: the state obtained in 4.2. This state is the
+starting point at t = 0 of the protocol simulation.
 
-4.4 Duração da simulação de protocolo: 400 UT, de t = 0 a t = 400.
+4.4 Protocol simulation duration: 400 UT, from t = 0 to t = 400.
 
-4.5 Alteração: exatamente a partir de t = 200 (amostra 1000 de 2001).
+4.5 Change: exactly from t = 200 (sample 1000 from 2001).
 
-4.6 Janela de avaliação de RMS e fase: [200, 400].
+4.6 RMS and phase evaluation window: [200, 400].
 
-4.7 Convenção de referência.
+4.7 Reference convention.
 
-[v1.1: "Uma varredura de 36 condições iniciais (grade 6 × 6 com valores
-{0; 0,1; 0,2; 0,3; 0,5; 0,8}) encontrou dois atratores periódicos de período T:
-- atrator A, alcançado por 20 pontos, incluindo (0; 0): E = 0,43856182, I = 0,32347193;
-- atrator B, alcançado por 16 pontos, incluindo (0,1; 0,1): E = 0,17823759, I = 0,17714442.
-A referência do projeto é o atrator A, definido pela bacia de (0; 0). Essa escolha é
-uma convenção declarada, não uma otimização. Nenhum resultado pode ser apresentado
-como "a dinâmica do modelo" sem indicar que existe o atrator B."]
+[v1.1: "A scan of 36 initial conditions (6×6 grid with values
+{0; 0.1; 0.2; 0.3; 0.5; 0.8}) found two periodic attractors of period T:
+- attractor A, reached by 20 points, including (0; 0): E = 0.43856182, I = 0.32347193;
+- attractor B, reached by 16 points, including (0.1; 0.1): E = 0.17823759, I = 0.17714442.
+The design reference is attractor A, defined by the basin of (0; 0). This choice is
+a declared convention, not an optimization. No results can be displayed
+as "the dynamics of the model" without indicating that the attractor B exists."]
 
-Redação vigente (v1.2), baseada em medição independente — ver AUDIT-01 §A-1.
+Current wording (v1.2), based on independent measurement — see AUDIT-01 §A-1.
 
-**Redação normativa aprovada pelo revisor independente (REVIEW-02, 13/12/2026):**
+**Normative wording approved by the independent reviewer (REVIEW-02, 12/13/2026):**
 
-> "Para os parâmetros nominais e as condições iniciais investigadas, as simulações
-> apresentam evidência numérica de uma resposta assintótica de período 2T = 200 UT.
-> As referências A e B correspondem a duas fases da mesma órbita periódica, separadas
-> por T = 100 UT. A permanece como referência experimental principal. B será utilizada
-> para avaliar a sensibilidade dos resultados ao deslocamento de fase da dinâmica
-> nominal. Os experimentos realizados não estabelecem unicidade global da órbita,
-> inexistência de outros atratores ou estabilidade global do sistema."
+> "For the nominal parameters and initial conditions investigated, the simulations
+> present numerical evidence of an asymptotic response of period 2T = 200 UT.
+> References A and B correspond to two phases of the same periodic orbit, separated
+> by T = 100 UT. A remains the main experimental reference. B will be used
+> to evaluate the sensitivity of the results to the phase shift of the dynamics
+> nominal. The experiments carried out do not establish global uniqueness of the orbit,
+> absence of other attractors or global stability of the system."
 
-Restrições interpretativas que acompanham essa redação:
+Interpretive restrictions that accompany this wording:
 
-- não apresentar A e B como atratores independentes;
-- não apresentar as 236 condições iniciais como prova de unicidade global;
-- **não afirmar bifurcação de duplicação de período** sem investigação paramétrica e
-  análise de estabilidade. Identificar periodicidade 2T não é demonstrar bifurcação.
+- do not present A and B as independent attractors;
+- do not present the 236 initial conditions as proof of global uniqueness;
+- **do not assert period doubling bifurcation** without parametric investigation and
+  stability analysis. Identifying 2T periodicity is not demonstrating bifurcation.
 
-A varredura de 36 condições iniciais (grade 6 × 6 com valores {0; 0,1; 0,2; 0,3; 0,5; 0,8})
-encontrou **uma única órbita-limite de período 200 UT = 2T**. As contagens 20 e 16 da
-varredura permanecem válidas e reproduzíveis; o que a v1.1 não podia distinguir era que
-elas contam **duas amostragens de fase da mesma órbita**, e não duas bacias distintas.
+The scan of 36 initial conditions (6 × 6 grid with values {0; 0.1; 0.2; 0.3; 0.5; 0.8})
+found **one limiting orbit with period 200 UT = 2T**. The counts of 20 and 16 from the
+scan remain valid and reproducible; What v1.1 couldn't distinguish was that
+they count **two phase samples from the same orbit**, not two distinct basins.
 
-Evidência da medição (reproduzível, ver AUDIT-01):
+Measurement evidence (reproducible, see AUDIT-01):
 
-- |s(t+100) − s(t)| = 2,986 × 10⁻¹ ao longo da órbita — o período **não** é T = 100;
+- |s(t+100) − s(t)| = 2,986 × 10⁻¹ along the orbit — the period exceeds T = 100;
 - |s(t+200) − s(t)| = 7,5 × 10⁻⁹ (t=3000), 6,9 × 10⁻¹² (t=4000), 6,6 × 10⁻¹⁵ (t=5000);
-- |s_B(t) − s_A(t+100)| ≤ 1,12 × 10⁻⁸, enquanto |s_B(t) − s_A(t)| ≈ 3,7 × 10⁻¹;
-- todo estado da trajetória iniciada em B dista ≤ 2,2 × 10⁻⁸ da curva-limite de A.
+- |s_B(t) − s_A(t+100)| ≤ 1,12 × 10⁻⁸, whereas |s_B(t) − s_A(t)| ≈ 3.7 × 10⁻¹;
+- Every state of the trajectory starting at B is within 2.2 × 10⁻⁸ of the limiting curve of A.
 
-Definições vigentes:
+Current definitions:
 
-- **Referência de fase A** — ponto da órbita em fase do estímulo igual a zero, alcançado
-  pelo aquecimento de 3000 UT a partir de (0; 0). É a **referência oficial** do projeto.
-  Valores: E = 0,4385618150806919, I = 0,32347193171140726 (constante congelada; ver §7.4).
-- **Referência de fase B** — o **mesmo** ponto da órbita deslocado de T = 100 UT,
-  alcançado por aquecimento a partir de (0,1; 0,1). Valores: E ≈ 0,17823759,
-  I ≈ 0,17714442. **Não é uma segunda bacia e não é um objeto dinâmico independente.**
+- **Phase reference A** — point of the orbit in phase of the stimulus equal to zero, reached
+  by warm-up 3000 UT from (0; 0). It is the **official reference** of the project.
+  Values: E = 0.4385618150806919, I = 0.32347193171140726 (frozen constant, see §7.4).
+- **Phase reference B** — the **same** point on the orbit shifted by T = 100 UT,
+  reached by warm-up from (0.1; 0.1). Values: E ≈ 0.17823759,
+  I ≈ 0,17714442. **Not a second basin and not an independent dynamic object.**
 
-Essa escolha é uma convenção declarada, não uma otimização. Nenhum resultado pode ser
-apresentado como "a dinâmica do modelo" sem indicar que a órbita é 2T-periódica e que A e
-B são fases dela.
+This choice is a stated convention, not an optimization. No result can be
+presented as "the dynamics of the model" without indicating that the orbit is 2T-periodic and that A and
+B are its phases.
 
-4.8 Verificação de robustez.
+4.8 Robustness check.
 
-[v1.1: "H1 e H2 devem ser executados também a partir do atrator B e reportados
-separadamente. A referência continua sendo A."]
+[v1.1: "H1 and H2 must also be run from attractor B and reported
+separately. The reference remains A."]
 
-Redação vigente (v1.2): H1 e H2 devem ser executados também a partir de B, com resultado
-reportado separadamente. **O que essa verificação testa é a sensibilidade a um deslocamento
-de fase de T** — não a existência de um segundo regime dinâmico, que não foi encontrado.
-O relatório deve dizer isso explicitamente, para não sugerir robustez entre atratores
-distintos.
+Current wording (v1.2): H1 and H2 must also be run from B, with results
+reported separately. **What this check tests is sensitivity to a displacement
+phase of T** — not the existence of a second dynamic regime, which was not found.
+The report should say this explicitly, so as not to suggest robustness among attractors
+distinct.
 
-4.9 Limitação: a grade 6 × 6 não é exaustiva.
+4.9 Limitation: 6×6 grid is not exhaustive.
 
-[v1.1: "A afirmação 'dois atratores' vale para os pontos testados. A bacia completa não
-foi mapeada e não deve ser descrita como tal."]
+[v1.1: "The statement 'two attractors' holds for the points tested. The complete basin does not
+has been mapped and should not be described as such."]
 
-Redação vigente (v1.2): a afirmação de que todas as 36 condições iniciais convergem para a
-órbita descrita em 4.7 vale para os pontos testados. A bacia de atração completa não foi
-mapeada e não deve ser descrita como tal. Uma amostragem adicional de 200 condições
-quase-aleatórias em [0,1]² não encontrou outros regimes dentro da tolerância de 2 × 10⁻³
-(AUDIT-01), o que aumenta a confiança mas **não** constitui mapeamento exaustivo nem prova
-de unicidade global.
+Current wording (v1.2): the statement that all 36 initial conditions converge to the
+orbit described in 4.7 applies to the tested points. The complete basin of attraction was not
+mapped and should not be described as such. An additional sampling of 200 conditions
+quasi-random patterns in [0,1]² did not find other regimes within the tolerance of 2 × 10⁻³
+(AUDIT-01), which increases confidence but **does not** constitute exhaustive mapping or proof
+of global unity.
 
-## 5. Mecanismos (corrigidos na v1.1)
+## 5. Mechanisms (fixed in v1.1)
 
-Intensidades de avaliação: k ∈ {0,25; 0,5; 0,75; 1}. Referência: b = 0, wEI = 10.
+Assessment intensities: k ∈ {0.25; 0.5; 0.75; 1}. Reference: b = 0, wEI = 10.
 
-- C0, sem alteração: parâmetros nominais.
-- C1, entrada/limiar: b = 0 + k. θE não muda.
-  Como só b − θE importa, C1 é indistinguível de uma redução de θE de magnitude k.
-  Esse é um resultado do projeto, não uma limitação a esconder.
-- C2, inibição: wEI = NOMINAL.wEI · (1 − 0,45·k). O 10 vem da constante nominal, não do
-  parâmetro de entrada. Se a entrada tiver wEI diferente, a inibição ainda usa 10 como base.
-- C3, excitação: wEE = NOMINAL.wEE · (1 + 0,45·k). Implementar na T3.
+- C0, unchanged: nominal parameters.
+- C1, input/threshold: b = 0 + k. θE does not change.
+  Since only b − θE matters, C1 is indistinguishable from a reduction of θE of magnitude k.
+  This is a result of the project, not a limitation to hide.
+- C2, inhibition: wEI = NOMINAL.wEI · (1 − 0.45·k). The 10 comes from the nominal constant, not the
+  input parameter. If the input has different wEI, the inhibition still uses 10 as the base.
+- C3, excitation: wEE = NOMINAL.wEE · (1 + 0.45·k). Implement in T3.
 
-Intensidades que levam wEI a valor negativo são rejeitadas (para C2, k > 2,22).
+Intensities that take wEI to a negative value are rejected (for C2, k > 2.22).
 
-## 6. RMS e fase
+## 6. RMS and phase
 
-[v1.1: "RMS: raiz da média quadrática de E − média(E) na janela [200, 400].
-Fase: fase do coeficiente de Fourier de E na janela [200, 400], no bin de frequência 1/T.
-A diferença entre a fase da alteração e a da referência é circular, em radianos, no
-intervalo (−π, π]. Fase indefinida quando a potência do bin 1/T for menor que 10% da
-potência total da janela."]
+[v1.1: "RMS: root mean square of E − mean(E) in window [200, 400].
+Phase: phase of the Fourier coefficient of E in the window [200, 400], in the frequency bin 1/T.
+The difference between the phase of the change and the reference is circular, in radians, in
+interval (−π, π]. Undefined phase when the power of bin 1/T is less than 10% of the
+full window power."]
 
-Esta definição estava incompleta e, testada numericamente, **não é estável o suficiente
-para H1** (AUDIT-01 §A-2). Os pontos abaixo a tornam executável. Cada escolha é declarada
-**antes** de qualquer medição de H1/H2 e não pode ser reajustada depois de ver resultados.
+This definition was incomplete and, tested numerically, **not stable enough
+for H1** (AUDIT-01 §A-2). The points below make it executable. Every choice is declared
+**before** any H1/H2 measurement and cannot be readjusted after viewing results.
 
-6.1 Janela de avaliação — semiaberta **[200, 400)**, com **1000** amostras na grade de
-0,2 UT (n = 1000 a 1999). A convenção fechada [200, 400] inclui a extremidade e produz
-1001 amostras; a diferença altera o RMS em 9,1 × 10⁻⁵ e a fase em 2,8 × 10⁻³ rad. A janela
-semiaberta é a convenção adotada em análise de Fourier e evita contar o instante final duas
-vezes.
+6.1 Evaluation window — half-open **[200, 400)**, with **1000** samples in the evaluation grid
+0.2 UT (n = 1000 to 1999). The closed convention [200, 400] includes the endpoint and produces
+1001 samples; the difference changes the RMS by 9.1 × 10⁻⁵ and the phase by 2.8 × 10⁻³ rad. The window
+semi-open is the convention adopted in Fourier analysis and avoids counting the final instant twice
+times.
 
-6.2 Média e RMS — média aritmética simples de E na janela (sem pesos, amostras
-igualmente espaçadas). RMS = raiz da média quadrática de (E − média).
+6.2 Mean and RMS — simple arithmetic mean of E in the window (without weights, samples
+equally spaced). RMS = root of the square mean of (E − mean).
 
-6.3 Potência. Duas normalizações são possíveis e **não** são equivalentes:
+6.3 Power. Two normalizations are possible and **not** equivalent:
 
-- potência **AC**: (2/N)Σ(E−média)², isto é, a variância amostral da janela;
-- potência **DC + AC**: (2/N)ΣE² = média(E)² + potência AC.
+- power **AC**: (2/N)Σ(E−mean)², that is, the sampling variance of the window;
+- power **DC + AC**: (2/N)ΣE² = average(E)² + AC power.
 
-A convenção vigente é **AC**, porque a DC varia de forma quase degenerada entre condições
-(C1 desloca o nível médio diretamente) e incluí-la faria o critério de indefinição depender
-de um canal que não é o da periodicidade.
+The current convention is **AC**, because DC varies in an almost degenerate way between conditions
+(C1 shifts the average level directly) and including it would make the vagueness criterion depend
+from a channel other than the periodicity channel.
 
-Fração de potência de um harmônico = (A²/2) / potência AC, em que A é a amplitude do
-harmônico. **A definição de amplitude importa**: usar Re, Im sem o fator 2/N subestima a
-potência em fator 4. Valores de referência (janela semiaberta, nominal, h = 0,2):
+Power fraction of a harmonic = (A²/2) / AC power, where A is the amplitude of the
+harmonic. **The definition of amplitude matters**: using Re, Im without the 2/N factor underestimates the
+power in factor 4. Reference values (half-open window, nominal, h = 0.2):
 
-| frequência | amplitude | fração AC | fração DC+AC |
+| frequency | amplitude | AC fraction | DC+AC fraction |
 |---|---|---|---|
-| 1/(2T) = 0,005 | 2,0651 × 10⁻² | 1,32% | 0,29% |
-| 1/T = 0,010 | 1,0419 × 10⁻¹ | 33,52% | 7,35% |
-| 3/(2T) = 0,015 | 1,2825 × 10⁻¹ | 50,79% | 11,14% |
+| 1/(2T) = 0.005 | 2.0651 × 10⁻² | 1.32% | 0.29% |
+| 1/T = 0.010 | 1.0419 × 10⁻¹ | 33.52% | 7.35% |
+| 3/(2T) = 0.015 | 1.2825 × 10⁻¹ | 50.79% | 11.14% |
 
-6.4 Frequências avaliadas e a distinção que a v1.2 errava.
+6.4 Evaluated frequencies and the distinction that v1.2 got wrong.
 
-**Frequência fundamental** é a menor frequência do espectro da órbita e vale 1/(2T), porque
-o período é 2T (§4.7). **Componente de maior amplitude** é outra coisa: no nominal é 3/(2T),
-com 50,8% da potência AC. A fundamental tem apenas 1,32%. As duas grandezas **não** devem
-ser confundidas, e o SPEC v1.2 proposto as confundiu.
+**Fundamental frequency** is the lowest frequency in the orbit spectrum and is worth 1/(2T), because
+the period is 2T (§4.7). **Component with greater amplitude** is another thing: in nominal it is 3/(2T),
+with 50.8% of AC power. The fundamental has just 1.32%. The two quantities **should not**
+be confused, and the proposed SPEC v1.2 confused them.
 
-A decomposição em harmônicos de 1/(2T) **não é esparsa**: os 20 primeiros somam 100% da
-potência AC. Não há, portanto, um pequeno conjunto de harmônicos que descreva o sinal.
+The decomposition into harmonics of 1/(2T) **is not sparse**: the first 20 add up to 100% of the
+AC power. There is, therefore, no small set of harmonics that describes the signal.
 
-Resolução espectral: com janela de 200 UT, a resolução é 1/200 = 0,005 UT⁻¹. Logo 1/(2T)
-é o **bin k = 1** e 1/T é o **bin k = 2** — ambos caem exatamente sobre bins. A avaliação
-em frequência exata continua sendo o método adotado, por um motivo diferente do alegado na
-v1.2 proposta: ela é **independente da contagem de amostras e da paridade da janela**, e
-não exige que o comprimento da janela seja múltiplo do período.
+Spectral resolution: with a 200 UT window, the resolution is 1/200 = 0.005 UT⁻¹. Logo 1/(2T)
+is the **bin k = 1** and 1/T is the **bin k = 2** — both fall exactly on bins. The assessment
+in exact frequency continues to be the method adopted, for a reason different from that alleged in the
+v1.2 proposal: it is **independent of sample count and window parity**, and
+does not require the window length to be a multiple of the period.
 
-6.5 Convenção de fase — θ(f) = atan2(−Im, Re), com
-Re = (2/N)Σ(E−média)cos(2πf(t−200)) e Im = (2/N)Σ(E−média)sin(2πf(t−200)), t em UT.
-A diferença de fase entre condição alterada e referência é circular, em (−π, π]. A
-convenção de sinal deve ser mantida em qualquer reimplementação; invertê-la troca o sinal
-de todas as diferenças.
+6.5 Phase convention — θ(f) = atan2(−Im, Re), with
+Re = (2/N)Σ(E−mean)cos(2πf(t−200)) and Im = (2/N)Σ(E−mean)sin(2πf(t−200)), t in UT.
+The phase difference between changed condition and reference is circular, in (−π, π].
+sign convention must be maintained in any reimplementation; inverting it changes the sign
+of all the differences.
 
-6.6a Fase indefinida, não resolvida e resolvida (decisão 14).
+6.6a Indefinite, unresolved and resolved phase (decision 14).
 
-**Status único da decisão 14 em todo este documento:** proposta técnica, revisada nos
-REVIEW-03 e REVIEW-04, **pendente de aprovação formal do mantenedor**. Nenhuma IA aprova em
-nome do mantenedor. Enquanto a decisão 14 não for formalmente aprovada, vale a regra
-operacional de 6.6 e de 11.14: **reportar todos os componentes do vetor e não classificar a
-fase** como definida ou indefinida. O limiar de 10% da potência **não é aplicado**, porque
-está demonstrado que ele declararia indefinida até a referência nominal (1,32% da potência
-AC em 1/(2T), §6.4).
+**Single status of decision 14 throughout this document:** technical proposal, reviewed in
+REVIEW-03 and REVIEW-04, **pending formal approval from the maintainer**. No AI approves
+name of the maintainer. Until decision 14 is formally approved, the rule applies
+operational of 6.6 and 11.14: **report all components of the vector and do not classify the
+phase** as defined or undefined. The 10% power threshold **is not applied**, because
+it is demonstrated that it would declare undefined up to the nominal reference (1.32% of the power
+AC in 1/(2Q), §6.4).
 
-**O que a suíte já cobre e o que falta** (REVIEW-04, item 2). Já existe teste de fase e de
-simetria A/B: `tests/model.contrato.test.mjs` 3.6 (o descritor de fase distingue A de B, ou
-não serve para H1) e `tests/model.numerico.test.mjs` 2.3 (simetria Z_k^B = (−1)^k Z_k^A).
-**Falta o teste dos três estados de 6.6a**, exigido em 6.8(b): indefinida (Z_f = 0), não
-resolvida (A_f ≤ r_α) e resolvida (A_f > r_α), com r_α vindo do ruído sintético e não de um
-limiar de convenção. Este teste **não existe** e depende da aprovação da decisão 14, porque
-testar uma regra não aprovada criaria a impressão de que ela vigora.
+**What the suite already covers and what it lacks** (REVIEW-04, item 2). There is already phase and
+A/B symmetry:`tests/model.contrato.test.mjs`3.6 (the phase descriptor distinguishes A from B, or
+does not apply to H1) and `tests/model.numerico.test.mjs`2.3 (symmetry Z_k^B = (−1)^k Z_k^A).
+**Missing the three-state test of 6.6a**, required in 6.8(b): undefined (Z_f = 0), no
+resolved (A_f ≤ r_α) and resolved (A_f > r_α), with r_α coming from synthetic noise and not from a
+convention threshold. This test **does not exist** and depends on the approval of decision 14, because
+Testing an unapproved rule would create the impression that it is in effect.
 
-O limiar universal de 10% da potência é **substituído**, se a decisão 14 for aprovada,
-pelo critério abaixo, que combina as alternativas (a) e (c) do parecer de 13/12/2026:
+The universal 10% power threshold is **replaced**, if decision 14 is approved,
+using the criteria below, which combines alternatives (a) and (c) from the opinion of 12/13/2026:
 
-Seja Z_f = (2/N)Σ(E_n − média) exp(−i2πft_n), A_f = |Z_f|, θ_f = arg(Z_f).
+Let Z_f = (2/N)Σ(E_n − mean) exp(−i2πft_n), A_f = |Z_f|, θ_f = arg(Z_f).
 
-Três situações distintas:
+Three distinct situations:
 
-1. **Matematicamente indefinida** — Z_f é exatamente nulo.
-2. **Estatisticamente não resolvida** — a região de confiança de Z_f contém a origem.
-3. **Estatisticamente resolvida** — a região não contém a origem.
+1. **Mathematically undefined** — Z_f is exactly null.
+2. **Statistically unresolved** — Z_f's confidence region contains the origin.
+3. **Statistically resolved** — region does not contain origin.
 
-Sob ruído gaussiano independente, variância conhecida, amostragem uniforme:
-Var(Re Z_f) = Var(Im Z_f) = 2σ²/N, e o raio de confiança é
-r_α = σ√(2χ²_(2,1−α)/N), que para 95% marginal vale r_0,05 ≈ 3,462σ/√N.
+Under independent Gaussian noise, known variance, uniform sampling:
+Var(Re Z_f) = Var(Im Z_f) = 2σ²/N, and the confidence radius is
+r_α = σ√(2χ²_(2,1−α)/N), which for the marginal 95% is worth r_0.05 ≈ 3.462σ/√N.
 
-Se A_f ≤ r_α → fase não resolvida. Se A_f > r_α → reportar θ_f com semiabertura
+If A_f ≤ r_α → unresolved phase. If A_f > r_α → report θ_f with half-opening
 Δθ = arcsin(r_α/A_f).
 
-**Condições de validade, que limitam o uso:** ruído gaussiano independente,
-frequência fixada a priori (não escolhida a partir dos dados), amostragem regular,
-janela compatível, variância conhecida ou estimada apropriadamente. Não aplicar a
-ruído correlacionado nem a seleção adaptativa de frequência. Inferência simultânea
-sobre vários harmônicos exige declaração de multiplicidade.
+**Conditions of validity, which limit use:** independent Gaussian noise,
+frequency fixed a priori (not chosen from the data), regular sampling,
+compatible window, known or appropriately estimated variance. Do not apply to
+correlated noise nor adaptive frequency selection. Concurrent inference
+over multiple harmonics requires declaration of multiplicity.
 
-Em simulações determinísticas (σ = 0) este critério não se aplica: investiga-se a
-resolução numérica por refinamento do integrador. **Nunca usar σ = 0 para tratar
-resíduo de ponto flutuante como coeficiente cientificamente significativo.**
+In deterministic simulations (σ = 0) this criterion does not apply: the
+numerical resolution by integrator refinement. **Never use σ = 0 to treat
+floating point residual as a scientifically significant coefficient.**
 
-O vetor (RMS, A(1/(2T)), A(1/T), θ(1/(2T)), θ(1/T)) é preservado e as amplitudes
-são sempre reportadas, mesmo quando as fases não estiverem resolvidas. Não substituir
-silenciosamente uma frequência por outra conforme a amplitude observada.
+The vector (RMS, A(1/(2T)), A(1/T), θ(1/(2T)), θ(1/T)) is preserved and the amplitudes
+are always reported, even when the phases are not resolved. Do not replace
+silently one frequency by another according to the observed amplitude.
 
-Exigência de teste correspondente (§6.8): verificar os três casos, não apenas a
-indefinição.
+Corresponding test requirement (§6.8): check all three cases, not just the
+indefiniteness.
 
-Referência metodológica: Cornelissen, G. (2014), *Cosinor-based rhythmometry*,
-Theoretical Biology and Medical Modelling 11:16.
+Methodological reference: Cornelissen, G. (2014), *Cosinor-based rhythmometry*,
+Theoretical Biology and Medical Modeling 11:16.
 
-6.6 Descritor: vetor, não escalar. A medição mostra que **nenhuma fase isolada serve**:
+6.6 Descriptor: vector, not scalar. The measurement shows that **no isolated phase will do**:
 
-- a fase em 1/(2T) tem 1,32% da potência AC no nominal, de modo que **qualquer limiar de
-  10% a declararia indefinida mesmo na referência**;
-- a fase em 1/T é **degenerada entre A e B**: as duas condições, fisicamente distintas,
-  têm fase em 1/T idêntica a 4,9 × 10⁻⁹ rad e amplitude idêntica a 2,0 × 10⁻¹⁰. Um
-  descritor assim não distingue duas condições que o experimento precisa distinguir.
+- the phase at 1/(2T) has 1.32% of the nominal AC power, so that **any power threshold
+  10% would declare it undefined even in the reference**;
+- the phase in 1/T is **degenerate between A and B**: the two conditions, physically distinct,
+  have phase in 1/T identical to 4.9 × 10⁻⁹ rad and amplitude identical to 2.0 × 10⁻¹⁰. One
+  such a descriptor does not distinguish two conditions that the experiment needs to distinguish.
 
-Portanto o descritor de H1 é o **vetor** (RMS, A(1/(2T)), A(1/T), θ(1/(2T)), θ(1/T)), com
-todos os componentes reportados.
+Therefore, the descriptor of H1 is the **vector** (RMS, A(1/(2T)), A(1/T), θ(1/(2T)), θ(1/T)), with
+all reported components.
 
-O critério com base estatística está redigido em **6.6a** e tem, em todo este documento,
-o **mesmo status**: proposta técnica revisada no REVIEW-03, **pendente de aprovação formal
-do mantenedor** (decisão 14). Ver 11.14. Enquanto pendente, não se classifica a fase; o
-limiar de 10% não é aplicado (6.6a).
+The statistically based criterion is written in **6.6a** and has, throughout this document,
+o **same status**: technical proposal revised in REVIEW-03, **pending formal approval
+of the maintainer** (decision 14). See 11.14. While pending, the phase is not classified; the
+10% threshold is not applied (6.6a).
 
-6.7 Precisão numérica exigida pela métrica. O erro de discretização do ponto médio h = 0,2
-na métrica de fase em 1/T é **1,65 × 10⁻⁴ rad** (não 2,53 × 10⁻³ rad, como afirmou a
-primeira versão deste adendo; ver AUDIT-01-adendo §2). A ordem do ponto médio é 2, medida
-por refinamento de passo. Regras:
+6.7 Numerical precision required by the metric. The midpoint discretization error h = 0.2
+in phase metric in 1/T is **1.65 × 10⁻⁴ rad** (not 2.53 × 10⁻³ rad, as stated by
+first version of this addendum; see AUDIT-01-addendum §2). The order of the midpoint is 2, measured
+by step refinement. Rules:
 
-- **visualização interativa e exploração preliminar:** ponto médio h = 0,2;
-- **referência científica:** RK4 h = 0,01; verificação independente em RK4 h = 0,005;
-- a precisão nominal **não caracteriza** as condições alteradas: medido em C1 k=1,
-  Δfase(1/T) = 1,04e-3 rad, 6,3× o erro nominal. Toda conclusão deve ser verificada
-  também nas condições alteradas;
-- para dois resíduos R₁ < R₂ com erro numérico limitado por ε cada, a ordenação só
-  está garantida se R₂ − R₁ > 2ε. Decisões de abstenção e rejeição próximas do
-  limiar precisam do mesmo teste de estabilidade;
-- **custo corrigido:** o ponto médio faz 2 avaliações de derivada por passo; o RK4
-  faz 4. De h=0,2 para h=0,01 são ~40× mais avaliações, não 20×;
-- catálogo determinístico deve ser pré-computado, evitando reintegração por realização
-  de ruído;
-- toda métrica de fase usada em conclusão deve ser calculada com **RK4 h = 0,01** ou com
-  ponto médio e extrapolação de Richardson a partir de h = 0,2 e h = 0,1;
-- qualquer comparação entre séries de passos diferentes deve ser feita **por coordenada
-  temporal**, nunca por posição no array, com verificação de que a diferença de tempo é
-  ≤ 10⁻⁹ UT. O descumprimento desta regra produziu o erro de 1682× registrado no adendo;
-- o número de amostras da janela depende de h: 1000 em h = 0,2; 20000 em h = 0,01. A janela
-  continua sendo o intervalo [200, 400) em UT; o que muda é a densidade.
+- **interactive visualization and preliminary exploration:** midpoint h = 0.2;
+- **scientific reference:** RK4 h = 0.01; independent verification on RK4 h = 0.005;
+- the nominal precision **does not characterize** the changed conditions: measured at C1 k=1,
+  Δphase(1/T) = 1.04e-3 rad, 6.3× the nominal error. Every conclusion must be verified
+  also in changed conditions;
+- for two residuals R₁ < R₂ with numerical error limited by ε each, the ordering only
+  is guaranteed if R₂ − R₁ > 2ε. Abstention and rejection decisions close to the
+  threshold need the same stability test;
+- **corrected cost:** the midpoint makes 2 derivative evaluations per step; the RK4
+  makes 4. From h=0.2 to h=0.01 there are ~40× more evaluations, not 20×;
+- deterministic catalog must be pre-computed, avoiding reintegration by realization
+  noise;
+- every phase metric used in completion must be calculated with **RK4 h = 0.01** or with
+  midpoint and Richardson extrapolation from h = 0.2 and h = 0.1;
+- any comparison between series of different steps must be made **by coordinate
+  temporal**, never by position in the array, with verification that the time difference is
+  ≤ 10⁻⁹ UT. Failure to comply with this rule produced the 1682× error recorded in the addendum;
+- the number of window samples depends on h: 1000 at h = 0.2; 20000 at h = 0.01. The window
+  remains the range [200, 400) in UT; what changes is the density.
 
-6.8 Critério de aceitação da métrica — antes de H1, deve existir teste que verifique:
-(a) que o descritor **distingue A de B** (teste de não degenerescência), o que é objetivo;
-(b) que os **três casos** de 6.6a são distinguidos corretamente, e não apenas o antigo caso
-de queda de potência: (i) indefinida por Z_f exatamente nulo; (ii) **não resolvida** por
-A_f ≤ r_α, com r_α do ruído e não de uma convenção de limiar; (iii) **resolvida**, com a
-semiabertura Δθ = arcsin(r_α/A_f) reportada. O teste deve usar ruído sintético de variância
-conhecida para separar os três casos, e não apenas verificar que "não é indefinida".
-**ESTE TESTE AINDA NÃO EXISTE** (REVIEW-04, item 2). É a lacuna nomeada da decisão 14: o que
-já existe (3.6, 2.3) cobre não-degenerescência A/B e simetria harmônica, **não** os três
-estados. A suíte não deve ser descrita como cobrindo 6.8(b) enquanto este teste faltar;
-(c) que a métrica é estável a uma mudança de h dentro da tolerância de 6.7.
-**Não** se exige monotonicidade da fase em k: sistemas não lineares admitem relações não
-monotônicas, e um requisito de monotonicidade poderia mascarar resultado negativo. A
-monotonicidade é registrada como observação, não como critério.
+6.8 Metric acceptance criteria — before H1, there must be a test that verifies:
+(a) that the descriptor **distinguishes A from B** (non-degeneracy test), which is objective;
+(b) that the **three cases** of 6.6a are correctly distinguished, and not just the old case
+of power drop: (i) undefined by Z_f being exactly zero; (ii) **unresolved** by
+A_f ≤ r_α, with r_α from noise and not from a threshold convention; (iii) **resolved**, with the
+half-opening Δθ = arcsin(r_α/A_f) reported. The test must use synthetic variance noise
+known to separate the three cases, and not just check that "is not undefined".
+**THIS TEST DOES NOT EXIST YET** (REVIEW-04, item 2). It is the named gap of decision 14: what
+already exists (3.6, 2.3) covers A/B non-degeneracy and harmonic symmetry, **not** the three
+states. The suite should not be described as covering 6.8(b) while this test is missing;
+(c) that the metric is stable to a change of h within the tolerance of 6.7.
+**No** monotonicity of the phase in k is required: nonlinear systems admit nonlinear relationships
+monotonic, and a monotonicity requirement could mask negative results. A
+Monotonicity is recorded as an observation, not as a criterion.
 
-## 7. Tolerâncias (fixadas antes de qualquer teste da T1)
+## 7. Tolerances (set before any T1 test)
 
-[v1.1: "Ponto médio (h = 0,2) contra RK4 (h = 0,01), máximo absoluto de |E| e |I| em
-[0; 400]: ≤ 0,005. Não alterar após a medição. Registro: 5,1 × 10⁻⁵ em t = 3000, no
-aquecimento."]
+[v1.1: "Midpoint (h = 0.2) versus RK4 (h = 0.01), absolute maximum of |E| and |I| in
+[0; 400]: ≤ 0.005. Do not change after measurement. Record: 5.1 × 10⁻⁵ at t = 3000, at
+warm-up."]
 
-7.1 Concordância entre integradores: ponto médio (h = 0,2) contra RK4 (h = 0,01), máximo
-absoluto de |E| e |I| em [0, 400]: **≤ 0,005**, inalterado. Medido na condição nominal:
-**1,574 × 10⁻⁴** (abaixo, portanto).
+7.1 Agreement between integrators: midpoint (h = 0.2) against RK4 (h = 0.01), maximum
+absolute of |E| and |I| in [0, 400]: **≤ 0.005**, unchanged. Measured at nominal condition:
+**1.574 × 10⁻⁴** (below, therefore).
 
-7.2 A mesma verificação deve ser feita **também nas condições alteradas** (C1 e C2, em
-todas as intensidades de §5), com comparação **por coordenada temporal** (§6.7). Medição
-vigente, com alinhamento correto: erro máximo entre 3,07 × 10⁻⁵ e 6,58 × 10⁻⁴ — isto é,
-entre 0,003% e 0,152% do efeito do próprio mecanismo. O limite de 0,005 é respeitado com
-folga em todos os oito casos.
+7.2 The same check must be carried out **also under changed conditions** (C1 and C2, in
+all intensities from §5), with comparison **by temporal coordinate** (§6.7). Measurement
+current, with correct alignment: maximum error between 3.07 × 10⁻⁵ and 6.58 × 10⁻⁴ — that is,
+between 0.003% and 0.152% of the effect of the mechanism itself. The limit of 0.005 is respected with
+clearance in all eight cases.
 
-[Correção de registro: a primeira versão desta seção, baseada no AUDIT-01, afirmava erro de
-65% a 256% do efeito. Esse número era artefato de comparação entre índices de grades
-diferentes, com inflação de 1682×. A afirmação é retirada. Ver AUDIT-01-adendo §1.]
+[Registration correction: the first version of this section, based on AUDIT-01, stated an error in
+65% to 256% of the effect. This number was an artifact of comparison between grid indices
+different, with inflation of 1682×. The statement is withdrawn. See AUDIT-01-addendum §1.]
 
-7.3 Registros corrigidos de atribuição. A v1.1 atribuía "5,1 × 10⁻⁵ em t = 3000, no
-aquecimento". Medições independentes:
+7.3 Corrected attribution records. v1.1 assigned "5.1 × 10⁻⁵ at t = 3000, in
+warm-up". Independent measurements:
 
-| grandeza | valor |
+| greatness | value |
 |---|---|
-| aquecimento ponto médio → 3000 UT, distância a A | **3,68 × 10⁻⁵** |
-| RK4(3000) − A (ponto médio) | 3,68 × 10⁻⁵ |
-| RK4(3000) − RK4(4000) | **5,12 × 10⁻⁵** |
-| aquecimento ponto médio → 6000 UT, distância a A | 2,3 × 10⁻⁹ |
+| warm-up midpoint → 3000 UT, distance to A | **3.68 × 10⁻⁵** |
+| RK4(3000) − A (midpoint) | 3.68 × 10⁻⁵ |
+| RK4(3000) − RK4(4000) | **5.12 × 10⁻⁵** |
+| warm-up midpoint → 6000 UT, distance to A | 2.3 × 10⁻⁹ |
 
-Nenhuma variante legítima do aquecimento produz 5,1 × 10⁻⁵. O número provavelmente se
-refere a RK4(3000) − RK4(4000), que não é o critério do §7.1. A tolerância **não** é
-alterada; altera-se apenas a atribuição do registro.
+No legitimate variant of warm-up produces 5.1 × 10⁻⁵. The number will probably
+refers to RK4(3000) − RK4(4000), which is not the criterion in §7.1. Tolerance is **not**
+altered; only the registration assignment changes.
 
-7.4 Estado inicial congelado. A constante `OFFICIAL_INITIAL` usada pelo gerador e pela
-fixture não é idêntica bit a bit ao retorno de `warmUp()` em todos os ambientes: no
-Node v22.22.3, `warmUp()` devolve 0.4385618150806916, 0.32347193171140676, enquanto a
-constante é 0.4385618150806919, 0.32347193171140726 (diferença de 1,5 e 2 ulp; efeito na
-trajetória de 400 UT: 9,4 × 10⁻¹⁶). A constante é legítima como valor congelado, mas o
-texto deve dizer "≈ warmUp(), dentro de 4 ulp" e não "= warmUp()". Qualquer verificador
-deve usar tolerância de 4 ulp ou 1 × 10⁻¹⁵, nunca igualdade exata.
+7.4 Frozen initial state. The constant `OFFICIAL_INITIAL` used by the generator and the
+fixture is not bit-for-bit identical to the return of `warmUp()` in all environments: in
+Node v22.22.3,`warmUp()` returns 0.4385618150806916, 0.32347193171140676, while
+constant is 0.4385618150806919, 0.32347193171140726 (difference of 1.5 and 2 ulp; effect on
+400 UT trajectory: 9.4 × 10⁻¹⁶). The constant is legitimate as a frozen value, but the
+text should say "≈ warmUp(), within 4 ulp" and not "= warmUp()". Any checker
+must use tolerance of 4 ulp or 1 × 10⁻¹⁵, never exact equality.
 
-7.5 Convergência do aquecimento: |estado(2000) − estado(3000)| ≤ 1 × 10⁻⁴, inalterado.
-Registro: 8,3 × 10⁻⁶.
+7.5 warm-up convergence: |state(2000) − state(3000)| ≤ 1 × 10⁻⁴, unchanged.
+Registration: 8.3 × 10⁻⁶.
 
-7.6 Invariância b − θE: diferença ≤ 1 × 10⁻¹² em todo o tempo, com e sem alteração,
-inalterado. Registro: diferença exata, 0, nos dois casos — verificado também para pares
-não exatamente representáveis (b = 0,1/θE = 2,6; b = 0,3/θE = 2,8; b = 0,7/θE = 3,2).
+7.6 Invariance b − θE: difference ≤ 1 × 10⁻¹² at all times, with and without change,
+unchanged. Record: exact difference, 0, in both cases — also checked for pairs
+not exactly representable (b = 0.1/θE = 2.6; b = 0.3/θE = 2.8; b = 0.7/θE = 3.2).
 
-## 8. Critérios de aceitação da T1
+## 8. T1 acceptance criteria
 
-1. Aquecimento a partir de (0; 0) reproduz a referência de fase A dentro da tolerância da
-   seção 7. [v1.1: "reproduz o atrator A".] Observação (AUDIT-01 §A-3): como a tolerância
-   de 0,005 é muito maior que a diferença entre integradores (3,7 × 10⁻⁵), este critério
-   sozinho não distingue ponto médio de RK4; a verificação do integrador oficial deve ser
-   complementada por teste de ordem de convergência.
-2. Invariância b − θE verificada no arquivo real.
-3. Ponto médio contra RK4 dentro de 0,005, com a fixture gerada na T1c.
-4. Parâmetros e intensidades inválidos são rejeitados.
-5. C2 usa NOMINAL.wEI como base, comprovado por teste com wEI de entrada diferente.
-6. Testes em `tests/`, executados com `node --test`, sem dependências, importando o
-   arquivo do repositório (não uma cópia).
+1. warm-up from (0; 0) reproduces the A phase reference within the tolerance of the
+   section 7. [v1.1: "reproduces attractor A."] Note (AUDIT-01 §A-3): how tolerance
+   of 0.005 is much larger than the difference between integrators (3.7 × 10⁻⁵), this criterion
+   alone does not distinguish midpoint of RK4; official integrator verification must be
+   complemented by order of convergence test.
+2. b − θE invariance checked in the real file.
+3. Midpoint against RK4 within 0.005, with the fixture generated at T1c.
+4. Invalid parameters and intensities are rejected.
+5. C2 uses NOMINAL.wEI as a base, proven by testing with different input wEI.
+6. Tests in `tests/`, executed with ` node --test`, without dependencies, importing the
+   repository file (not a copy).
 
 ## 9. Fixture (T1c)
 
-- Gerada por script independente, em `tools/`, escrito em Python com RK4 explícito
-  (h = 0,01), sem importar `core/`.
-- O aquecimento é recalculado pelo script com seu próprio RK4, a partir de (0; 0) durante
-  3000 UT, e o estado resultante é comparado ao valor da seção 4.7.
-- Saída em `tests/fixtures/reference.json`: grade de 0,2 UT, 2001 pares E e I, metadados
-  (parâmetros, condição de aquecimento, versão do SPEC, data, SHA-256 dos valores).
-- A regra de ~300 linhas se aplica a código legível. Dados numéricos ficam fora dela.
+- Generated by independent script, in `tools/`, written in Python with explicit RK4
+  (h = 0.01), without importing `core/`.
+- warm-up is recalculated by the script with its own RK4, from (0; 0) during
+  3000 UT, and the resulting state is compared to the value in section 4.7.
+- Output in `tests/fixtures/reference.json`: 0.2 UT grid, 2001 E and I pairs, metadata
+  (parameters, warm-up condition, SPEC version, date, SHA-256 values).
+- The ~300 line rule applies to readable code. Numerical data is outside of it.
 
-## 10. Tarefas e estado
+## 10. Tasks and status
 
-[v1.1: "T1a revisada. Não aprovada. Correções obrigatórias: (a) C2 deve usar NOMINAL.wEI
-como base; (b) substituir o comentário 'condição inicial obrigatória' pela convenção da
-seção 4; (c) criar warmUp() separado de simulate()."]
+[v1.1: "T1a revised. Not approved. Mandatory corrections: (a) C2 must use NOMINAL.wEI
+as a base; (b) replace the comment 'mandatory initial condition' with the convention of
+section 4; (c) create warmUp() separate from simulate()."]
 
-Redação vigente (v1.2). A tabela abaixo é a fonte de verdade do estado; o texto da v1.1
-é mantido acima apenas como histórico.
+Current wording (v1.2). The table below is the state's source of truth; the text of v1.1
+it is kept above as history only.
 
-| Tarefa | Arquivos | Implementação | Evidência | Estado |
+| Task | Files | Implementation | Evidence | Status |
 |---|---|---|---|---|
-| T1a | `core/model.mjs` (217 linhas) | correções (a), (b), (c) aplicadas | ordens locais 2 e 4 confirmadas; `node --test` 8/8 | **aprovada** como artefato computacional (2 aprovações no HANDOFF) |
-| T1b | `tools/gerar_fixture.py` (156 linhas) | script Python independente | concordância JS↔Python em 10⁻¹⁶ | **aprovada** |
-| T1c | `tests/fixtures/reference.json` | fixture RK4 h = 0,01 | blobs, tamanho e SHA-256 conferem; regeneração idêntica, exceto `generated_at` | **aprovada** quanto a integridade, procedência e reprodutibilidade |
-| T1d-1 | `tests/model.test.mjs` (169 linhas) | 8 testes originais | reproduzido em clone limpo: 8/8 | **reprovada** como suficiência — ver AUDIT-01 §A-7 |
-| T1d-2 | `tests/model.numerico.test.mjs` (novo) | 6 testes numéricos | `29a658f`→`d3e8dec`; `node --test` **21/21**; bateria de 9 mutações isoladas, **9/9 detectadas** | **aprovada** quanto a suficiência numérica |
-| T1d-3 | `tests/model.contrato.test.mjs` (+130 linhas) | 5 testes de contrato (4.1–4.5) | `58d1512`; 12/12 no arquivo; captura **M10, M11, M12, M13**, que sobreviviam aos 21 | **aprovada** quanto a mutações de contrato |
-| T1d-4 | `tests/model.numerico.test.mjs` | correção de ULP, janela completa de 2T, simetria complexa, `comparaAlinhado` | `58d1512`; **28/28**; **13/13 mutações detectadas** | **aprovada** |
-| T1 (etapa) | — | — | `58d1512` | **aprovada** quanto ao artefato computacional; a aprovação formal de encerramento é do mantenedor |
-| E1, E2 | `SPEC.md`, `HANDOFF.md`, `AUDIT/` | esta revisão | AUDIT-01 | propostas; dependem de aprovação do mantenedor |
-| E3 | `tests/model.test.mjs` sobrescrito | **não executada — desnecessária** | cobertura entregue em `model.numerico` (8) + `model.contrato` (12); 8 originais intactos; `a2cd680` 28/28 | **FECHADA por ratificação do mantenedor (13/12/2026)** |
-| T2 a T7 | — | não iniciadas | — | **bloqueadas** até aprovação da T1 revisada |
-| **REVIEW-02/03/04/05** | — | — | pareceres externos processados; 8 commits (`05ca455`→`93573c9`) | registro em HANDOFF |
-| **SPEC §13** | `SPEC.md` §13 | especificação de H1 | 13.1–13.12; endurecida em 03/04 | **APROVADA** pelo mantenedor em 13/12/2026 |
-| **H1-A** | `core/h1.mjs`, `tests/h1.*.test.mjs` | **próxima tarefa autorizada** | — | **autorizada**, não iniciada |
-| **H1-B / H1-C / H1-C2** | — | não iniciadas | — | dependem de H1-A |
-| **H1-P1 a P4** | — | não iniciadas | — | extensões futuras declaradas (§13.10) |
+| T1a | `core/model.mjs `(217 lines) | corrections (a), (b), (c) applied | local orders 2 and 4 confirmed; ` node --test`8/8 | **approved** as a computational artifact (2 approvals in HANDOFF) |
+| T1b | `tools/gerar_fixture.py`(156 lines) | standalone Python script | JS↔Python concordance in 10⁻¹⁶ | **approved** |
+| T1c | `tests/fixtures/reference.json `| fixture RK4 h = 0.01 | blobs, size and SHA-256 match; identical regeneration except` generated_at`| **approved** for integrity, origin and reproducibility |
+| T1d-1 | `tests/model.test.mjs`(169 lines) | 8 original tests | reproduced in clean clone: ​​8/8 | **failed** as sufficiency — see AUDIT-01 §A-7 |
+| T1d-2 | `tests/model.numerico.test.mjs `(new) | 6 numerical tests | `29a658f `→` d3e8dec `; ` node --test`**21/21**; battery of 9 isolated mutations, **9/9 detected** | **approved** regarding numerical sufficiency |
+| T1d-3 | `tests/model.contrato.test.mjs `(+130 lines) | 5 contract tests (4.1–4.5) | `58d1512`; 12/12 on file; captures **M10, M11, M12, M13**, who survived at 21 | **approved** regarding contract changes |
+| T1d-4 | `tests/model.numerico.test.mjs `| ULP correction, 2T full window, complex symmetry,` comparaAlinhado `| `58d1512`; **28/28**; **13/13 mutations detected** | **approved** |
+| T1 (stage) | — | — | `58d1512`| **approved** regarding the computational artifact; formal approval of closure is from the maintainer |
+| E1, E2 | `SPEC.md `,` HANDOFF.md `,` AUDIT/`| this review | AUDIT-01 | proposals; depend on maintainer approval |
+| E3 | `tests/model.test.mjs ` superscript | **not executed — unnecessary** | coverage delivered in`model.numerico `(8) +` model.contrato `(12); 8 originals intact; ` a2cd680`28/28 | **CLOSED due to ratification by the maintainer (12/13/2026)** |
+| T2 to T7 | — | not started | — | **blocked** until approval of the revised T1 |
+| **REVIEW-02/03/04/05** | — | — | external opinions processed; 8 commits (`05ca455 `→`93573c9`) | registration in HANDOFF |
+| **SPEC §13** | `SPEC.md`§13 | H1 specification | 13.1–13.12; hardened on 03/04 | **APPROVED** by the maintainer on 12/13/2026 |
+| **H1-A** | `core/h1.mjs `,` tests/h1.*.test.mjs`| **next authorized task** | — | **authorized**, not started |
+| **H1-B / H1-C / H1-C2** | — | not started | — | depend on H1-A |
+| **H1-P1 to P4** | — | not started | — | declared future extensions (§13.10) |
 
-**Sincronização do estado (13/12/2026, REVIEW-05).** O que mudou desde a redação anterior
-desta seção:
+**Status synchronization (12/13/2026, REVIEW-05).** What has changed since the previous writing
+from this section:
 
-- **T1 está aprovada quanto ao artefato computacional.** A suíte passou de 8 para 28 testes
-  (8 originais + 8 numéricos + 12 de contrato) em `58d1512`, com 13/13 mutações detectadas.
-  A reprovação que constava contra a T1 aplicava-se à etapa com 8 testes e ao achado A-3,
-  **que foi retirado** (ver nota abaixo). A aprovação formal de encerramento da etapa
-  continua sendo ato do mantenedor, não desta auditoria.
-- **A-3 não é achado.** Retirado em AUDIT-01-adendo §1. Ver a nota de interpretação abaixo,
-  corrigida no REVIEW-04.
-- **E3 fechada** por ratificação do mantenedor (13/12/2026), cumprida por outro meio.
-- **Decisão 13 aprovada** (13/12/2026); **decisão 14 pendente**, sem bloquear H1; **decisão
-  15 registrada** como item próprio (estava em vigor sem registro).
-- **§13 aprovada** (13/12/2026), o que satisfaz a decisão 17 e **autoriza H1-A**.
+- **T1 is approved regarding the computational artifact.** The suite went from 8 to 28 tests
+  (8 original + 8 numeric + 12 contract) in `58d1512`, with 13/13 mutations detected.
+  The disapproval against T1 applied to the stage with 8 tests and to finding A-3,
+  **which has been removed** (see note below). Formal approval of stage closure
+  it remains the maintainer's act, not this audit.
+- **A-3 is not found.** Removed from AUDIT-01-addendum §1. See the interpretation note below,
+  corrected in REVIEW-04.
+- **E3 closed** by ratification of the maintainer (13/12/2026), fulfilled by another means.
+- **Decision 13 approved** (13/12/2026); **decision 14 pending**, without blocking H1; **decision
+  15 registered** as its own item (it was in force without registration).
+- **§13 approved** (13/12/2026), which satisfies decision 17 and **authorizes H1-A**.
 
-A divergência entre o §10 da v1.1 ("não aprovada") e o HANDOFF (duas aprovações da T1a)
-fica registrada aqui de forma explícita, sem apagar nenhum dos dois textos.
+The divergence between §10 of v1.1 ("not approved") and HANDOFF (two approvals of T1a)
+is recorded here explicitly, without deleting either text.
 
-**Estado verificável da suíte (13/12/2026, commit `58d1512`):** 28 testes, 28 aprovados,
-em três arquivos — `model.test.mjs` (8 originais, preservados intactos), `model.numerico.test.mjs`
-(8) e `model.contrato.test.mjs` (12). A T1d-2 do REVIEW-02 foi reproduzida independentemente:
-os 21 testes do commit `d3e8dec` foram reexecutados e passaram 21/21.
+**Verifiable status of the suite (12/13/2026, commit `58d1512`):** 28 tests, 28 passed,
+in three files —`model.test.mjs `(8 originals, preserved intact),` model.numerico.test.mjs`
+(8) and `model.contrato.test.mjs`(12). T1d-2 of REVIEW-02 was reproduced independently:
+the 21 tests from commit `d3e8dec` were rerun and passed 21/21.
 
-**Retirada do achado A-3 — correção de interpretação (REVIEW-04, item 1).**
+**Withdrawal of finding A-3 — correction of interpretation (REVIEW-04, item 1).**
 
-O AUDIT-01 §A-3 afirmava que, nas condições alteradas, o erro do integrador excedia o efeito
-do mecanismo (razões de 65% a 256%). O achado foi **retirado integralmente** em
-AUDIT-01-adendo §1: a comparação era **por posição no array**, entre grades de passos
-diferentes. **A-3 não é achado.**
+AUDIT-01 §A-3 stated that, under the changed conditions, the integrator's error exceeded the effect
+of the mechanism (ratios from 65% to 256%). The find was **removed in full** in
+AUDIT-01-addendum §1: the comparison was **by position in the array**, between step grids
+different. **A-3 is not found.**
 
-Mas a redação anterior desta seção, e o relatório de `58d1512`, **confundiram duas razões
-distintas**. A regra é que elas nunca mais sejam trocadas:
+But the previous writing of this section, and the report by `58d1512`, confused two reasons
+distinct**. The rule is that they are never changed again:
 
-| grandeza | valor medido | o que significa |
+| greatness | measured value | what does it mean |
 |---|---|---|
-| inflação por desalinhamento | **1682,11×** | dano de comparar por índice em vez de por tempo |
-| razão sinal/erro | **655,90×** | erro do integrador **alinhado** contra o efeito do mecanismo |
+| inflation due to misalignment | **1682.11×** | harm of comparing by index instead of by time |
+| signal/error reason | **655.90×** | integrator error **aligned** against mechanism effect |
 
-Medições, condição A, C1 k = 0,25, janela [200, 400), E:
+Measurements, condition A, C1 k = 0.25, window [200, 400), E:
 
-- PM × RK4 **por índice**: 0,422766597;
-- PM × RK4 **por tempo**: 0,000251331 — a razão 0,422766597 / 0,000251331 = **1682,11×** mede
-  **a inflação produzida pelo desalinhamento**, e nada mais;
-- efeito C1 × nominal em PM, mesma janela: **0,164848779**;
-- razão sinal/erro = 0,164848779 / 0,000251331 = **655,90×**.
+- PM × RK4 **by index**: 0.422766597;
+- PM × RK4 **per time**: 0.000251331 — the ratio 0.422766597 / 0.000251331 = **1682.11×** measures
+  **inflation produced by misalignment**, and nothing else;
+- effect C1 × nominal in PM, same window: **0.164848779**;
+- signal/error ratio = 0.164848779 / 0.000251331 = **655.90×**.
 
-A conclusão correta para a T1 é a segunda: o erro alinhado do integrador é ~656× **menor**
-que o efeito que se quer medir. É folgado. **A métrica presta.** O número 1682× não diz nada
-sobre isso — ele mede um método de comparação errado, não a qualidade do integrador.
+The correct conclusion for T1 is the second: the integrator's aligned error is ~656× **smaller**
+than the effect you want to measure. It's loose. **The metric is good.** The number 1682× says nothing
+about that — it measures a wrong comparison method, not the quality of the integrator.
 
-Ambos os números estão agora fixados em teste (`tests/model.numerico.test.mjs`, 1.3b), para
-que nenhuma redação futura volte a trocá-los.
+Both numbers are now fixed in testing (`tests/model.numerico.test.mjs`, 1.3b), so
+that no future editorial will change them again.
 
-**Sobre E3 — FECHADA POR RATIFICAÇÃO DO MANTENEDOR (13/12/2026).**
+**About E3 — CLOSED BY RATIFICATION OF THE MAINTAINER (13/12/2026).**
 
-A tarefa consistiria em reescrever `tests/model.test.mjs`. **Não foi executada**, e o
-mantenedor **ratificou o fechamento como cumprida por outro meio**. Registro normativo:
+The task would consist of rewriting `tests/model.test.mjs`. **It was not executed**, and the
+maintainer **ratified closure as accomplished by other means**. Normative record:
 
-- a cobertura da E3 foi **entregue** por `tests/model.numerico.test.mjs` (8 testes) e
-  `tests/model.contrato.test.mjs` (12 testes), em **arquivos separados**;
-- os **oito testes originais** de `tests/model.test.mjs` permaneceram **intactos**;
-- a suíte passou **28/28** no commit `a2cd680`, conforme reprodução independente do
-  REVIEW-04 (8 originais + 8 numéricos + 12 de contrato);
-- `tests/model.test.mjs` **permanece preservado** e não deve ser sobrescrito.
+- E3 coverage was **delivered** by `tests/model.numerico.test.mjs`(8 tests) and
+  `tests/model.contrato.test.mjs`(12 tests), in **separate files**;
+- the **original eight tests** of `tests/model.test.mjs` remained **intact**;
+- the suite passed **28/28** in commit `a2cd680`, according to independent reproduction of
+  REVIEW-04 (8 originals + 8 numerics + 12 contract);
+-`tests/model.test.mjs`**remains preserved** and must not be overwritten.
 
-**E3 está fechada.** Não há pendência de ratificação. Qualquer decisão futura de
-sobrescrever `tests/model.test.mjs` é uma tarefa **nova** e precisa de autorização própria —
-o fechamento de E3 não autoriza nem sugere essa reescrita.
+**E3 is closed.** There is no pending ratification. Any future decision to
+Overwriting `tests/model.test.mjs` is a **new** task and requires its own authorization —
+the closure of E3 does not authorize or suggest this rewriting.
 
-**Mutações M10–M13 (todas corrigidas em `58d1512`):**
+**Mutations M10–M13 (all fixed in `58d1512`):**
 
-| mutação | teste de regressão | resultado antes | resultado agora |
+| mutation | regression testing | result before | result now |
 |---|---|---|---|
-| **M10** — sinal do controle `u` invertido | 4.1 (`u` entra só em dE/dt, sinal positivo, monotônico) | sobrevivia aos 21 | **detectada** |
-| **M11** — C1 altera `b` **e** `P0` | 4.2 (`deepEqual` do objeto inteiro; intensidade efetiva = k, não 2k) | sobrevivia aos 21 | **detectada** |
-| **M12** — `wIE` trocado por `wEE` em dI/dt | 4.3 (wEE não afeta dI/dt; parâmetros assimétricos) | sobrevivia aos 21 | **detectada** |
-| **M13** — `b = b0 + k²` aplicado no simulador | 4.5 (intensidade correta em n = 1000, 1200 e 1800) | sobrevivia aos 21 | **detectada** |
+| **M10** —`u ` control signal inverted | 4.1 (`u` only enters dE/dt, positive sign, monotonic) | survived at 21 | **detected** |
+| **M11** — C1 changes `b`**and**` P0 `| 4.2 (` deepEqual`of the entire object; effective intensity = k, not 2k) | survived at 21 | **detected** |
+| **M12** —`wIE ` replaced by`wEE` in dI/dt | 4.3 (wEE does not affect dI/dt; asymmetric parameters) | survived at 21 | **detected** |
+| **M13** —`b = b0 + k²` applied in the simulator | 4.5 (correct intensity at n = 1000, 1200 and 1800) | survived at 21 | **detected** |
 
-## 11. Decisões [MANTENEDOR] pendentes
+## 11. Pending [MAINTAINER] decisions
 
-1. Destino da v1: este repositório é o destino e o canal de comunicação?
-5. Reconstruir na v1 é estático?
-10. Os commits de implementação serão feitos pela outra IA, uma tarefa por commit?
-12. O legado permanece no repositório privado, e a produção Vercel não muda sem aprovação?
-13. **Revisada na v1.2.** A v1.1 pedia aprovar "a convenção do atrator A e a verificação
-    com o atrator B". A medição independente mostrou que A e B são fases da mesma órbita
-    de período 2T (§4.7). A proposta vigente é: **A permanece referência oficial; B é uma
-    referência de fase deslocada de T, usada para verificar sensibilidade a deslocamento
-    de fase.** Requer aprovação explícita do mantenedor, porque muda o objeto da decisão
-    original. Não há aprovação tácita.
+1. v1 destination: is this repository the destination and communication channel?
+5. Is rebuild in v1 static?
+10. Will implementation commits be done by the other AI, one task per commit?
+12. Does the legacy remain in the private repository, and Vercel production does not change without approval?
+13. **Revised in v1.2.** v1.1 asked to approve "the A-attractor convention and the verification
+    with attractor B". Independent measurement showed that A and B are phases of the same orbit
+    period 2Q (§4.7). The current proposal is: **A remains official reference; B is a
+    T-shifted phase reference, used to check shift sensitivity
+    phase.** Requires explicit approval from the maintainer, because it changes the object of the decision
+    original. There is no tacit approval.
 
-    Redação ajustada após a contrarrevisão: a versão anterior deste item dizia "não existe
-    segundo atrator", o que é mais forte do que a evidência permite. O que está demonstrado
-    é que **A e B não são atratores distintos** — são fases da mesma órbita. Se existam
-    outros atratores no espaço de estados é questão aberta (§4.9). A hipótese de trabalho é
-    uma única órbita; a afirmação de unicidade global não é feita.
+    Wording adjusted after counter-revision: the previous version of this item said "there is no
+    second attractor", which is stronger than the evidence allows. What is demonstrated
+    is that **A and B are not distinct attractors** — they are phases of the same orbit. If there are
+    other attractors in the state space is an open question (§4.9). The working hypothesis is
+    a single orbit; the claim of global uniqueness is not made.
 
-    > **APROVADA PELO MANTENEDOR em 13/12/2026.** Palavras do mantenedor: *"A e B são duas
-    > fases da mesma órbita periódica nominal."*
+    > **APPROVED BY THE MAINTAINER on 12/13/2026.** Maintainer's words: *"A and B are two
+    > phases of the same nominal periodic orbit."*
     >
-    > Consequências normativas, em vigor a partir desta aprovação:
+    > Normative consequences, effective as of this approval:
     >
-    > 1. **A é a referência oficial** de todos os experimentos (§4.7, §13.2, §13.7).
-    > 2. **B é referência de fase**, deslocada de T = 100 UT, usada para verificar
-    >    sensibilidade ao deslocamento de fase. **B não é um segundo atrator** e não pode ser
-    >    apresentado como tal em nenhum texto, figura, painel ou apresentação.
-    > 3. **Não se afirma unicidade global** do atrator. A aprovação recai sobre a relação
-    >    entre A e B, **não** sobre a inexistência de outros regimes. A questão permanece
-    >    aberta (§4.9).
-    > 4. **Não se afirma bifurcação de duplicação de período** sem estudo paramétrico e
-    >    análise de estabilidade. Identificar período 2T não é demonstrar bifurcação
-    >    (§12).
-    > 5. Esta aprovação **não** aprova a §13 deste documento. A §13 é a especificação de H1
-    >    e tem estatuto próprio: **proposta, pendente** (ver nota de desambiguação ao final
-    >    desta seção).
+    > 1. **A is the official reference** for all experiments (§4.7, §13.2, §13.7).
+    > 2. **B is phase reference**, offset from T = 100 UT, used to check
+    > sensitivity to phase shift. **B is not a second attractor** and cannot be
+    > presented as such in any text, figure, panel or presentation.
+    > 3. **Global uniqueness** of the attractor is not asserted. Approval falls on the relationship
+    > between A and B, **not** about the non-existence of other regimes. The question remains
+    > open (§4.9).
+    > 4. **No bifurcation of period doubling is stated** without parametric study and
+    > stability analysis. Identifying period 2T is not demonstrating bifurcation
+    > (§12).
+    > 5. This approval **does not** approve §13 of this document. §13 is the H1 specification
+    > and has its own status: **proposal, pending** (see disambiguation note at the end
+    > of this section).
     >
-    > **Sobre a palavra "nominal" na aprovação.** O mantenedor escreveu "órbita periódica
-    > **nominal**", e o qualificativo é normativo, não decorativo. A aprovação vale para os
-    > **parâmetros nominais** (τE = 10, τI = 20, wEE = wEI = wIE = 10, wII = 2, θE = 2,5,
-    > θI = 3, P0 = 1,5, A = 0,35, T = 100, b = 0). **Não** se estende às condições alteradas
-    > C1, C2, C3, nem a outras regiões do espaço de parâmetros. Nessas condições a existência,
-    > o período e a estrutura de fases devem ser verificados à parte, e o resultado não pode
-    > ser inferido do nominal. Isso está de acordo com §6.7 (a precisão nominal não caracteriza
-    > as condições alteradas) e é mais conservador do que a redação da §4.7, que não trazia o
-    > qualificativo. Onde as duas divergirem, vale esta: **nominal**.
+    > **About the word "nominal" in the approval.** The maintainer wrote "periodic orbit
+    > **nominal**", and the qualifier is normative, not decorative. Approval applies to
+    > **nominal parameters** (τE = 10, τI = 20, wEE = wEI = wIE = 10, wII = 2, θE = 2.5,
+    > θI = 3, P0 = 1.5, A = 0.35, T = 100, b = 0). **No** extends to changed conditions
+    > C1, C2, C3, nor to other regions of the parameter space. Under these conditions, the existence
+    > the period and phase structure must be checked separately, and the result cannot
+    > be inferred from the nominal. This is in accordance with §6.7 (nominal accuracy does not characterize
+    > the changed conditions) and is more conservative than the wording of §4.7, which did not contain the
+    > qualifier. Where the two diverge, this applies: **nominal**.
     >
-    > O registro acima foi redigido pela auditoria a partir de instrução direta do
-    > mantenedor. Nenhuma IA aprovou em nome dele; a aprovação é dele e está transcrita.
+    > The above record was written by the audit based on direct instruction from the
+    > maintainer. No AI approved on his behalf; the approval is his and is transcribed.
 
-14. **Critério de "fase indefinida" (novo, pendente).** O limiar de 10% herdado da v1.1
-    não tem fundamentação derivada e, aplicado a 1/(2T), declararia a fase indefinida até
-    na referência nominal (1,32% da potência AC). Duas alternativas estão em avaliação:
-    (a) substituir o limiar por critério baseado no erro padrão da estimativa do coeficiente
-    (amplitude do harmônico contra amplitude dividida por sqrt(N) da janela);
-    (b) manter um limiar, mas calculá-lo sobre a componente de maior amplitude disponível,
-    não sobre a fundamental.
-    O REVIEW-03 (13/12/2026) deu **aprovação parcial** a uma terceira formulação, que
-    combina (a) e (c) e está redigida em **6.6a**: distingue fase matematicamente indefinida
-    (Z_f = 0), estatisticamente **não resolvida** (a região de confiança de raio
-    r_α ≈ 3,462σ/√N contém a origem) e estatisticamente **resolvida**.
-    **Nenhuma das formulações está formalmente aprovada.** Aprovação técnica no parecer
-    **não é** aprovação formal do mantenedor.
-    Enquanto não houver decisão formal, o sistema **reporta todos os componentes do vetor de
-    descritores** (§6.6) sem classificar a fase, e **não aplica** o limiar de 10%.
+14. **"Undefined phase" criterion (new, pending).** The 10% threshold inherited from v1.1
+    has no derived basis and, applied to 1/(2T), would declare the phase indefinite until
+    at the nominal reference (1.32% of AC power). Two alternatives are being evaluated:
+    (a) replace the threshold with criteria based on the standard error of the coefficient estimate
+    (harmonic amplitude versus amplitude divided by sqrt(N) of the window);
+    (b) maintain a threshold, but calculate it on the largest amplitude component available,
+    not about the fundamental.
+    REVIEW-03 (13/12/2026) gave **partial approval** to a third formulation, which
+    combines (a) and (c) and is written in **6.6a**: distinguishes mathematically indefinite phase
+    (Z_f = 0), statistically **unresolved** (the radius confidence region
+    r_α ≈ 3.462σ/√N contains the origin) and statistically **resolved**.
+    **None of the formulations is formally approved.** Technical approval in the opinion
+    **not** formal approval from the maintainer.
+    As long as there is no formal decision, the system **reports all components of the
+    descriptors** (§6.6) without classifying the phase, and **does not apply** the 10% threshold.
 
-15. **Precisão numérica e integrador de referência (registrado no REVIEW-02; formalizado
-    como item próprio no REVIEW-05).** Esta decisão já estava **em vigor** dentro de §4.1 e
-    §6.7 desde 13/12/2026, mas nunca havia sido registrada como item nesta seção — falha de
-    rastreabilidade que este item corrige. Conteúdo:
+15. **Numerical precision and reference integrator (registered in REVIEW-02; formalized
+    as its own item in REVIEW-05).** This decision was already **in force** within §4.1 and
+    §6.7 since 12/13/2026, but had never been recorded as an item in this section — failure to
+    traceability that this item fixes. Content:
 
-    - **métricas científicas de trajetória** (posição, RMS, efeito de mecanismo, resíduo):
-      RK4, h = 0,01 UT, verificação independente em h = 0,005;
-    - **métricas de fase e harmônicos:** RK4 h = 0,01 **ou** ponto médio com extrapolação de
-      Richardson a partir de h = 0,2 e h = 0,1 (§6.7 preservado, ver REVIEW-04 item 2);
-    - **visualização e exploração preliminar:** ponto médio, h = 0,2 UT;
-    - **custo corrigido:** de h = 0,2 para h = 0,01 são ~40× mais avaliações de derivada
-      (2 por passo no ponto médio, 4 no RK4), **não** 20×;
-    - **ordenação de resíduos:** para dois resíduos R₁ < R₂ com erro numérico limitado por ε
-      cada, a ordenação só está garantida se R₂ − R₁ > 2ε;
-    - o catálogo de H1 deve ser **pré-computado**, evitando reintegração por realização de
-      ruído.
+    - **scientific trajectory metrics** (position, RMS, mechanism effect, residual):
+      RK4, h = 0.01 UT, independent verification at h = 0.005;
+    - **phase and harmonic metrics:** RK4 h = 0.01 **or** midpoint with extrapolation of
+      Richardson from h = 0.2 and h = 0.1 (§6.7 preserved, see REVIEW-04 item 2);
+    - **visualization and preliminary exploration:** midpoint, h = 0.2 UT;
+    - **corrected cost:** from h = 0.2 to h = 0.01 are ~40× more derivative evaluations
+      (2 per step at midpoint, 4 at RK4), **no** 20×;
+    - **ordering of residuals:** for two residuals R₁ < R₂ with numerical error limited by ε
+      each, the ordering is only guaranteed if R₂ − R₁ > 2ε;
+    - the H1 catalog must be **pre-computed**, avoiding reintegration due to
+      noise.
 
-    Status: **em vigor**. É a base de H1-A, que compara candidatos por resíduo.
+    Status: **in effect**. It is the basis of H1-A, which compares candidates by residual.
 
-17. **Estatuto deste documento e local da especificação de H1 (decidido pelo mantenedor).**
-    Fica estabelecido: (a) o `SPEC.md` é o único documento normativo; material de contexto,
-    histórico intelectual e visão de longo prazo não altera especificação e não obriga
-    implementação; (b) a especificação de H1 vive no próprio `SPEC.md`, em seção própria a
-    ser criada (proposta: §13), **antes** de qualquer código de identificação; (c) nenhuma
-    tarefa de H1 começa enquanto essa seção não existir e não for aprovada.
+17. **Status of this document and location of H1 specification (decided by maintainer).**
+    It is established: (a)`SPEC.md` is the only normative document; context material,
+    intellectual history and long-term vision do not alter the specification and do not oblige
+    implementation; (b) the H1 specification lives in `SPEC.md` itself, in its own section
+    be created (proposal: §13), **before** any identification code; (c) none
+    H1 task begins as long as this section does not exist and is not approved.
 
-18. **Desambiguação do número "13" (registro).** O número 13 designa **duas coisas
-    distintas** neste documento, e a confusão entre elas seria grave:
+18. **Disambiguation of the number "13" (record).** The number 13 designates **two things
+    distinct** in this document, and the confusion between them would be serious:
 
-    | designação | o que é | estado |
+    | designation | what is | status |
     |---|---|---|
-    | **decisão 13** (§11) | A e B são fases da mesma órbita periódica nominal | **APROVADA** em 13/12/2026 |
-    | **§13 do SPEC** | especificação normativa de H1 (identificação mecanística) | **proposta, pendente** |
+    | **decision 13** (§11) | A and B are phases of the same nominal periodic orbit | **APPROVED** on 12/13/2026 |
+    | **§13 of SPEC** | normative specification of H1 (mechanistic identification) | **proposal, pending** |
 
-    A aprovação da decisão 13 **não** aprova a §13. A §13 continua regida pela decisão 17:
-    nenhuma implementação de H1 começa antes de ela ser aprovada. Quando o mantenedor disser
-    "aprovo a 13", será preciso desambiguar qual das duas — e este item existe para que a
-    pergunta seja feita antes, não depois.
+    Approval of decision 13 **does not** approve §13. §13 continues to be governed by decision 17:
+    no implementation of H1 begins until it is approved. When the maintainer says
+    "I approve of 13", it will be necessary to disambiguate which of the two — and this item exists so that the
+    question be asked before, not after.
 
-## 12. Registro de observações
+## 12. Recording observations
 
-[v1.1: "Varredura 6 × 6: 36 condições iniciais convergidas; dois atratores periódicos de
-período T. De (0; 0), a convergência ocorre por volta de t ≈ 1600.
-Erro ponto médio contra RK4 em t = 3000: 5,1 × 10⁻⁵."]
+[v1.1: "6×6 scan: 36 initial conditions converged; two periodic attractors of
+period T. From (0; 0), convergence occurs around t ≈ 1600.
+Midpoint error against RK4 at t = 3000: 5.1 × 10⁻⁵."]
 
-Redação vigente (v1.2):
+Current wording (v1.2):
 
-- Varredura 6 × 6: 36 condições iniciais convergidas para **uma** órbita-limite de período
-  200 UT; as contagens 20 e 16 correspondem a duas fases dessa órbita (§4.7).
-  **Não se afirma unicidade global:** 236 condições testadas (36 da grade + 200
-  quase-aleatórias) não mapeiam o espaço de estados. A afirmação correta é "A e B não são
-  atratores distintos", e não "existe um único atrator".
-- De (0; 0), a convergência ocorre por volta de t ≈ 1600.
-- Erro ponto médio contra RK4 no aquecimento em t = 3000: **3,68 × 10⁻⁵**; a distância
-  RK4(3000) − RK4(4000) é 5,12 × 10⁻⁵ (§7.3).
-- Amostragem adicional de 200 condições quase-aleatórias em [0,1]²: nenhum outro regime
-  encontrado, dentro da tolerância de 2 × 10⁻³ (AUDIT-01 §A-1).
-- Escala de tempo da órbita: 2T = 200 UT. O primeiro harmônico de E na janela tem
-  amplitude 0,104 em 1/T e 0,051 em 1/(2T) — a sub-harmônica **não** é desprezível.
+- 6 × 6 scan: 36 initial conditions converged for **one** period-limit orbit
+  200 UT; counts 20 and 16 correspond to two phases of this orbit (§4.7).
+  **Global uniqueness is not claimed:** 236 conditions tested (36 from the grid + 200
+  quasi-random) do not map the state space. The correct statement is "A and B are not
+  distinct attractors", not "there is a single attractor".
+- From (0; 0), convergence occurs around t ≈ 1600.
+- Midpoint error against RK4 when warm-up at t = 3000: **3.68 × 10⁻⁵**; at a distance
+  RK4(3000) − RK4(4000) is 5.12 × 10⁻⁵ (§7.3).
+- Additional sampling of 200 quasi-random conditions at [0,1]²: no other regime
+  found, within the tolerance of 2 × 10⁻³ (AUDIT-01 §A-1).
+- Orbit time scale: 2T = 200 UT. The first harmonic of E in the window has
+  amplitude 0.104 in 1/T and 0.051 in 1/(2T) — the subharmonic is **not** negligible.
 
-Estes são registros de observação, não aprovações de critério.
+These are observation records, not criterion approvals.
 
-## 13. Especificação de H1 — identificação mecanística por resíduos
+## 13. Specification of H1 — mechanistic identification by residuals
 
-Status: **APROVADA PELO MANTENEDOR em 13/12/2026**, na versão revisada após o REVIEW-04
-(commit `e9964e4`). A autorização de implementação foi concedida na mesma decisão, o que
-satisfaz a condição (c) da decisão 17. Registro completo em 13.12.
+Status: **APPROVED BY THE MAINTAINER on 12/13/2026**, in the revised version after REVIEW-04
+(commit `e9964e4`). Implementation authorization was granted in the same decision, which
+satisfies condition (c) of decision 17. Full record at 13.12.
 
-Histórico de revisão desta seção: Bloco C do REVIEW-02 (13.1–13.11), endurecida pelo
-REVIEW-03 (13.6 executável) e pelo REVIEW-04 (13.6 reescrita; 13.9.1 e 13.9.2 separados;
-13.7 com regra de decisão para B). A versão aprovada é a de `e9964e4`.
+Revision history for this section: Block C of REVIEW-02 (13.1–13.11), hardened by
+REVIEW-03 (13.6 executable) and REVIEW-04 (13.6 rewrite; 13.9.1 and 13.9.2 separate;
+13.7 with decision rule for B). The approved version is `e9964e4`.
 
-### 13.1 Natureza do experimento e sua limitação mais séria
+### 13.1 Nature of the experiment and its most serious limitation
 
-O gerador dos dados e o modelo usado pelo identificador são **o mesmo**. Isso é o que a
-literatura chama de *inverse crime*. É aceitável como primeiro experimento controlado,
-mas apenas sob declaração explícita, e apenas na etapa H1-A.
+The data generator and the model used by the identifier are **the same**. This is what the
+literature calls it *inverse crime*. It is acceptable as a first controlled experiment,
+but only under explicit declaration, and only at step H1-A.
 
-Conclusão científica admissível, no máximo:
+Maximum admissible scientific conclusion:
 
-> "Nas condições sintéticas investigadas, com um modelo Wilson–Cowan simplificado, um
-> catálogo definido a priori e observações parciais sob ruído gaussiano, avaliou-se a
-> capacidade de discriminar classes mecanísticas e de reconhecer ambiguidade."
+> "Under the synthetic conditions investigated, with a simplified Wilson–Cowan model, a
+> a priori defined catalog and partial observations under Gaussian noise, the
+> ability to discriminate mechanistic classes and recognize ambiguity."
 
-É vedado afirmar: identificação de neurônios humanos, descoberta de mecanismos
-neurológicos reais, solução geral do problema inverso, validação clínica, ou superioridade
-neuro-simbólica sem comparação correspondente.
+It is prohibited to state: identification of human neurons, discovery of mechanisms
+real neurological findings, general solution of the inverse problem, clinical validation, or superiority
+neuro-symbolic without corresponding comparison.
 
-### 13.2 Observação
+### 13.2 Observation
 
-y_n = E(t_n) + ε_n,  ε_n ~ N(0, σ²), amostras independentes.
+y_n = E(t_n) + ε_n, ε_n ~ N(0, σ²), independent samples.
 
-σ = ρ · S_ref, com S_ref = √[(1/N)ΣE_ref,n²] calculado na **referência nominal A**,
-fixa, pública, independente do mecanismo verdadeiro.
+σ = ρ · S_ref, with S_ref = √[(1/N)ΣE_ref,n²] calculated at **nominal reference A**,
+fixed, public, independent of the true mechanism.
 
-Níveis: ρ ∈ {0 · 0,01 · 0,025 · 0,05 · 0,10 · 0,20}, rotulados R0–R5.
+Levels: ρ ∈ {0 · 0.01 · 0.025 · 0.05 · 0.10 · 0.20}, labeled R0–R5.
 
-Estes são níveis **sintéticos experimentais**. Não representam níveis fisiológicos de
-ruído e não podem ser apresentados como tal.
+These are **experimental synthetic** levels. They do not represent physiological levels of
+noise and cannot be presented as such.
 
-A população I permanece oculta ao identificador. Não se recorta y para [0,1]: o recorte
-altera a distribuição do ruído e introduz viés. Estado simulado e observação ruidosa são
-contratos distintos.
+Population I remains hidden from the identifier. You don't cut y to [0,1]: the cut
+changes the distribution of noise and introduces bias. Simulated state and noisy observation are
+separate contracts.
 
-### 13.3 Gerador pseudoaleatório
+### 13.3 Pseudo-random generator
 
-PCG32, implementação versionada, ou alternativa equivalente declarada. Registrar:
-algoritmo, versão, semente principal, identificador de fluxo, derivação de sementes,
-transformação uniforme→gaussiana, ordem de consumo, commit.
+PCG32, versioned implementation, or declared equivalent alternative. Register:
+algorithm, version, top seed, stream identifier, seed derivation,
+uniform→Gaussian transformation, consumption order, commit.
 
-Proibido depender de `Math.random()`. Sementes de calibração e de teste devem ser
-disjuntas, e a partição não pode permitir inferir o rótulo pela semente.
+It is forbidden to depend on `Math.random()`. Calibration and test seeds must be
+disjoint, and the partition cannot allow inferring the label from the seed.
 
-Testes exigidos: reprodutibilidade bit a bit com mesma semente; disjunção de sementes;
-independência da ordem de execução; sanidade de média e variância.
+Required tests: bit-by-bit reproducibility with the same seed; seed disjunction;
+independence of the execution order; mean and variance sanity.
 
-### 13.4 Resíduo e catálogo
+### 13.4 Residue and catalog
 
-R_j = √[(1/N)Σ(y_n − Ê_j,n)²] / S_ref, janela [200,400), N = 1000.
+R_j = √[(1/N)Σ(y_n − Ê_j,n)²] / S_ref, window [200,400), N = 1000.
 
-Sob ruído gaussiano independente de variância comum, minimizar R_j tem a mesma ordenação
-que maximizar a verossimilhança. A distância **não** é probabilidade e não pode ser
-apresentada como tal.
+Under common variance independent Gaussian noise, minimizing R_j has the same ordering
+to maximize likelihood. Distance is **not** probability and cannot be
+presented as such.
 
-Catálogo: C0 com 1 candidato (k=0); C1, C2 e C3 com 4 intensidades cada; total **13
-candidatos**. R_c = min_k R_c,k.
+Catalog: C0 with 1 candidate (k=0); C1, C2 and C3 with 4 intensities each; total **13
+candidates**. R_c = min_k R_c,k.
 
-**Assimetria registrada:** classes com 4 candidatos têm vantagem de ajuste sobre C0 por
-construção. Isso deve aparecer na calibração e na matriz de confusão, e não ser
-compensado por escolha posterior de limiar.
+**Recorded asymmetry:** classes with 4 candidates have an adjustment advantage over C0 by
+construction. This should show up in the calibration and confusion matrix, and not be
+compensated by later threshold choice.
 
-O identificador não recebe a intensidade verdadeira nem o mecanismo verdadeiro.
+The identifier does not receive the true intensity nor the true mechanism.
 
-### 13.5 Decisão: três estados, dois limiares
+### 13.5 Decision: three states, two thresholds
 
-R_(1) = menor resíduo entre classes; R_(2) = menor resíduo de uma **classe diferente**
-da vencedora. Duas intensidades da mesma classe **não** são mecanismos concorrentes.
+R_(1) = smallest residual between classes; R_(2) = smallest residual of a **different class**
+of the winner. Two intensities of the same class are **not** competing mechanisms.
 
-- se R_(1) > τ_fit → **NO_COMPATIBLE_MODEL**;
-- se R_(2) − R_(1) ≤ τ_margin → **AMBIGUOUS**;
-- caso contrário → **IDENTIFIED**.
+- if R_(1) > τ_fit → **NO_COMPATIBLE_MODEL**;
+- if R_(2) − R_(1) ≤ τ_margin → **AMBIGUOUS**;
+- otherwise → **IDENTIFIED**.
 
-`NO_COMPATIBLE_MODEL` **não** prova a existência de um mecanismo desconhecido. Um ajuste
-ruim pode vir de ruído excessivo, intensidade fora da grade, estado inicial incorreto,
-erro numérico, alterações simultâneas ou discrepância de modelo. Afirmar "mecanismo
-desconhecido" exige descartar essas alternativas.
+`NO_COMPATIBLE_MODEL`**does not** prove the existence of an unknown mechanism. An adjustment
+bad can come from excessive noise, off-grid intensity, incorrect initial state,
+numerical error, simultaneous changes or model discrepancy. Assert "mechanism
+unknown" requires discarding these alternatives.
 
-### 13.6 Calibração seletiva — executável (reescrita no REVIEW-04)
+### 13.6 Selective calibration — executable (rewritten in REVIEW-04)
 
-Cobertura C = N_aceitos/N_total; risco seletivo R = N_erros_aceitos/N_aceitos.
-Se N_aceitos = 0, R é **indefinido** — não zero.
+Coverage C = N_accepted/N_total; selective risk R = N_accepted_errors/N_accepted.
+If N_accepted = 0, R is **undefined** — not zero.
 
-#### 13.6.1 Três conjuntos com papéis distintos e não intercambiáveis
+#### 13.6.1 Three sets with distinct and non-interchangeable roles
 
-| conjunto | n por estrato (candidato × nível) | papel | pode reabrir a busca? |
+| set | n per stratum (candidate × level) | paper | Can you reopen the search? |
 |---|---|---|---|
-| desenvolvimento | 100 | **escolhe** um único par (τ_fit, τ_margin) entre os 255 | — |
-| calibração | 200 | **verifica** apenas o par escolhido | não |
-| teste final | 500 | **certifica** apenas o par escolhido | não |
+| development | 100 | **choose** a single pair (τ_fit, τ_margin) among the 255 | — |
+| calibration | 200 | **checks** only the chosen pair | no |
+| final test | 500 | **certifies** only the chosen pair | no |
 
-Sementes disjuntas entre os três (13.3). O par escolhido é **um só** para todos os estratos.
+Disjoint seeds between the three (13.3). The chosen pair is **one** for all strata.
 
-**A falha de qualquer etapa é registrada, não reparada.** Se a calibração ou o teste não
-confirmarem a meta, o resultado é "meta não demonstrada" e o relatório publica as contagens.
-É proibido reabrir a busca, mudar a grade, escolher outro par, ou recalibrar depois de ver o
-teste. Qualquer uma dessas invalida a certificação.
+**Failure of any step is recorded, not repaired.** If calibration or testing fails
+confirm the target, the result is "target not demonstrated" and the report publishes the counts.
+It is prohibited to reopen the search, change the grid, choose another pair, or recalibrate after seeing the
+test. Either of these invalidates the certification.
 
-#### 13.6.2 A busca em desenvolvimento é heurística, não inferência
+#### 13.6.2 Developing search is heuristic, not inference
 
-A grade é fixa antes de qualquer execução: T_fit = {0,00; 0,01; …; 0,50} (51 valores),
-T_margin = {0,00; 0,0025; 0,005; 0,010; 0,020} (5 valores), total **255 pares**.
+The grid is fixed before any execution: T_fit = {0.00; 0.01; …; 0.50} (51 values),
+T_margin = {0.00; 0.0025; 0.005; 0.010; 0.020} (5 values), total **255 pairs**.
 
-**Critério de escolha, fixado antes:** maximizar a pontuação heurística
-J = (cobertura pontual) − (risco seletivo pontual), sujeita a risco pontual ≤ 5%.
+**Choice criterion, fixed before:** maximize the heuristic score
+J = (point coverage) − (point selective risk), subject to point risk ≤ 5%.
 
-**Desempate, fixado antes:** primeiro o maior τ_margin; persistindo, o menor τ_fit.
-O maior τ_margin desempata a favor de **mais abstenção**, que é a direção conservadora para a
-tese do projeto.
+**Tiebreaker, fixed before:** highest τ_margin first; persisting, the smallest τ_fit.
+The larger τ_margin breaks the tie in favor of **more abstention**, which is the conservative direction for
+project thesis.
 
-**Os limites calculados durante a busca são pontuações heurísticas e não têm garantia
-pós-seleção.** O máximo de 255 limites inferiores **não** é um limite inferior válido para o
-par selecionado: é enviesado para cima pela própria busca. Por isso a inferência não é feita
-em desenvolvimento — é feita em calibração (13.6.4) e em teste (13.6.5), onde se avalia
-**um único par**, sobre dados que não participaram da escolha.
+**Thresholds calculated during the search are heuristic scores and are not guaranteed
+post-selection.** The maximum of 255 lower bounds is **not** a valid lower bound for the
+selected pair: is biased upwards by the search itself. Therefore the inference is not made
+in development — is carried out in calibration (13.6.4) and in testing (13.6.5), where the
+**a single pair**, on data that did not participate in the choice.
 
-Otimismo de seleção **existe e não é eliminado**: 255 tentativas sobre o mesmo conjunto
-sobreajustam. O que o desenho faz é **impedi-lo de contaminar a certificação**, isolando-o em
-desenvolvimento.
+Selection optimism **exists and is not eliminated**: 255 attempts on the same set
+overfit. What the design does is **prevent it from contaminating the certification**, isolating it in
+development.
 
-#### 13.6.3 População-alvo, estratos e pesos
+#### 13.6.3 Target population, strata and weights
 
-População-alvo: o desempenho do procedimento congelado sobre as realizações sintéticas dos
-**estratos** (candidato verdadeiro j ∈ 13 × nível de ruído n ∈ {R1, …, R5}), ou seja
-**65 estratos**, com pesos w_jn declarados.
+Target population: the performance of the frozen procedure on the synthetic realizations of the
+**strata** (true candidate j ∈ 13 × noise level n ∈ {R1, …, R5}), i.e.
+**65 strata**, with weights w_jn declared.
 
-**Peso proposto: igual por estrato**, w_jn = 1/65. Consequência explícita, que não pode ser
-omitida do relatório: isso dá **pesos diferentes às quatro classes**, porque C0 tem 1
-candidato (5 estratos) e C1, C2, C3 têm 4 cada (20 estratos cada). C0 pesa 1/13 e cada classe
-maior pesa 4/13. **Isso é uma escolha: equalizar a dificuldade média por mecanismo em vez de
-por classe.** Se o objetivo fosse igualar as classes, w teria de ser outra, e o SPEC deve
-dizer qual — não deixar implícito.
+**Proposed weight: equal per stratum**, w_jn = 1/65. Explicit consequence, which cannot be
+omitted from the report: this gives **different weights to the four classes**, because C0 has 1
+candidate (5 strata) and C1, C2, C3 have 4 each (20 strata each). C0 weighs 1/13 and each class
+largest weighs 4/13. **This is a choice: equalize average difficulty per mechanism rather than
+per class.** If the objective were to equalize the classes, w would have to be different, and the SPEC must
+say which one — don’t leave it implicit.
 
-**Independência.** As mesmas trajetórias são reutilizadas. Isso **não** destrói a
-independência condicional: dados os trajetórias e os pesos, ruídos independentes geram
-observações condicionalmente independentes. O que as cotas estratificadas **não** autorizam é
-tratar a contagem agregada como se houvesse uma única probabilidade comum — as taxas variam
-por estrato, e é por estrato que a inferência deve ser feita.
+**Independence.** The same trajectories are reused. This **doesn't** destroy the
+conditional independence: given the trajectories and weights, independent noises generate
+conditionally independent observations. What stratified quotas **do not** authorize is
+treat the aggregate count as if there were a single common probability — rates vary
+by stratum, and it is by stratum that the inference must be made.
 
-#### 13.6.4 Inferência por estrato, com Bonferroni
+#### 13.6.4 Inference by stratum, with Bonferroni
 
-Para o par **único** escolhido em 13.6.2, e para cada estrato j, sobre **todas** as
-realizações do estrato (calibração: 200; teste: 500):
+For the **single** pair chosen in 13.6.2, and for each stratum j, over **all**
+stratum realizations (calibration: 200; test: 500):
 
-- a_j = número de aceitos no estrato j; **L(a_j)** = limite binomial unilateral **inferior**
-  de P(aceito) no estrato, ao nível α/130;
-- e_j = número de aceitos **e errados** no estrato j; **U(e_j)** = limite binomial unilateral
-  **superior** de P(aceito e errado) no estrato, ao mesmo nível α/130.
+- a_j = number of accepted observations in stratum j; **L(a_j)** = one-sided binomial limit **lower**
+  of P(accepted) in the stratum, at level α/130;
+- e_j = number of accepted **and wrong** in stratum j; **U(e_j)** = one-sided binomial limit
+  **higher** of P(accepted and wrong) in the stratum, at the same level α/130.
 
-O fator **130 = 2 limites × 65 estratos** é a correção de Bonferroni declarada para os dois
-lados. Com α = 0,05, cada limite é calculado a α/130 = 3,846 × 10⁻⁴.
+The factor **130 = 2 limits × 65 strata** is the declared Bonferroni correction for both
+sides. With α = 0.05, each limit is calculated at α/130 = 3.846 × 10⁻⁴.
 
-**Critério de certificação da meta** (as duas condições têm de valer):
+**Goal certification criteria** (both conditions must be valid):
 
-1. L_barra = Σ_j w_jn · L(a_j) > 0 — cobertura demonstrada;
-2. [Σ_j w_jn · U(e_j)] / L_barra ≤ 5% — risco seletivo dentro da meta **com** cobertura.
+1. L_barra = Σ_j w_jn · L(a_j) > 0 — demonstrated coverage;
+2. [Σ_j w_jn · U(e_j)] / L_barra ≤ 5% — selective risk within the target **with** coverage.
 
-Se qualquer condição falhar: **"meta não demonstrada"**, com as contagens publicadas.
+If any condition fails: **"goal not demonstrated"**, with published counts.
 
-**Conservadorismo declarado:** Bonferroni é conservador por construção; os intervalos
-simultâneos são mais largos que os individuais, de modo que o critério tem probabilidade de
-falsa certificação ≤ α, ao custo de potência. **Não** é um procedimento ótimo nem um controle
-de taxa de falsas descobertas: é uma garantia simples, verificável e conservadora. Dizê-la
-mais forte do que isso seria falso.
+**Declared conservatism:** Bonferroni produces simultaneous intervals wider than the
+individual intervals. The probability of false certification is at most α, at the cost
+of statistical power. This is a simple, verifiable, conservative guarantee. Claims of
+optimality or false discovery rate control require a different justification.
 
-**O exemplo do "mínimo de 59" fica restrito às suas hipóteses originais** — zero erros, uma
-única probabilidade comum, procedimento congelado. Com estratificação e Bonferroni ele **não
-se aplica** e não pode ser citado.
+**The "minimum of 59" example is restricted to its original assumptions** — zero errors,
+a single common probability, and a frozen procedure. It does not apply to certification
+with stratification and Bonferroni.
 
-#### 13.6.5 Congelamento e o que foi retirado
+#### 13.6.5 Freezing and what was removed
 
-Antes do teste final, registrar em artefato versionado: os 255 pares, as métricas de cada um
-em desenvolvimento, o par escolhido, o critério de desempate usado e as sementes.
+Before the final test, record in the versioned artifact: the 255 pairs, the metrics for each one
+in development, the chosen pair, the tiebreaker used and the seeds.
 
-**Retirado neste parecer:** o intervalo de confiança da diferença "calibração − teste". Ele
-exigiria método para diferença de proporções **estratificadas com Bonferroni**, e esse método
-não está definido neste documento. Enquanto não estiver, a diferença pode ser **publicada**
-como descrição (contagens lado a lado) mas **não** com intervalo de confiança, e nenhuma
-conclusão inferencial pode depender dela.
+**Removed from this opinion:** the confidence interval for the "calibration − test" difference. He
+would require a method for difference in proportions **stratified with Bonferroni**, and this method
+is not defined in this document. Until then, the difference can be **published**
+as description (side-by-side counts) but **not** with confidence interval, and none
+inferential conclusion may depend on it.
 
-#### 13.6.6 R0: fora da calibração
+#### 13.6.6 R0: out of calibration
 
-R0 (ρ = 0) **não entra** na busca, na calibração nem na certificação de R1–R5
-(REVIEW-04, item 5). Motivo: σ = 0 não é um nível de ruído — é o limite degenerado. Ele não
-tem probabilidade de aceite no sentido dos outros níveis, e misturá-lo aos estratos tornaria
-a média ponderada uma combinação de grandezas diferentes.
+R0 (ρ = 0) **does not enter** the search, calibration or certification of R1–R5
+(REVIEW-04, item 5). Reason: σ = 0 is not a noise level — it is the degenerate limit. He doesn't
+is likely to be accepted towards the other levels, and mixing it with the strata would make
+the weighted average is a combination of different quantities.
 
-R0 permanece como **controle determinístico**: as 13 execuções, uma por candidato, com
-expectativa declarada —
+R0 remains as **deterministic control**: the 13 executions, one per candidate, with
+stated expectation —
 
-- para candidatos **separáveis** na janela, o procedimento deve **recuperar** a verdade;
-- em **empates legítimos** (dois candidatos com o mesmo resíduo dentro da tolerância), a
-  abstenção é a resposta **correta**, não falha.
+- for **separable** candidates in the window, the procedure must **recover** the truth;
+- in **legitimate ties** (two candidates with the same residual within tolerance), the
+  abstention is the **correct** answer, it does not fail.
 
-Em R0, **Z = 0 é matematicamente indefinido** (6.6a caso 1). Para coeficientes pequenos mas
-não nulos, não se usa o critério de r_α (que colapsa em σ = 0): usa-se **refinamento
-numérico** — reduzir h até que o coeficiente estabilize dentro da tolerância de 6.7, e
-reportar o valor estabilizado, não o primeiro.
+In R0, **Z = 0 is mathematically undefined** (6.6a case 1). For small coefficients but
+not null, the r_α criterion is not used (which collapses at σ = 0): **refinement is used
+numeric** — reduce h until the coefficient stabilizes within the tolerance of 6.7, and
+report the stabilized value, not the first.
 
-### 13.7 Partição: três dimensões, não uma
+### 13.7 Partition: three dimensions, not one
 
-As 236 condições iniciais **não** são 236 sistemas independentes: elas convergem para a
-mesma órbita (§4.7). Separá-las aleatoriamente em treino e teste produz
-**pseudorreplicação**. A partição distingue:
+The 236 initial conditions are **not** 236 independent systems: they converge to the
+same orbit (§4.7). Separating them randomly into training and testing produces
+**pseudoreplication**. The partition distinguishes:
 
-1. **condições iniciais** — robustez dinâmica;
-2. **mecanismos e intensidades** — discriminação;
-3. **realizações de ruído** — incerteza estatística condicional.
+1. **initial conditions** — dynamic robustness;
+2. **mechanisms and intensities** — discrimination;
+3. **realizations of noise** — conditional statistical uncertainty.
 
-Referência A para desenvolvimento e calibração. Referência B para avaliação separada da
-sensibilidade à fase (REVIEW-04, item 7):
+Reference A for development and calibration. Reference B for separate assessment of
+phase sensitivity (REVIEW-04, item 7):
 
-- **catálogo em B com fase conhecida:** as trajetórias do catálogo são geradas a partir de B,
-  e a fase é **conhecida** — o identificador sabe que a referência é B. Gerar em B com
-  catálogo A é outra coisa, e pertence a **H1-P3**, fora do escopo imediato;
-- **limiares congelados de A:** nenhum limiar é recalculado em B;
-- **a mesma regra inferencial de 13.6.4 se aplica a B, separadamente** — os 65 estratos, os
-  pesos 1/65, o Bonferroni α/130 e o critério de duas condições. B não herda o resultado de
-  A: é avaliado por conta própria;
-- **sem certificação em B, a alegação fica restrita a A.** Se a certificação de 13.6.4 falhar
-  em B, o relatório **não** pode dizer que o procedimento é insensível à fase. Deve dizer que
-  a alegação se restringe a A e **publicar as contagens, a cobertura e o risco de B** como
-  descrição.
+- **catalog in B with known phase:** catalog trajectories are generated from B,
+  and the phase is **known** — the identifier knows that the reference is B. Generate at B with
+  catalog A is something else, and belongs to **H1-P3**, outside the immediate scope;
+- **frozen thresholds of A:** no threshold is recalculated in B;
+- **the same inferential rule as in 13.6.4 applies to B, separately** — the 65 strata, the
+  weights 1/65, the Bonferroni α/130 and the two-condition criterion. B does not inherit the result of
+  A: It is evaluated on its own;
+- **without certification in B, the claim is restricted to A.** If certification in 13.6.4 fails
+  in B, the report **cannot** say that the procedure is phase insensitive. It must say that
+  the claim is restricted to A and **publish B**'s counts, coverage and risk as
+  description.
 
-**Regra de decisão se B discordar de A** — escrita antes de rodar, como manda a norma do
-projeto, porque decidir depois de ver o número é escolher o resultado:
+**Decision rule if B disagrees with A** — written before running, as required by the rules of the
+project, because deciding after seeing the number is choosing the result:
 
-| situação | leitura correta |
+| situation | correct reading |
 |---|---|
-| B certifica | o procedimento é insensível à fase nos limites medidos — alegação sobre A **e** B |
-| B não certifica, A sim | a alegação se **restringe a A**. **Não é bug**, não invalida A, e **não** autoriza recalibrar em B |
-| B parece "melhor" que A | sem significado: B não foi usado na escolha de limiares, e uma diferença favorável não é evidência de robustez, é ruído |
+| B certifies | procedure is phase insensitive at measured limits — claim about A **and** B |
+| B does not certify, A does | the claim is **restricted to A**. **It is not a bug**, it does not invalidate A, and **it does not** authorize recalibration in B |
+| B looks "better" than A | meaningless: B was not used in choosing thresholds, and a favorable difference is not evidence of robustness, it is noise |
 
-Discordância entre A e B **é resultado**, e o resultado é uma restrição de escopo. O que
-invalidaria a calibração seria um erro de procedimento (semente repetida, limiar recalculado,
-busca reaberta) — e isso é auditável pelo artefato de congelamento de 13.6.5.
+Disagreement between A and B **is a result**, and the result is a scope restriction. What
+would invalidate the calibration would be a procedural error (repeated seed, recalculated threshold,
+search reopened) — and this is auditable by the freeze artifact of 13.6.5.
 
-Desenvolvimento 100 / calibração 200 / teste final 500 realizações por candidato e nível.
-Total em A: 13 × 5 × 800 = **52.000 observações**.
+Development 100 / calibration 200 / final test 500 realizations per candidate and level.
+Total in A: 13 × 5 × 800 = **52,000 observations**.
 
-**Ressalva obrigatória (decisão do mantenedor, 13/12/2026):** 52.000 realizações de ruído
-sobre as mesmas trajetórias medem incerteza estatística, **não generalização**. Nenhum
-relatório pode apresentar esse volume como evidência de generalização para outros
-mecanismos, outras condições iniciais ou outros modelos. Custo computacional medido:
-≈ 28 s com catálogo pré-computado (13.2 ms por simulação completa; 0,54 ms por
-realização de ruído). O fator limitante é o desenho, não o tempo de máquina.
+**Mandatory caveat (maintainer decision, 12/13/2026):** 52,000 noise realizations
+over the same trajectories measure statistical uncertainty, **not generalization**. None
+report can present this volume as evidence of generalizability to other
+mechanisms, other initial conditions or other models. Measured computational cost:
+≈ 28 s with precomputed catalog (13.2 ms per full simulation; 0.54 ms per
+making noise). The limiting factor is the design, not machine time.
 
-**Precisão sobre a independência (REVIEW-04, item 4).** A reutilização das trajetórias **não**
-é, por si, pseudorreplicação — dados a trajetória e o peso, ruídos independentes produzem
-observações condicionalmente independentes, e é isso que sustenta a inferência de 13.6.4. O
-que seria pseudorreplicação é tratar as 236 condições iniciais como 236 sistemas
-independentes: elas convergem para a mesma órbita (§4.7) e não acrescentam réplicas. A
-distinção importa e as duas coisas já foram confundidas neste projeto.
+**Accuracy over independence (REVIEW-04, item 4).** Reuse of trajectories **no**
+is, in itself, pseudoreplication — given the trajectory and weight, independent noises produce
+conditionally independent observations, and this is what supports the inference of 13.6.4. O
+which would be pseudoreplication is to treat the 236 initial conditions as 236 systems
+independent: they converge to the same orbit (§4.7) and do not add replicas. A
+distinction matters and the two things have already been confused in this project.
 
-A condição sem ruído (R0) é avaliada deterministicamente; repetições idênticas sem ruído
-não contam como evidência independente.
+The noise-free condition (R0) is evaluated deterministically; identical repetitions without noise
+do not count as independent evidence.
 
-### 13.8 Não vazamento — por código, não por disciplina
+### 13.8 No leakage — by code, not by discipline
 
-Fluxo: configuração verdadeira → simulador → operador de observação → dados públicos →
-identificador → predição → avaliador independente. A configuração verdadeira chega ao
-avaliador **sem passar pelo identificador**.
+Flow: true configuration → simulator → observation operator → public data →
+identifier → prediction → independent evaluator. The true configuration reaches the
+evaluator **without going through the identifier**.
 
-Contrato: `identify({ observations, samplingTimes, publicCatalog, calibration })`.
+Contract:`identify({ observations, samplingTimes, publicCatalog, calibration })`.
 
-O identificador não pode receber `trueMechanism`, `trueIntensity`, `trueParameters`,
-`hiddenInhibitoryState` ou `groundTruth`. A referência nominal A é conhecimento prévio
-público declarado; o estado oculto daquela execução **não** é.
+The identifier cannot receive `trueMechanism`,` trueIntensity `,` trueParameters`,
+`hiddenInhibitoryState ` or`groundTruth`. Nominal reference A is prior knowledge
+declared public; the hidden state of that execution is **not**.
 
-Testes exigidos:
-- **NV-01** permutar rótulos verdadeiros preservando observações → predições idênticas;
-- **NV-02** alterar só metadados privados de intensidade → predições idênticas;
-- **NV-03** remover/alterar a trajetória de I → identificador funciona igual;
-- **NV-04** executar o identificador em processo separado, com mensagem serializada
-  contendo apenas dados públicos;
-- **NV-05** permutar nomes de arquivo, identificadores e sementes → decisões preservadas;
-- **NV-06** permutar a ordem do catálogo → classe vencedora preservada quando houver
-  separação; empates viram abstenção.
+Required tests:
+- **NV-01** swap true labels while preserving identical observations → predictions;
+- **NV-02** change only private intensity metadata → identical predictions;
+- **NV-03** remove/change the trajectory of I → identifier works the same;
+- **NV-04** execute the identifier in a separate process, with a serialized message
+  containing only public data;
+- **NV-05** swap file names, identifiers and seeds → decisions preserved;
+- **NV-06** swap catalog order → winning class preserved when applicable
+  separation; draws become abstentions.
 
-Estes testes são evidência **contra vazamento acidental**. Uma função pura isolada não
-prova ausência absoluta de dependências indevidas, e isso deve constar do relatório.
+These tests are evidence against accidental leakage. An isolated pure function does not
+proves the absolute absence of undue dependencies, and this must be included in the report.
 
-### 13.9 Etapas experimentais
+### 13.9 Experimental steps
 
-- **H1-A** — especificação correta (mesmo modelo, mesmo catálogo). Primeira etapa
-  obrigatória; sujeita ao *inverse crime* declarado em 13.1.
-- **H1-B** — independência numérica: gerador e catálogo com integradores distintos.
-- **H1-C** — generalização entre **intensidades ausentes da grade** (interpolação dentro da
-  família mecanística conhecida): o mecanismo é um de C0–C3, mas k ∉ {0,25; 0,5; 0,75; 1}.
-  Pergunta: o identificador generaliza entre intensidades, ou apenas memoriza a grade?
-- **H1-C2** — **mecanismos fora do catálogo**. Ver 13.9.1 e 13.9.2: são **dois experimentos
-  distintos**, e devem ser relatados sob títulos separados, mesmo que compartilhem a
-  estatística de avaliação.
+- **H1-A** — correct specification (same model, same catalogue). First stage
+  mandatory; subject to the *inverse crime* declared in 13.1.
+- **H1-B** — numerical independence: generator and catalog with different integrators.
+- **H1-C** — generalization between **missing grid intensities** (interpolation within the
+  known mechanistic family): the mechanism is one of C0–C3, but k ∉ {0.25; 0.5; 0.75; 1}.
+  Question: does the identifier generalize between intensities, or does it just memorize the grid?
+- **H1-C2** — **mechanisms out of catalogue**. See 13.9.1 and 13.9.2: there are **two experiments
+  distinct**, and must be reported under separate headings, even if they share the
+  evaluation statistics.
 
-**Regra comum a 13.9.1 e 13.9.2 (REVIEW-04, item 6):** ambas usam **os limiares congelados
-em H1-A**, sem recalibração. O desempenho fora do domínio de calibração é justamente o que se
-quer medir; recalibrar aqui anularia a medição.
+**Common rule to 13.9.1 and 13.9.2 (REVIEW-04, item 6):** both use **frozen thresholds
+in H1-A**, without recalibration. Performance outside the calibration domain is precisely what is
+want to measure; recalibrating here would void the measurement.
 
-#### 13.9.1 Discrepância paramétrica
+#### 13.9.1 Parametric discrepancy
 
-O mecanismo **pertence** a uma classe do catálogo (por exemplo, é C1), mas o valor do
-parâmetro **não** é o da grade de intensidades — nem um valor intermediário de 13.9 —, ou o
-valor de um parâmetro estrutural difere do nominal (τE, τI, wII, θI).
+The mechanism **belongs** to a catalog class (for example, it is C1), but the value of the
+parameter **is not** that of the intensity grid — nor an intermediate value of 13.9 —, or the
+value of a structural parameter differs from the nominal (τE, τI, wII, θI).
 
-**Métricas exigidas, todas reportadas:**
-- **identificação correta sobre todos os casos** (denominador = todos, não só os aceitos);
-- **cobertura** (fração aceita);
-- **risco seletivo** (fração errada entre os aceitos).
+**Required metrics, all reported:**
+- **correct identification of all cases** (denominator = all, not just the accepted ones);
+- **coverage** (accepted fraction);
+- **selective risk** (wrong fraction among those accepted).
 
-Reportar as três, e não uma só: uma identificação correta alta com cobertura de 5% é um
-resultado diferente de outra com cobertura de 95%, e agregá-las esconde qual aconteceu.
+Report all three, not just one: a high correct identification with 5% coverage is a
+different result from another with 95% coverage, and aggregating them hides which happened.
 
-Perguntas próprias:
-- o identificador reconhece a **classe** correta, admitindo erro de intensidade, ou se
-  abstém?
-- a taxa de acerto cai com a **distância** entre o parâmetro verdadeiro e a grade?
-- o resíduo R_(1) cresce de forma **monótona** com essa distância? (registrado como
-  observação, não como critério — §6.8)
+Own questions:
+- the identifier recognizes the correct **class**, admitting intensity error, or if
+  abstain?
+- does the hit rate drop with the **distance** between the true parameter and the grid?
+- does the residual R_(1) grow in a **monotonous** way with this distance? (registered as
+  observation, not as criteria — §6.8)
 
-**Neste experimento existe uma classe verdadeira e ela é do catálogo. A abstenção é uma falha
-de generalização, não uma resposta correta.**
+**In this experiment there is a real class and it is from the catalog. Abstention is a failure
+of generalization, not a correct answer.**
 
-**Classificação de casos que precisam de regra explícita** (sem ela, cada relatório
-classificaria como quisesse):
+**Classification of cases that require an explicit rule** (without it, each report
+I would classify it however I wanted):
 
-| caso | onde entra | por quê |
+| case | where does it come in | why |
 |---|---|---|
-| **τE deslocado no fundo, com C1 aplicado no onset** | **13.9.1** | a classe-alvo (C1) está no catálogo; o τE deslocado é o fundo estrutural em que ela ocorre |
-| **equivalência observacional com C1** (ex.: θE reduzido ≡ b aumentado) | **avaliada como C1** | é a tese central: o sistema deve aceitar a equivalência, não rejeitá-la por rótulo |
-| **τE deslocado aplicado no onset como mecanismo-alvo** | **13.9.2** | é a alteração sendo testada como mecanismo, e τE deslocado não é classe do catálogo |
+| **τE displaced in the background, with C1 applied at the onset** | **13.9.1** | the target class (C1) is in the catalog; the displaced τE is the structural background in which it occurs |
+| **observational equivalence with C1** (e.g.: reduced θE ≡ increased b) | **rated as C1** | is the central thesis: the system must accept equivalence, not reject it by label |
+| **τDisplaced E applied at onset as target mechanism** | **13.9.2** | is the change being tested as a mechanism, and τE shifted is not catalog class |
 
-#### 13.9.2 Mecanismos fora do catálogo
+#### 13.9.2 Out of catalog mechanisms
 
-O mecanismo **não pertence** a nenhuma classe de C0–C3: combinação simultânea de duas
-alterações, mecanismo estruturalmente diferente, discrepância de modelo, ou parâmetro
-estrutural alterado **no onset como mecanismo-alvo** (ver tabela acima).
+The mechanism **does not belong** to any class of C0–C3: simultaneous combination of two
+changes, structurally different mechanism, model discrepancy, or parameter
+altered structural **at onset as target mechanism** (see table above).
 
-**Definição normativa da métrica principal:**
+**Normative definition of the main metric:**
 
-> **falsa identificação** = fração dos casos **genuinamente externos** (todo o conjunto de
-> casos cujo mecanismo verdadeiro não pertence ao catálogo) que recebem **IDENTIFIED**.
+> **false identification** = fraction of **genuinely external** cases (the entire set of
+> cases whose true mechanism does not belong to the catalog) that receive **IDENTIFIED**.
 
-Denominador = todos os casos externos. É uma taxa de **falso positivo**, e é a métrica que
-responde à pergunta "o sistema inventa mecanismo quando não há um no catálogo?".
+Denominator = all outer cases. It is a **false positive** rate, and it is the metric that
+answers the question "does the system invent a mechanism when there is not one in the catalog?".
 
-**AMBIGUOUS e NO_COMPATIBLE_MODEL são reportados separadamente**, nunca somados. Os dois
-constituem respostas corretas em 13.9.2, mas por motivos diferentes: NO_COMPATIBLE_MODEL diz
-"nada se ajusta"; AMBIGUOUS diz "mais de um se ajusta". Somá-los perde essa distinção, e é
-informativo qual dos dois o sistema escolhe.
+**AMBIGUOUS and NO_COMPATIBLE_MODEL are reported separately**, never added together. The two
+constitute correct answers in 13.9.2, but for different reasons: NO_COMPATIBLE_MODEL says
+"nothing fits"; AMBIGUOUS says "more than one fits". Adding them together loses this distinction, and is
+informative which of the two the system chooses.
 
-Perguntas próprias:
-- o resíduo R_(1) é maior que em 13.9.1? Isso separa "mecanismo errado" de "intensidade
-  errada".
-- a **falsa identificação** se concentra em alguma classe? (um sistema que só confunde com
-  C1 é mais informativo que um que espalha)
+Own questions:
+- is the residual R_(1) greater than in 13.9.1? This separates "wrong mechanism" from "intensity
+  wrong."
+- does the **false identification** focus on any class? (a system that only confuses with
+  C1 is more informative than one that spreads)
 
-**Assimetria obrigatória de avaliação:** em 13.9.1 a abstenção conta como erro; em 13.9.2
-conta como acerto. **As duas taxas não podem ser somadas** numa única "taxa de abstenção",
-porque têm significados opostos. Este é o erro de relato mais provável desta etapa e fica
-proibido por esta seção.
+**Mandatory evaluation asymmetry:** in 13.9.1 abstention counts as an error; on 13.9.2
+counts as a hit. **The two fees cannot be added** into a single "abstention fee",
+because they have opposite meanings. This is the most likely reporting error at this stage and is
+prohibited by this section.
 
-**Contraexemplo obrigatório em H1-C2:** uma redução de θE equivalente a um aumento de b
-tem trajetória estruturalmente idêntica a C1. O sistema **não** deve rejeitá-la como
-desconhecida só porque o rótulo interno é diferente — deve reconhecer a classe de
-equivalência. Isso é a tese central aplicada ao próprio catálogo.
+**Mandatory counterexample in H1-C2:** a reduction in θE equivalent to an increase in b
+has a structurally identical trajectory to C1. The system should **not** reject it as
+unknown just because the internal label is different — must recognize the class of
+equivalence. This is the central thesis applied to the catalog itself.
 
-### 13.10 Fase: a variável de confusão descoberta
+### 13.10 Phase: the discovered confounding variable
 
-A e B são fases da mesma órbita (§4.7). Uma observação gerada a partir de B difere de
-candidatos iniciados em A **sem qualquer alteração mecanística**. Isso é uma variável de
-confusão que pode produzir falso positivo em C0.
+A and B are phases of the same orbit (§4.7). An observation generated from B differs from
+candidates started at A **without any mechanistic changes**. This is a variable
+confusion that can produce a false positive in C0.
 
-Experimentos previstos (declarados, **fora do escopo imediato** — decisão do mantenedor):
-- **H1-P1** fase conhecida (referência correta);
-- **H1-P2** fase desconhecida: R_c = min_{k,φ} R_c,k,φ com φ ∈ {A,B};
-- **H1-P3** fase incorretamente especificada (gerador em B, identificador supõe A);
-- **H1-P4** estimar a fase usando apenas a janela [0,200) e identificar em [200,400).
+Planned experiments (declared, **outside immediate scope** — maintainer's decision):
+- **H1-P1** known phase (correct reference);
+- **H1-P2** unknown phase: R_c = min_{k,φ} R_c,k,φ with φ ∈ {A,B};
+- **H1-P3** phase incorrectly specified (generator in B, identifier assumes A);
+- **H1-P4** estimate the phase using only the window [0,200) and identify in [200,400).
 
-Sinais de alarme a reportar em todos: falsos positivos em C0, confusão entre mecanismos,
-taxa de abstenção, cobertura, risco seletivo e ganho informacional da janela pré-alteração.
+Alarm signs to report in everyone: false positives in C0, confusion between mechanisms,
+abstention rate, coverage, selective risk and informational gain of the pre-change window.
 
-### 13.11 Decisões do mantenedor incorporadas (13/12/2026)
+### 13.11 Maintainer Decisions Incorporated (12/13/2026)
 
-1. **Custo:** não há objeção de custo computacional. Medição: ≈ 28 s para 52.000
-   realizações. A primeira objeção da auditoria (inflação de custo) foi **retirada**.
-2. **Mínimo de 59:** entra com a ressalva de 13.6 — vale apenas para zero erros com
-   procedimento congelado.
-3. **H1-P:** entra como experimento futuro **declarado**, não como requisito desta seção.
+1. **Cost:** there is no computational cost objection. Measurement: ≈ 28 s for 52,000
+   realizations. The first audit objection (cost inflation) was **withdrawn**.
+2. **Minimum of 59:** comes with the caveat of 13.6 — only valid for zero errors with
+   frozen procedure.
+3. **H1-P:** is included as a **declared** future experiment, not as a requirement of this section.
 
-### 13.12 Aprovação formal e autorização de implementação (13/12/2026)
+### 13.12 Formal approval and implementation authorization (13/12/2026)
 
-> **APROVADA PELO MANTENEDOR em 13/12/2026**, na versão revisada após o REVIEW-04.
-> Palavras do mantenedor: *"Aprovo formalmente a §13 da SPEC v1.2 na versão revisada após o
-> REVIEW-04 e autorizo o início da implementação de H1 conforme a decisão 17."*
+> **APPROVED BY THE MAINTAINER on 12/13/2026**, in the revised version after REVIEW-04.
+> Maintainer's words: *"I formally approve §13 of SPEC v1.2 in the revised version after the
+> REVIEW-04 and authorize the start of implementation of H1 according to decision 17."*
 
-Efeitos normativos:
+Normative effects:
 
-1. **A §13 está em vigor.** Deixa de ser proposta. A versão aprovada é a do commit
-   `e9964e4`; alterações posteriores exigem aprovação própria.
-2. **A condição (c) da decisão 17 está satisfeita** — a especificação existe e foi aprovada
-   antes de qualquer código de identificação. A implementação de H1 fica **autorizada**.
-3. **A decisão 14 permanece pendente e não bloqueia H1.** Consequência operacional dentro
-   desta seção: em H1, as fases são **reportadas como o vetor de descritores de §6.6, sem
-   classificação**, e o limiar de 10% não é aplicado. Nenhum resultado de H1 pode depender de
-   declarar uma fase definida ou indefinida enquanto a decisão 14 não for tomada.
-4. **A decisão 13 (aprovada) governa a referência:** A é referência oficial; B é referência
-   de fase; as condições alteradas **não** estão cobertas pela aprovação da decisão 13
-   ("órbita periódica **nominal**"), e por isso 13.9 verifica o comportamento fora do nominal
-   em vez de assumi-lo.
-5. **A aprovação não antecipa resultados.** Nenhum número de H1 existe ainda. A aprovação
-   autoriza o experimento; não pré-julga o que ele vai medir, e um resultado negativo é
-   resultado.
-6. **Escopo congelado.** A primeira implementação é **H1-A** (13.9): mesmo modelo, mesmo
-   catálogo, *inverse crime* declarado em 13.1. H1-B, H1-C e H1-C2 exigem etapa própria.
-   H1-P1 a H1-P4 continuam como extensões futuras declaradas (13.10), fora do escopo.
+1. **§13 is in force.** It is no longer proposed. The approved version is the one in the commit
+   `e9964e4`; subsequent changes require separate approval.
+2. **Condition (c) of decision 17 is satisfied** — the specification exists and has been approved
+   before any identification code. The implementation of H1 is **authorized**.
+3. **Decision 14 remains pending and does not block H1.** Operational consequence within
+   of this section: in H1, phases are **reported as the descriptor vector from §6.6, without
+   classification**, and the 10% threshold is not applied. No result of H1 can depend on
+   declare a defined or indefinite phase until the decision 14 is made.
+4. **Decision 13 (approved) governs the reference:** A is official reference; B is reference
+   phase; the changed conditions are **not** covered by the approval of decision 13
+   ("periodic orbit **nominal**"), and therefore 13.9 checks behavior outside the nominal
+   instead of assuming it.
+5. **Approval does not anticipate results.** No H1 number exists yet. The approval
+   authorizes the experiment; does not pre-judge what it will measure, and a negative result is
+   result.
+6. **Frozen scope.** First implementation is **H1-A** (13.9): same model, same
+   catalogue, *inverse crime* declared in 13.1. H1-B, H1-C and H1-C2 require their own step.
+   H1-P1 to H1-P4 remain as declared future extensions (13.10), out of scope.
 
-O registro acima foi redigido pela auditoria a partir de instrução direta do mantenedor.
-Nenhuma IA aprovou em nome dele.
+The above record was written by the audit based on direct instruction from the maintainer.
+No AI approved on his behalf.
 

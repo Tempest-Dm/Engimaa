@@ -1,5 +1,5 @@
-// Modelo E/I simplificado, sem refratariedade.
-// Escrito a partir de SPEC.md v1.1; nenhuma dependência de DOM.
+// Simplified E/I model, without refractoriness.
+// Written from SPEC.md v1.1; no DOM dependencies.
 
 export const NOMINAL = Object.freeze({
   tauE: 10,
@@ -24,12 +24,12 @@ export const PROTOCOL = Object.freeze({
 
 export function makeParameters(overrides = {}) {
   if (!overrides || typeof overrides !== 'object' || Array.isArray(overrides)) {
-    throw new TypeError('Parâmetros devem ser um objeto.');
+    throw new TypeError('Parameters must be an object.');
   }
 
   for (const key of Object.keys(overrides)) {
     if (!Object.hasOwn(NOMINAL, key)) {
-      throw new RangeError('Parâmetro desconhecido: ' + key);
+      throw new RangeError('Unknown parameter: ' + key);
     }
   }
 
@@ -37,19 +37,19 @@ export function makeParameters(overrides = {}) {
 
   for (const [key, value] of Object.entries(result)) {
     if (!Number.isFinite(value)) {
-      throw new RangeError('Parâmetro não finito: ' + key);
+      throw new RangeError('Non-finite parameter: ' + key);
     }
   }
 
   for (const key of ['tauE', 'tauI', 'T']) {
     if (result[key] <= 0) {
-      throw new RangeError('Parâmetro deve ser positivo: ' + key);
+      throw new RangeError('Parameter must be positive: ' + key);
     }
   }
 
   for (const key of ['wEE', 'wEI', 'wIE', 'wII']) {
     if (result[key] < 0) {
-      throw new RangeError('Peso deve ser não negativo: ' + key);
+      throw new RangeError('Weight must be non-negative: ' + key);
     }
   }
 
@@ -64,8 +64,8 @@ export function stimulus(t, p = NOMINAL) {
   return p.P0 + p.A * Math.sin(2 * Math.PI * t / p.T);
 }
 
-// A entrada u é um comando externo adimensional.
-// Durante um passo, a política de controle mantém u constante.
+// The input u is a dimensionless external command.
+// During a step, the control policy keeps u constant.
 export function derivative(state, t, p = NOMINAL, u = 0) {
   const [E, I] = state;
   const inputE = p.wEE * E - p.wEI * I
@@ -85,12 +85,12 @@ function addScaled(state, slope, scale) {
 function validateStep(state, t, h, u) {
   if (!Array.isArray(state) || state.length !== 2
       || !state.every(Number.isFinite)) {
-    throw new TypeError('Estado deve conter E e I finitos.');
+    throw new TypeError('State must contain finite E and I.');
   }
 
   if (!Number.isFinite(t) || !Number.isFinite(h) || h <= 0
       || !Number.isFinite(u)) {
-    throw new RangeError('Tempo, passo ou comando inválido.');
+    throw new RangeError('Invalid time, step or command.');
   }
 }
 
@@ -116,13 +116,13 @@ export function rk4Step(state, t, h, p = NOMINAL, u = 0) {
 
 export function alteredParameters(p, mechanism, intensity) {
   if (!Number.isFinite(intensity) || intensity < 0) {
-    throw new RangeError('Intensidade deve ser finita e não negativa.');
+    throw new RangeError('Intensity must be finite and not negative.');
   }
 
   switch (mechanism) {
     case 'reference':
       if (intensity !== 0) {
-        throw new RangeError('A referência requer intensidade zero.');
+        throw new RangeError('The reference requires zero intensity.');
       }
       return makeParameters(p);
     case 'drive':
@@ -130,7 +130,7 @@ export function alteredParameters(p, mechanism, intensity) {
     case 'inhibition':
       return makeParameters({ ...p, wEI: NOMINAL.wEI * (1 - 0.45 * intensity) });
     default:
-      throw new RangeError('Mecanismo não definido nesta etapa.');
+      throw new RangeError('Mechanism not defined at this stage.');
   }
 }
 
@@ -138,17 +138,17 @@ function alignedSteps(time, h) {
   const count = Math.round(time / h);
   if (!Number.isSafeInteger(count)
       || Math.abs(count * h - time) > 1e-9) {
-    throw new RangeError('Passo deve alinhar duração e início da alteração.');
+    throw new RangeError('Step must align duration and start of change.');
   }
   return count;
 }
 
-// Aquecimento nominal separado do protocolo: 3000 UT, ponto médio, h = 0.2.
-// A origem (0, 0) define A; (0.1, 0.1) permite verificar B separadamente.
+// Nominal warm-up separate from the protocol: 3000 UT, midpoint, h = 0.2.
+// The origin (0,0) defines A; (0.1,0.1) allows you to check B separately.
 export function warmUp(initial = [0, 0]) {
   if (!Array.isArray(initial) || initial.length !== 2
       || !initial.every(v => Number.isFinite(v) && v >= 0 && v <= 1)) {
-    throw new RangeError('Estado inicial de aquecimento inválido.');
+    throw new RangeError('Invalid initial warm-up state.');
   }
 
   const h = PROTOCOL.step;
@@ -162,11 +162,11 @@ export function warmUp(initial = [0, 0]) {
   return state;
 }
 
-// Referência oficial: initial = warmUp(), atrator A da seção 4 do SPEC.
-// Para robustez, forneça warmUp([0.1, 0.1]), atrator B, separadamente.
-// O chamador fornece o estado aquecido; simulate não repete o aquecimento.
-// Simulação determinística, sem ruído ou política de controle.
-// A alteração começa a partir de t = 200, exatamente, porque o passo que parte de t = 200 já usa os parâmetros alterados.
+// Official reference: initial = warmUp(), reference phase A from SPEC section 4.
+// For robustness, provide warmUp([0.1, 0.1]), reference phase B, separately.
+// The caller provides the warmed state; simulate does not repeat the warm-up.
+// Deterministic simulation, without noise or control policy.
+// The change starts from t =200, exactly, because the step starting from t =200already uses the changed parameters.
 export function simulate({
   initial,
   parameters = {},
@@ -181,7 +181,7 @@ export function simulate({
   }
 
   if (!Number.isFinite(h) || h <= 0) {
-    throw new RangeError('Passo inválido.');
+    throw new RangeError('Invalid step.');
   }
 
   const step = method === 'midpoint' ? midpointStep
@@ -209,7 +209,7 @@ export function simulate({
     state = step(state, t, h, n < onset ? baseline : changed);
 
     if (!state.every(Number.isFinite)) {
-      throw new Error('Integração produziu estado não finito.');
+      throw new Error('Integration produced non-finite state.');
     }
   }
 

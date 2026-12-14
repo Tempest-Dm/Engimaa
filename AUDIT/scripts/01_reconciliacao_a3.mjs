@@ -12,7 +12,7 @@ const rk = simulate({ initial: A, mechanism: 'drive', intensity: 0.25, method: '
 const wpm = SEMIABERTA(pm), wrk = SEMIABERTA(rk);
 console.log(`PM h=0,2 : ${wpm.length} amostras, t[0]=${wpm[0].t}, t[500]=${wpm[500].t}`);
 console.log(`RK4 h=0,01: ${wrk.length} amostras, t[0]=${wrk[0].t}, t[500]=${wrk[500].t}`);
-console.log('=> o indice i do PM corresponde ao indice 20i do RK4, nao ao indice i.\n');
+console.log('=> PM index i corresponds to RK4 index 20i, not index i.\n');
 
 let errI = 0, errAlinhado = 0;
 for (let i = 0; i < wpm.length; i += 1) {
@@ -21,10 +21,10 @@ for (let i = 0; i < wpm.length; i += 1) {
 }
 console.log(`(a) comparacao i<->i   [METODO USADO NO AUDIT-01]: max|dE| = ${errI.toExponential(6)}`);
 console.log(`(b) comparacao i<->20i [CORRETO]                  : max|dE| = ${errAlinhado.toExponential(6)}`);
-console.log(`inflacao do erro no metodo (a): ${(errI / errAlinhado).toFixed(0)}x\n`);
+console.log(`error inflation in method (a):${(errI / errAlinhado).toFixed(0)}x\n`);
 
-console.log('=== Recalculo completo, comparacao alinhada (janela semiaberta [200,400)) ===');
-console.log('mecanismo   k      erro max E        erro max I        dentro de 0,005');
+console.log('=== Complete recalculation, aligned comparison (half-open window [200,400)) ===');
+console.log('mechanism k max error E max error I within0,005');
 for (const mech of ['drive', 'inhibition']) {
   for (const k of [0.25, 0.5, 0.75, 1]) {
     const p = SEMIABERTA(simulate({ initial: A, mechanism: mech, intensity: k }));
@@ -35,12 +35,12 @@ for (const mech of ['drive', 'inhibition']) {
       eE = Math.max(eE, Math.abs(p[i].E - r[j].E));
       eI = Math.max(eI, Math.abs(p[i].I - r[j].I));
     }
-    const ok = Math.max(eE, eI) < 0.005 ? 'SIM' : 'NAO';
+    const ok = Math.max(eE, eI) < 0.005 ? 'SIM' : 'NO';
     console.log(`${mech.padEnd(11)} ${String(k).padEnd(6)} ${eE.toExponential(6).padEnd(17)} ${eI.toExponential(6).padEnd(17)} ${ok}`);
   }
 }
 
-console.log('\n=== Posicao do erro maximo (mostra que o erro e de longo prazo) ===');
+console.log('\n=== Position of the maximum error (shows that the error is long-term) ===');
 for (const [mech, k] of [['drive', 0.25], ['drive', 1], ['inhibition', 0.25], ['inhibition', 1]]) {
   const p = SEMIABERTA(simulate({ initial: A, mechanism: mech, intensity: k }));
   const r = SEMIABERTA(simulate({ initial: A, mechanism: mech, intensity: k, method: 'rk4', h: 0.01 }));
@@ -49,11 +49,11 @@ for (const [mech, k] of [['drive', 0.25], ['drive', 1], ['inhibition', 0.25], ['
     const d = Math.abs(p[i].E - r[20 * i].E);
     if (d > mx) { mx = d; at = p[i].t; }
   }
-  console.log(`${mech.padEnd(11)} k=${String(k).padEnd(5)} erro=${mx.toExponential(3)} em t=${at.toFixed(1)} (${((at - 200) / 2).toFixed(0)}% da janela)`);
+  console.log(`${mech.padEnd(11)}k=${String(k).padEnd(5)}error=${mx.toExponential(3)}at t=${at.toFixed(1)}(${((at - 200) / 2).toFixed(0)}% of the window)`);
 }
 
-console.log('\n=== Efeito do mecanismo contra erro do integrador ===');
-console.log('mecanismo   k      efeito max|E|     erro alinhado     razao erro/efeito');
+console.log('\n=== Effect of integrator error mechanism ===');
+console.log('mechanism k effect max|E|     aligned error reason error/effect');
 for (const mech of ['drive', 'inhibition']) {
   for (const k of [0.25, 0.5, 0.75, 1]) {
     const ref = SEMIABERTA(simulate({ initial: A }));
