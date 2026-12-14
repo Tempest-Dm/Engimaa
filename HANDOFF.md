@@ -1,291 +1,290 @@
 # HANDOFF — ENIGMA v1.1
 
-**Data:** 11/12/2026
-**Responsável:** ChatGPT (implementação)
-**Estado:** T1a, T1b e T1c aprovadas. T1d executada e entregue para revisão; T2 bloqueada.
-**SPEC consultado:** blob f73e20a4cf3055805bf5c76292d1377c3f3ca769, v1.1.
+**Date:**11/12/2026
+**Responsible:** ChatGPT (implementation)
+**Status:** T1a, T1b and T1c approved. T1d executed and delivered for review; T2 blocked.
+**SPEC queried:** blob f73e20a4cf3055805bf5c76292d1377c3f3ca769, v1.1.
 
-## T1a — Correções obrigatórias da seção 10
+## T1a — Mandatory corrections to section 10
 
-Solicitação do mantenedor: executar somente (a), (b) e (c) da seção 10.
-A expressão "não corrija o código da T1a ainda" foi interpretada em conjunto
-com a ordem específica de fazer essas três correções: nenhuma outra tarefa
-ou alteração de escopo foi iniciada.
+Maintainer request: perform only (a), (b) and (c) of section 10.
+The expression "don't correct the T1a code yet" was interpreted together
+with the specific order of doing these three fixes: no other tasks
+or scope change has been initiated.
 
-Arquivos deste commit (2/2):
-- `core/model.mjs` (217 linhas): C2 usa NOMINAL.wEI (10), não p.wEI;
-  comentário da condição inicial atualizado conforme seção 4; função
-  pura `warmUp(initial = [0, 0])` integra 3000 UT com parâmetros nominais,
-  ponto médio h=0.2 e u=0, retornando o par E/I. O argumento opcional
-  permite reproduzir B a partir de [0.1, 0.1]. A simulação não aquece
-  implicitamente: use `simulate({initial: warmUp()})` para A ou
-  `simulate({initial: warmUp([0.1, 0.1])})` para B.
-- `HANDOFF.md`: registro das correções e decisões pendentes.
+Files from this commit (2/2):
+-`core/model.mjs`(217lines): C2 uses NOMINAL.wEI (10), not p.wEI;
+  initial condition comment updated according to section 4; function
+  pure `warmUp(initial = [0, 0])` integrates3000 UT with nominal parameters,
+  midpoint h=0.2 and u=0, returning the E/I pair. The optional argument
+  allows you to reproduce B from [0.1, 0.1]. The simulation does not repeat the warm-up
+  implicitly: use `simulate({initial: warmUp()})` for A or
+  `simulate({initial: warmUp([0.1, 0.1])})` for B.
+-`HANDOFF.md`: record of pending corrections and decisions.
 
-## Verificações isoladas
+## Isolated checks
 
-Executado o conteúdo exato do módulo proposto em JavaScript, retirando
-somente marcadores export para avaliação isolada; sem DOM. Ainda não
-é a suíte persistente exigida na seção 8, que pertence à T1d.
-- C2: entrada wEI=16 e k=0.5 resulta wEI=7.75; entrada não mutada.
-- C2: intensidade 2.23 rejeitada por produzir peso negativo.
+Executed the exact content of the proposed module in JavaScript, removing
+only export markers for isolated evaluation; no DOM. Not yet
+is the persistent suite required in section 8, which belongs to T1d.
+- C2: input wEI=16 and k=0.5results wEI=7.75; unmutated input.
+- C2: intensity2.23rejected for producing negative weight.
 - A: E=0.438561815081, I=0.323471931711.
-  Máxima diferença para o par da seção 4.7: 4.919308e-9.
+  Maximum difference for the pair of section 4.7:4.919308e-9.
 - B: E=0.178237585423, I=0.177144419999.
-  Máxima diferença para o par da seção 4.7: 4.577493e-9.
-- Aquecimento A: máximo absoluto entre estados em 2000 e 3000 UT:
-  8.326020e-6 (limite 1e-4).
-- Protocolo: 2001 amostras, t=0 a 400, alteração não antecipada
-  em relação à amostra de t=200.
-- Invariância b−thetaE: máxima diferença sem alteração 0,
-  com C2 0 (limite 1e-12).
-- Verificações acima aprovadas. Nenhuma tolerância foi ajustada.
-  As diferenças para os pares da seção 4.7 são observações de comparação,
-  não uma validação independente nem aprovação formal da T1.
+  Maximum difference for the pair of section 4.7:4.577493e-9.
+- warm-up A: absolute maximum between states in 2000 and 3000 UT:
+  8.326020e-6(limit 1e-4).
+- Protocol:2001 samples, t=0to400, change not anticipated
+  relative to the sample of t=200.
+- Invariance b−thetaE: maximum difference without change0,
+  with C2 at intensity 0 (limit 1e-12).
+- Checks approved above. No tolerances have been adjusted.
+  The differences for the4.7section pairs are comparison observations,
+  not an independent validation or formal approval of T1.
 
-Não foi criada fixture, não foi executada comparação com a fixture RK4
-independente, não foi feita nova varredura de bacias e não foi criada
-suíte node --test. Os valores A/B não estabelecem exaustividade de atratores.
+No fixture was created, no comparison was performed with the RK4 fixture
+independent, no new basin scanning was carried out and no
+node --test suite. A/B values ​​do not establish exhaustiveness of attractors.
 
-## Decisões do mantenedor — seção 11 do SPEC
+## Maintainer decisions — SPEC section 11
+Remain pending, without implicit approval:
+1. v1 destination and communication channel.
+5. Rebuild static in v1.
+10. Authorization and implementation commit process.
+12. Preservation of private legacy and deployment only with authorization.
 
-Permanecem pendentes, sem aprovação implícita:
-1. Destino da v1 e canal de comunicação.
-5. Reconstruir estático na v1.
-10. Autorização e processo de commits de implementação.
-12. Preservação do legado privado e deploy somente com autorização.
+**13 decision approved by maintainer (11/12/2026):** A is the official reference (origin (0,0), midpoint warm-up); B is separate robustness check, as per sections 4.7–4.8.
 
-**Decisão 13 aprovada pelo mantenedor (11/12/2026):** A é a referência oficial (origem (0,0), aquecimento por ponto médio); B é verificação de robustez separada, conforme seções 4.7–4.8.
+The above approval is explicit; does not imply approval of other decisions.
 
-A aprovação acima é explícita; não implica aprovação das demais decisões.
+## Next action
 
-## Próxima ação
+T1a approved by the reviewer according to the message sent by the maintainer.
+T1b delivered as per section below. T1c and T1d await review and authorization.
+T2 remains blocked until T1 is approved. SPEC.md, private legacy
+and Vercel production were not changed.
 
-T1a aprovada pelo revisor conforme mensagem encaminhada pelo mantenedor.
-T1b entregue conforme seção abaixo. T1c e T1d aguardam revisão e autorização.
-T2 permanece bloqueada até T1 aprovada. SPEC.md, legado privado
-e produção Vercel não foram alterados.
+## Brief history
 
-## Histórico resumido
+Task00: initial audit of legacy (CI62/63, build skipped,
+independent deploy). Original T1a: v1 equations and integrators,
+nine isolated checks, no fixture. v1.1replaces this protocol.
+Full history on previous commits.
 
-Tarefa 00: auditoria inicial do legado (CI 62/63, build ignorado,
-deploy independente). T1a original: equações e integradores da v1,
-nove verificações isoladas, sem fixture. A v1.1 substitui esse protocolo.
-Histórico integral nos commits anteriores.
+## T1a — Editorial adjustment after approval (11/12/2026)
 
-## T1a — Ajuste editorial após aprovação (11/12/2026)
+Only the `simulate` comment requested by the reviewer was changed: the change starts exactly at t=200, as the step starting from that moment already uses changed parameters. Reversible textual comparison confirmed that no other parts of the module changed. There was no new test run for the comment change. SPEC preserved. Two files in this commit: core/model.mjs and HANDOFF.md. T2 remains blocked.
 
-Alterado somente o comentário de `simulate` solicitado pelo revisor: a alteração começa exatamente em t=200, pois o passo que parte desse instante já usa parâmetros alterados. Comparação textual reversível confirmou que nenhuma outra parte do módulo mudou. Não houve nova execução de testes para a alteração de comentário. SPEC preservado. Dois arquivos neste commit: core/model.mjs e HANDOFF.md. T2 permanece bloqueada.
+## T1b — Independent reference script (11/12/2026)
 
-## T1b — Script de referência independente (11/12/2026)
+Files from this commit (2/2): tools/gerar_fixture.py (142lines) and HANDOFF.md.
+The core/model.mjs module was not modified in this commit.
 
-Arquivos deste commit (2/2): tools/gerar_fixture.py (142 linhas) e HANDOFF.md.
-O módulo core/model.mjs não foi modificado neste commit.
+Python implementation using only the standard library, without importing core/.
+Explicit RK4 with h=0.01 UT, 300000 nominal steps from (0,0), no
+alteration, control or noise. Time calculated by the integer step index.
+Compare the final state with A in section 4.7 using threshold 0.005 and check
+the maximum difference 2000–3000 UT with limit 1e-4. These limits were not
+adjusted after measurement.
 
-Implementação Python usando apenas a biblioteca padrão, sem importar core/.
-RK4 explícito com h=0.01 UT, 300000 passos nominais desde (0,0), sem
-alteração, controle ou ruído. Tempo calculado pelo índice inteiro do passo.
-Compara o estado final com A na seção 4.7 usando limite 0.005 e verifica
-a diferença máxima 2000–3000 UT com limite 1e-4. Esses limites não foram
-ajustados após a medição.
+### Check performed
 
-### Verificação executada
+Command: python tools/gerar_fixture.py (local copy of the proposed script,
+in temporary directory; no persistent tests created).
+Output:
+- RK4 at 3000 UT: E=0.438525044007, I=0.323436300398.
+- Maximum difference for SPEC 4.7: 3.677599297236e-05.
+- Maximum difference 2000–3000 UT: 8.305103936013e-06.
+- Output with code 0; no fixture files written.
 
-Comando: python tools/gerar_fixture.py (cópia local do script proposto,
-em diretório temporário; nenhum teste persistente criado).
-Saída:
-- RK4 em 3000 UT: E=0.438525044007, I=0.323436300398.
-- Diferença máxima para SPEC 4.7: 3.677599297236e-05.
-- Diferença máxima 2000–3000 UT: 8.305103936013e-06.
-- Saída com código 0; nenhum arquivo de fixture gravado.
-
-SHA-256 da cópia local executada:
+SHA-256 of the local copy performed:
 33919468fc232bbcf883813686d5a5ea2b61cfd5a2395a36fdc84bb2435d9268.
 
-A diferença para o par do SPEC é uma comparação pontual de aquecimento,
-não a comparação completa das trajetórias exigida na T1d.
+The difference to the SPEC pair is a point-in-time comparison of warm-up,
+not the full comparison of trajectories required in T1d.
 
-### Preparação da T1c (não executada)
+### T1c preparation (not performed)
 
-A opção explícita --write-fixture calcula 400 UT adicionais, reiniciando
-o relógio na mesma fase do estímulo, e retém uma amostra a cada 20 passos
-(2001 pares E/I, grade 0.2 UT). Caminho tests/fixtures/reference.json.
-Metadados: SPEC, data UTC, parâmetros, estados de aquecimento e protocolo,
-passos, duração, colunas, erros e SHA-256 dos pares E/I serializados em
-JSON compacto UTF-8 pelo Python (receita registrada no arquivo).
-A opção não sobrescreve uma fixture existente. O modo padrão não grava
-arquivos. A rotina de escrita e a série completa ainda não foram executadas.
-O formato escolhido é proposta operacional conforme seção 9; Claude pode
-revisá-lo antes da geração. Para verificar o hash, usar a mesma serialização
-Python, não presumir igualdade byte a byte com JSON.stringify.
+The explicit --write-fixture option calculates an additional 400 UT, restarting
+the clock in the same phase as the stimulus, and retains a sample every 20 steps
+(2001 E/I pairs, grid 0.2 UT). Path tests/fixtures/reference.json.
+Metadata: SPEC, UTC date, parameters, warm-up states and protocol,
+steps, duration, columns, errors and SHA-256 of serialized I/I pairs in
+UTF-8 compact JSON by Python (recipe recorded in file).
+The option does not overwrite an existing fixture. Standard mode does not record
+files. The writing routine and the complete series have not yet been performed.
+The chosen format is an operational proposal according to section 9; Claude can
+review it before generation. To check the hash, use the same serialization
+Python, do not assume byte-for-byte equality with JSON.stringify.
 
-### Pendências e próxima ação
+### To-dos and next action
 
-T1b aprovada pelo revisor, com ajuste da condição inicial registrado abaixo. Aguardar autorização antes de executar --write-fixture
-e registrar T1c; não criar a suíte T1d até a etapa correspondente.
-Decisões 1, 5, 10 e 12 da seção 11 continuam pendentes.
-T2 bloqueada. Nenhuma alteração no SPEC, no legado ou na Vercel.
+T1b approved by reviewer, with initial condition adjustment recorded below. Wait for authorization before running --write-fixture
+and record T1c; do not create the T1d suite until the corresponding step.
+Decisions 1, 5, 10 and 12 of section 11 remain pending.
+T2 blocked. No changes to SPEC, legacy or Vercel.
 
-## T1b — Ajuste de condição inicial antes da T1c (11/12/2026)
+## T1b — Initial condition adjustment before T1c (12/11/2026)
 
-T1b aprovada pelo revisor conforme mensagem encaminhada pelo mantenedor.
-Arquivos deste commit (2/2): tools/gerar_fixture.py (156 linhas)
-e HANDOFF.md. Nenhuma alteração em core/model.mjs ou SPEC.md.
+T1b approved by the reviewer according to the message sent by the maintainer.
+Files from this commit (2/2): tools/gerar_fixture.py (156lines)
+and HANDOFF.md. No changes to core/model.mjs or SPEC.md.
 
-A trajetória RK4 da futura fixture deve começar no estado oficial A,
-obtido por warmUp() (ponto médio, h=0.2, 3000 UT desde (0,0)).
-A constante OFFICIAL_INITIAL conserva todos os algarismos retornados
-pelo JavaScript, sem usar os valores arredondados da seção 4.7.
+The RK4 trajectory of the future fixture must start in the official state A,
+obtained by warmUp() (midpoint, h=0.2, 3000 UT since (0,0)).
+The OFFICIAL_INITIAL constant retains all returned digits
+by JavaScript, without using the rounded values from the4.7section.
 
-Estado oficial, recalculado a partir do conteúdo do blob
-67da11351003c530ab7251f887e88bd3d149fa1c de core/model.mjs em runtime JavaScript
-(retirados apenas os marcadores export para a execução isolada):
-- E = 0.4385618150806919
-- I = 0.32347193171140726
+Official state, recalculated from blob content
+67da11351003c530ab7251f887e88bd3d149fa1c from core/model.mjs in JavaScript runtime
+(only the export markers removed for isolated execution):
+- E =0.4385618150806919
+- I =0.32347193171140726
 
-Aquecimento RK4 independente (Python, h=0.01, 300000 passos):
-- E = 0.43852504400702763
-- I = 0.3234363003983574
-- Diferença absoluta E = 0.00003677107366428789
-- Diferença absoluta I = 0.00003563131304984424
-- Máximo absoluto = 0.00003677107366428789, abaixo de 0.005.
-- Convergência entre 2000 e 3000 UT = 8.305103936012692e-06, abaixo de 1e-4.
+Independent RK4 warm-up (Python, h=0.01, 300000 steps):
+- E =0.43852504400702763
+- I =0.3234363003983574
+- Absolute difference E =0.00003677107366428789
+- Absolute difference I =0.00003563131304984424
+- Absolute maximum =0.00003677107366428789, below0.005.
+- Convergence between 2000 and 3000 UT =8.305103936012692e-06, below1e-4.
 
-Recalculado o aquecimento em Python com as mesmas equações e operações
-da rotina RK4 do script, em verificação isolada; o script corrigido
-inteiro não foi executado nesta etapa. Verificada a substituição textual
-da chamada de referência para OFFICIAL_INITIAL. A rotina de escrita
-agora registra separadamente a origem oficial e o estado final de
-verificação RK4, com sua diferença. O aquecimento RK4 permanece
-independente de core/ e não inicializa a trajetória de referência.
-A tolerância não foi modificada. A comparação integral das trajetórias
-continua pendente, assim como a verificação do formato final da fixture.
+Recalculated warm-up in Python with the same equations and operations
+the script's RK4 routine, in isolated verification; the corrected script
+entire was not executed in this step. Text substitution checked
+from the reference call to OFFICIAL_INITIAL. The writing routine
+now records separately the official origin and final state of
+RK4 check, with its difference. RK4 warm-up remains
+independent of core/ and does not initialize the reference trajectory.
+The tolerance has not been modified. The full comparison of trajectories
+remains pending, as well as checking the final format of the fixture.
 
-NÃO executado --write-fixture. Nenhuma fixture criada, nem testes T1d.
-Aguardar autorização explícita do mantenedor para T1c.
-T1d e T2 bloqueadas. Decisões 1, 5, 10 e 12 permanecem pendentes.
+DO NOT run --write-fixture. No fixtures created, no T1d tests.
+Wait for explicit authorization from the maintainer for T1c.
+T1d and T2 blocked. Decisions 1, 5, 10 and 12 remain pending.
 
-## Autorização T1c e decisão 13 (11/12/2026)
+## T1c Authorization and 13Decision (11/12/2026)
 
-O mantenedor confirmou a aprovação de T1b, inclusive a correção de condição inicial, e aprovou a decisão 13 do SPEC v1.1: convenção do atrator A e verificação separada de robustez com B. Autorizou executar `python tools/gerar_fixture.py --write-fixture`, sem sobrescrever arquivo existente. A árvore consultada no commit d377323d26d1c8df78581133832252c59a9e8b18 não contém tests/fixtures/reference.json. Este commit registra a autorização antes da execução. T1d e T2 continuam bloqueadas. SPEC.md não alterado.
+The maintainer confirmed approval of T1b, including initial condition correction, and approved decision 13 of SPEC v1.1: attractor convention A and separate robustness check with B. Authorized to run `python tools/gerar_fixture.py --write-fixture`, without overwriting existing file. The tree consulted in commit d377323d26d1c8df78581133832252c59a9e8b18 does not contain tests/fixtures/reference.json. This commit records authorization before execution. T1d and T2 remain blocked. SPEC.md not changed.
 
-## T1c — Fixture RK4 gerada e entregue (11/12/2026)
+## T1c — Fixture RK4 generated and delivered (11/12/2026)
 
-Decisão 13 previamente registrada no commit 8f6cd5528c7a0596f673f13987a53b1976644aec.
-Antes de executar, verificada ausência de tests/fixtures/reference.json
-na árvore remota e no diretório local de execução. Sem sobrescrita.
+Decision 13 previously recorded in commit 8f6cd5528c7a0596f673f13987a53b1976644aec.
+Before running, check for absence of tests/fixtures/reference.json
+in the remote tree and in the local execution directory. No overwriting.
 
-Arquivos deste commit (2/2): tests/fixtures/reference.json e HANDOFF.md.
-Script aprovado recuperado pelo conector e reproduzido localmente com
-identidade Git conferida: blob c6216fc5c8d5bd4b9e81bd28b031f61957337042.
-Comando executado em Python no diretório temporário:
+Files from this commit (2/2): tests/fixtures/reference.json and HANDOFF.md.
+Approved script retrieved by the connector and played locally with
+Git identity checked: blob c6216fc5c8d5bd4b9e81bd28b031f61957337042.
+Command executed in Python in the temporary directory:
 `python tools/gerar_fixture.py --write-fixture`.
-Saída bem-sucedida; verificação independente do aquecimento RK4:
+Successful exit; independent check of RK4 warm-up:
 - E(3000) = 0.43852504400702763; I(3000) = 0.3234363003983574.
-- Diferença para estado oficial: 3.677107366428789e-05 (limite 0.005).
-- Diferença máxima 2000–3000 UT: 8.305103936012692e-06 (limite 1e-4).
-- Primeira amostra: [0.4385618150806919, 0.32347193171140726], igual
-  ao estado oficial de ponto médio (OFFICIAL_INITIAL).
-- Última amostra: [0.43852509597347694, 0.3234307699534227].
-- 2001 pares E/I, intervalo [0,400] UT, grade de 0.2 UT, RK4 h=0.01.
-- Data UTC do script: 2026-12-11T18:03:07.241628+00:00.
-- SHA-256 dos valores: 285af37b9046ad11757aa3244e10380726b6ff75abe75b1045a80d4868a64ae3.
-- SHA-256 do arquivo: 0a9ea69601b02fb3544331b08b36a381ee52272e31a332a502afe3b0fb8ad3d5.
-- Tamanho: 131396 bytes; blob Git: a41070bd43ff961e38c929eba32b0439569cbf4a.
+- Difference for official status: 3.677107366428789e-05 (limit 0.005).
+- Maximum difference 2000–3000 UT: 8.305103936012692e-06 (limit 1e-4).
+- First sample: [0.4385618150806919, 0.32347193171140726], equal
+  to the official midpoint state (OFFICIAL_INITIAL).
+- Last sample: [0.43852509597347694, 0.3234307699534227].
+- 2001 E/I pairs, range [0,400] UT, 0.2 UT grid, RK4 h=0.01.
+- Script UTC date: 2026-12-11T18:03:07.241628+00:00.
+- SHA-256 values: 285af37b9046ad11757aa3244e10380726b6ff75abe75b1045a80d4868a64ae3.
+- SHA-256 of the file: 0a9ea69601b02fb3544331b08b36a381ee52272e31a332a502afe3b0fb8ad3d5.
+- Size: 131396 bytes; Git blob: a41070bd43ff961e38c929eba32b0439569cbf4a.
 
-Validação local: leitura JSON, 2001 pares, primeira amostra idêntica aos
-metadados e recomputação do SHA-256 dos valores. Devido à indisponibilidade
-de DNS no ambiente local, a transferência ao conector foi feita por
-reconstrução sem perdas dos bytes, confirmada pela identidade do blob Git
-com o arquivo produzido pelo script Python. A fixture publicada é idêntica.
+Local validation: JSON reading, 2001 pairs, first sample identical to
+metadata and SHA-256 recomputation of values. Due to unavailability
+of DNS in the local environment, the transfer to the connector was done by
+lossless reconstruction of bytes, confirmed by Git blob identity
+with the file produced by the Python script. The published fixture is identical.
 
-Não foi executada a comparação integral contra o ponto médio nem criada
-a suíte T1d. Aguardar revisão/autorização para T1d. T2 bloqueada.
-Decisões 1, 5, 10 e 12 ainda pendentes; decisão 13 aprovada.
-SPEC, script, core, legado privado e produção Vercel preservados.
+The full comparison against the midpoint was not performed or created
+the T1d suite. Wait for review/authorization for T1d. T2 blocked.
+Decisions 1, 5, 10 and 12 still pending; decision 13 approved.
+SPEC, script, core, private legacy and Vercel production preserved.
 
-## T1d — Testes persistentes do modelo (11/12/2026)
+## T1d — Persistent model testing (12/11/2026)
 
-T1c aprovada pelo mantenedor, que confirmou o SHA-256 dos valores.
-A fixture commitada em 51f753ccd1df8d38cb036d644d28a4c7162982df foi conferida pela conexão GitHub
-e pelo arquivo local de bytes idênticos:
+T1c approved by the maintainer, who confirmed the SHA-256 of the values.
+The fixture committed at 51f753ccd1df8d38cb036d644d28a4c7162982df was checked out via the GitHub connection
+and by the local file of identical bytes:
 - git hash-object tests/fixtures/reference.json: a41070bd43ff961e38c929eba32b0439569cbf4a
 - wc -c tests/fixtures/reference.json: 131396
-- SHA-256 dos valores, previamente verificado em Python:
+- SHA-256 of the values, previously checked in Python:
   285af37b9046ad11757aa3244e10380726b6ff75abe75b1045a80d4868a64ae3
-Nenhum hash dos valores foi calculado em JavaScript.
+No hash of the values was calculated in JavaScript.
 
-Arquivos deste commit (2/2): tests/model.test.mjs (169 linhas) e HANDOFF.md.
-A suíte importa diretamente ../core/model.mjs e usa apenas módulos nativos
-node:test, node:assert/strict e node:fs. Não há dependências nem DOM.
-Critérios 1–5 da seção 8 testados; critério 6 atendido pela estrutura e
-execução. Também verifica o início exato da alteração em t=200.
-A invariância é avaliada nos dois integradores, sem e com C1 e C2.
-A comparação de referência usa simulate({ initial: OFFICIAL_INITIAL }),
-com os defaults nominais de ponto médio, 2001 pares e grade 0.2 UT.
-Todos os limites foram mantidos conforme seção 7.
+Files from this commit (2/2): tests/model.test.mjs (169 lines) and HANDOFF.md.
+The suite directly imports ../core/model.mjs and uses only native modules
+node:test, node:assert/strict and node:fs. There are no dependencies and no DOM.
+Section 8 criteria 1–5 tested; criterion 6 met by the structure and
+execution. It also checks the exact start of the change at t=200.
+Invariance is evaluated in the two integrators, without and with C1 and C2.
+Benchmark comparison uses simulate({ initial: OFFICIAL_INITIAL }),
+with the nominal defaults of midpoint, 2001 pairs and 0.2 UT grid.
+All limits were maintained as per section 7.
 
-### Execução real
+### Actual execution
 
-Node.js v22.16.0, comando node --test na raiz da árvore local.
-O acesso direto ao GitHub por DNS era indisponível; o módulo original
-foi recuperado pela conexão GitHub, materializado no caminho core/model.mjs
-e teve git hash-object verificado: 67da11351003c530ab7251f887e88bd3d149fa1c,
-igual ao blob remoto. A fixture local também teve blob idêntico ao remoto.
-O teste publicado tem blob e404d3c43a647d05cfb413e41f6c86c09d8fd3da,
-idêntico ao arquivo executado. Não foi executado CI remoto.
+Node.js v22.16.0, node --test command in local tree root.
+Direct access to GitHub via DNS was unavailable; the original module
+was retrieved via the GitHub connection, materialized in the path core/model.mjs
+and had git hash-object checked: 67da11351003c530ab7251f887e88bd3d149fa1c,
+same as remote blob. The local fixture also had a blob identical to the remote one.
+The published test has blob e404d3c43a647d05cfb413e41f6c86c09d8fd3da,
+identical to the executed file. Remote CI was not performed.
 
-Saída integral de node --test:
+Full output of node --test:
 
 ```text
 TAP version 13
-# Subtest: 1: aquecimento nominal reproduz A e converge
-ok 1 - 1: aquecimento nominal reproduz A e converge
+# Subtest: 1: nominal warm-up reproduces A and converges
+ok 1 - 1: nominal warm-up reproduces A and converges
   ---
   duration_ms: 29.75169
   type: 'test'
   ...
-# Erro A: 4.9193084050713765e-9; convergencia: 0.000008326020381033139
-# Subtest: 2: invariancia b - thetaE sem e com alteracao
-ok 2 - 2: invariancia b - thetaE sem e com alteracao
+# Error A: 4.9193084050713765e-9; convergence: 0.000008326020381033139
+# Subtest: 2: b - thetaE invariance with and without an alteration
+ok 2 - 2: b - thetaE invariance with and without an alteration
   ---
   duration_ms: 43.75202
   type: 'test'
   ...
-# Maior erro de invariancia: 0
-# Subtest: 3: fixture tem grade, metadados e primeira amostra oficiais
-ok 3 - 3: fixture tem grade, metadados e primeira amostra oficiais
+# Maximum invariance error: 0
+# Subtest: 3: fixture has the official grid, metadata, and first sample
+ok 3 - 3: fixture has the official grid, metadata, and first sample
   ---
   duration_ms: 0.586438
   type: 'test'
   ...
-# Subtest: 3: ponto medio concorda com RK4 em todas as amostras
-ok 4 - 3: ponto medio concorda com RK4 em todas as amostras
+# Subtest: 3: midpoint agrees with RK4 at every sample
+ok 4 - 3: midpoint agrees with RK4 at every sample
   ---
   duration_ms: 3.271574
   type: 'test'
   ...
-# Maximo E: 0.000157365359999051; maximo I: 0.00012887141889117437
-# Subtest: 4: parametros e estados invalidos sao rejeitados
-ok 5 - 4: parametros e estados invalidos sao rejeitados
+# Maximum E: 0.000157365359999051; maximum I: 0.00012887141889117437
+# Subtest: 4: invalid parameters and states are rejected
+ok 5 - 4: invalid parameters and states are rejected
   ---
   duration_ms: 1.052214
   type: 'test'
   ...
-# Subtest: 4: intensidades e mecanismos invalidos sao rejeitados
-ok 6 - 4: intensidades e mecanismos invalidos sao rejeitados
+# Subtest: 4: invalid intensities and mechanisms are rejected
+ok 6 - 4: invalid intensities and mechanisms are rejected
   ---
   duration_ms: 0.375458
   type: 'test'
   ...
-# Subtest: 5: C2 usa peso nominal mesmo com wEI de entrada diferente
-ok 7 - 5: C2 usa peso nominal mesmo com wEI de entrada diferente
+# Subtest: 5: C2 uses the nominal weight even with a different input wEI
+ok 7 - 5: C2 uses the nominal weight even with a different input wEI
   ---
   duration_ms: 0.37621
   type: 'test'
   ...
-# Subtest: protocolo: alteracao aplicada no passo que parte de t=200
-ok 8 - protocolo: alteracao aplicada no passo que parte de t=200
+# Subtest: protocol: alteration applied in the step starting at t=200
+ok 8 - protocol: alteration applied in the step starting at t=200
   ---
   duration_ms: 6.465921
   type: 'test'
@@ -301,13 +300,13 @@ ok 8 - protocolo: alteracao aplicada no passo que parte de t=200
 # duration_ms 184.548633
 ```
 
-Todos os testes passaram. A diferença máxima E/I foi
-0.000157365359999051, menor que 0.005; isto verifica a concordância
-numérica da trajetória nominal A, não uma validação biológica.
-A suíte não recalcula a fixture nem inclui H1/H2.
+All tests passed. The maximum E/I difference was
+0.000157365359999051, less than 0.005; This checks the agreement
+numerical value of the nominal trajectory A, not a biological validation.
+The suite does not recalculate the fixture or include H1/H2.
 
-### Próxima ação
+### Next action
 
-Aguardar revisão e aprovação formal da T1d/T1. T2 não iniciada.
-Decisões 1, 5, 10 e 12 continuam pendentes; decisão 13 aprovada.
-SPEC, core, script, fixture, legado e produção Vercel preservados.
+Await formal T1d/T1 review and approval. T2 not started.
+Decisions 1, 5, 10 and 12 remain pending; decision 13 approved.
+SPEC, core, script, fixture, legacy and Vercel production preserved.

@@ -37,7 +37,7 @@ function compareTrajectories(a, b) {
   return error;
 }
 
-test('1: aquecimento nominal reproduz A e converge', (t) => {
+test('1: nominal warm-up reproduces A and converges', (t) => {
   assert.deepEqual(PROTOCOL, { duration: 400, onset: 200, step: 0.2 });
   assert.deepEqual(NOMINAL, {
     tauE: 10, tauI: 20, wEE: 10, wEI: 10, wIE: 10, wII: 2,
@@ -54,11 +54,11 @@ test('1: aquecimento nominal reproduz A e converge', (t) => {
     at2000 = midpointStep(at2000, n * 0.2, 0.2, NOMINAL, 0);
   }
   const convergence = maxDifference(final, at2000);
-  t.diagnostic(`Erro A: ${errorA}; convergencia: ${convergence}`);
+  t.diagnostic(`Error A:${errorA}; convergence:${convergence}`);
   assert.ok(convergence <= WARMUP_ERROR);
 });
 
-test('2: invariancia b - thetaE sem e com alteracao', (t) => {
+test('2: b - thetaE invariance without and with change', (t) => {
   let largest = 0;
   for (const method of ['midpoint', 'rk4']) {
     for (const [mechanism, intensity] of [
@@ -72,10 +72,10 @@ test('2: invariancia b - thetaE sem e com alteracao', (t) => {
       assert.ok(error <= INVARIANCE_ERROR, `${method}/${mechanism}: ${error}`);
     }
   }
-  t.diagnostic(`Maior erro de invariancia: ${largest}`);
+  t.diagnostic(`Biggest invariance error:${largest}`);
 });
 
-test('3: fixture tem grade, metadados e primeira amostra oficiais', () => {
+test('3: fixture has official grid, metadata and first sample', () => {
   assert.equal(fixture.metadata.spec_version, '1.1');
   assert.equal(fixture.metadata.integrator, 'RK4');
   assert.equal(fixture.metadata.integration_step_ut, 0.01);
@@ -91,7 +91,7 @@ test('3: fixture tem grade, metadados e primeira amostra oficiais', () => {
   }
 });
 
-test('3: ponto medio concorda com RK4 em todas as amostras', (t) => {
+test('3: midpoint agrees with RK4 in all samples', (t) => {
   const series = simulate({ initial: OFFICIAL_INITIAL });
   assert.equal(series.length, SAMPLE_COUNT);
   assert.deepEqual([series[0].E, series[0].I], OFFICIAL_INITIAL);
@@ -105,11 +105,11 @@ test('3: ponto medio concorda com RK4 em todas as amostras', (t) => {
     maxE = Math.max(maxE, Math.abs(E - refE));
     maxI = Math.max(maxI, Math.abs(I - refI));
   }
-  t.diagnostic(`Maximo E: ${maxE}; maximo I: ${maxI}`);
+  t.diagnostic(`Maximum E: ${maxE}; maximum I: ${maxI}`);
   assert.ok(Math.max(maxE, maxI) <= MAX_ERROR);
 });
 
-test('4: parametros e estados invalidos sao rejeitados', () => {
+test('4: invalid parameters and states are rejected', () => {
   for (const overrides of [
     null, [], { unknown: 1 }, { tauE: 0 }, { tauI: -1 }, { T: 0 },
     { wEE: -1 }, { wEI: -1 }, { wIE: -1 }, { wII: -1 },
@@ -131,7 +131,7 @@ test('4: parametros e estados invalidos sao rejeitados', () => {
   }
 });
 
-test('4: intensidades e mecanismos invalidos sao rejeitados', () => {
+test('4: invalid intensities and mechanisms are rejected', () => {
   for (const intensity of [-1, NaN, Infinity, '0.5']) {
     assert.throws(() => alteredParameters(NOMINAL, 'drive', intensity));
     assert.throws(() => alteredParameters(NOMINAL, 'inhibition', intensity));
@@ -144,7 +144,7 @@ test('4: intensidades e mecanismos invalidos sao rejeitados', () => {
   }));
 });
 
-test('5: C2 usa peso nominal mesmo com wEI de entrada diferente', () => {
+test('5: C2 uses nominal weight even with different input wEI', () => {
   const base = makeParameters({ wEI: 16 });
   for (const k of [0.25, 0.5, 0.75, 1]) {
     const changed = alteredParameters(base, 'inhibition', k);
@@ -155,7 +155,7 @@ test('5: C2 usa peso nominal mesmo com wEI de entrada diferente', () => {
   }
 });
 
-test('protocolo: alteracao aplicada no passo que parte de t=200', () => {
+test('protocol: change applied in the step starting from t=200', () => {
   const baseline = simulate({ initial: OFFICIAL_INITIAL });
   const altered = simulate({
     initial: OFFICIAL_INITIAL, mechanism: 'inhibition', intensity: 0.5,
