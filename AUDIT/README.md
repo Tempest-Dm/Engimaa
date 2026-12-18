@@ -1,32 +1,33 @@
-# AUDIT — ENIGMA Audit Trail
+# AUDIT — Trilha de auditoria do ENIGMA
 
-This folder records independent technical reviews of the project. It does not replace the `SPEC.md`
-(which defines what must be done) nor `HANDOFF.md`(which records what was done). It records what was **verified**, the supporting evidence, and the verdict.
+Esta pasta registra as revisões técnicas independentes do projeto. Ela não substitui o `SPEC.md`
+(que define o que deve ser feito) nem o `HANDOFF.md` (que registra o que foi feito). Registra o
+que foi **verificado**, com que evidência e com que veredito.
 
-## Naming convention
+## Convenção de nomes
 
-`AUDIT-NN.md`, numbered sequentially, never renumbered. A report is immutable after
-publication: corrections enter as `AUDIT-NN-addendum.md` or as a new report that references it.
+`AUDIT-NN.md`, numerado em sequência, nunca renumerado. Um relatório é imutável depois de
+publicado: correções entram como `AUDIT-NN-addendum.md` ou como novo relatório que o referencia.
 
-## Structure of each report
+## Estrutura de cada relatório
 
-1. Identification: commit, SPEC version, files examined.
-2. Method and real capabilities (what was executed, what was not).
-3. Findings:`A-NN`, severity P0–P3, file, location, evidence, consequence, correction, test.
-4. What is solid and must be preserved.
-5. Requirement traceability matrix → implementation → testing → evidence → state.
-6. Recommendation and decisions that are up to the maintainer.
+1. Identificação: commit, versão do SPEC, arquivos examinados.
+2. Método e capacidades reais (o que foi executado, o que não foi).
+3. Achados: `A-NN`, severidade P0–P3, arquivo, local, evidência, consequência, correção, teste.
+4. O que está sólido e deve ser preservado.
+5. Matriz de rastreabilidade requisito → implementação → teste → evidência → estado.
+6. Recomendação e decisões que cabem ao mantenedor.
 
-## Severity
+## Severidade
 
-- **P0** — invalidates fundamental results or produces false conclusions.
-- **P1** — compromises component validity, reproducibility or interpretation.
-- **P2** — localized; testing, maintenance or methodology.
-- **P3** — editorial, visual or organizational.
+- **P0** — invalida resultados fundamentais ou produz conclusões falsas.
+- **P1** — compromete validade de componente, reprodutibilidade ou interpretação.
+- **P2** — localizado; teste, manutenção ou metodologia.
+- **P3** — editorial, visual ou organizacional.
 
-## Rules
+## Regras
 
-- Audit does not approve decisions reserved for the maintainer.
-- A finding without evidence is not published as a finding; enters as an open question.
-- Result not executed is not stated as executed.
-- No code files, fixtures or tolerances are changed by an audit report.
+- Auditoria não aprova decisões reservadas ao mantenedor.
+- Achado sem evidência não é publicado como achado; entra como pergunta aberta.
+- Resultado não executado não é afirmado como executado.
+- Nenhum arquivo de código, fixture ou tolerância é alterado por um relatório de auditoria.
