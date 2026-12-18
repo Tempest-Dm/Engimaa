@@ -24,18 +24,23 @@ export function serializarCongelamento(artifact) {
       throw new RangeError('Cobertura ou risco inválidos.');
     }
   }
-  if (!escolhido || !seen.has(`${escolhido.fit}|${escolhido.margin}`)) throw new RangeError('Par escolhido ausente.');
-  const selected = pares.find(p => p.fit === escolhido.fit && p.margin === escolhido.margin);
-  if (selected.cobertura === 0 || selected.risco > 0.05) throw new RangeError('Par escolhido não é elegível.');
   const eligible = pares.filter(p => p.cobertura > 0 && p.risco <= 0.05);
-  for (const p of eligible) {
-    const score = p.cobertura - p.risco;
-    const chosenScore = selected.cobertura - selected.risco;
-    if (score > chosenScore || (score === chosenScore &&
-        (p.margin > selected.margin || (p.margin === selected.margin && p.fit < selected.fit)))) {
-      throw new RangeError('Par escolhido não segue o critério e desempate do SPEC.');
+  if (eligible.length === 0) {
+    if (escolhido !== null) throw new RangeError('Sem par elegível, escolhido deve ser null.');
+  } else {
+    if (!escolhido || !seen.has(`${escolhido.fit}|${escolhido.margin}`)) throw new RangeError('Par escolhido ausente.');
+    const selected = pares.find(p => p.fit === escolhido.fit && p.margin === escolhido.margin);
+    if (selected.cobertura === 0 || selected.risco > 0.05) throw new RangeError('Par escolhido não é elegível.');
+    for (const p of eligible) {
+      const score = p.cobertura - p.risco;
+      const chosenScore = selected.cobertura - selected.risco;
+      if (score > chosenScore || (score === chosenScore &&
+          (p.margin > selected.margin || (p.margin === selected.margin && p.fit < selected.fit)))) {
+        throw new RangeError('Par escolhido não segue o critério e desempate do SPEC.');
+      }
     }
   }
-  // JSON permite registrar somente dados, não funções ou valores BigInt implícitos.
-  return JSON.stringify({ versao: 1, commit, criterio, sementes, pares, escolhido }, null, 2) + '\n';
+  // Sem seleção, etapas posteriores não estão autorizadas por este registro.
+  return JSON.stringify({ versao: 1, commit, criterio, sementes, pares, escolhido,
+    status: eligible.length ? 'PAR_ESCOLHIDO' : 'SEM_PAR_ELEGIVEL' }, null, 2) + '\n';
 }

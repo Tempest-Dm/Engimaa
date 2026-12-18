@@ -41,3 +41,17 @@ test('rejeita seleção inválida e desempate contrário ao critério', () => {
   c.escolhido = { fit: 0, margin: 0.01 };
   assert.throws(() => serializarCongelamento(c), /desempate/);
 });
+
+test('sem par elegível registra ausência de escolha, sem inventar risco ou limiar', () => {
+  const a = exemplo();
+  for (const p of a.pares) { p.cobertura = 0; p.risco = null; }
+  a.escolhido = null;
+  const resultado = JSON.parse(serializarCongelamento(a));
+  assert.equal(resultado.status, 'SEM_PAR_ELEGIVEL');
+  assert.equal(resultado.escolhido, null);
+  assert.ok(resultado.pares.every(p => p.risco === null));
+  a.escolhido = { fit: 0, margin: 0.02 };
+  assert.throws(() => serializarCongelamento(a), /deve ser null/);
+  const b = exemplo(); b.escolhido = null;
+  assert.throws(() => serializarCongelamento(b), /ausente/);
+});
