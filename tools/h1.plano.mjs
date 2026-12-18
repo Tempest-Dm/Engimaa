@@ -7,6 +7,7 @@ import { identify } from '../core/h1.identificador.mjs';
 
 const FIT = Array.from({ length: 51 }, (_, i) => i / 100);
 const MARGEM = [0, 0.0025, 0.005, 0.01, 0.02];
+const CLASSES_CANONICAS = ['C0', ...Array(4).fill('C1'), ...Array(4).fill('C2'), ...Array(4).fill('C3')];
 
 export function compromissoChave(key) {
   if (!Buffer.isBuffer(key) || key.length !== 32) throw new RangeError('Chave deve ter 32 bytes.');
@@ -31,7 +32,12 @@ export function construirPlano({ key, manifestoBytes, catalogoBytes, codigoCommi
     if (!c || c.publicCatalog?.referenceScale !== referenceScale || c.publicCatalog.candidates?.[0]?.mechanism !== 'C0') {
       throw new RangeError('Escala ou candidato de referência inválido.');
     }
-    // Valida grade, dados públicos e estrutura; não prova identidade dos parâmetros.
+    // Os avaliadores vinculam índice à classe canônica; o identificador segue independente da ordem.
+    if (c.publicCatalog.candidates.length !== CLASSES_CANONICAS.length ||
+        CLASSES_CANONICAS.some((classe, i) => c.publicCatalog.candidates[i]?.mechanism !== classe)) {
+      throw new RangeError('Ordem de classes do catálogo difere do avaliador.');
+    }
+    // Ainda não prova a identidade das intensidades dentro de cada classe.
     identify({ observations: c.publicCatalog.candidates[0].trajectory, samplingTimes: c.samplingTimes,
       publicCatalog: c.publicCatalog, calibration: { tauFit: 0, tauMargin: 0 } });
   }

@@ -27,6 +27,12 @@ test('compromisso sintético vincula manifesto, catálogo, commit e grade sem pu
   assert.equal(checked.manifestoHash, plan.manifestoHash);
   assert.throws(() => construirPlano({ key, manifestoBytes, catalogoBytes: Buffer.from('{}'), codigoCommit,
     referenceScale: 0.5, environment: 'ambiente fictício' }), /catálogos A e B/);
+  const reordered = structuredClone(catalog);
+  for (let i = 1; i <= 4; i++) [reordered.publicCatalog.candidates[i], reordered.publicCatalog.candidates[i+4]] =
+    [reordered.publicCatalog.candidates[i+4], reordered.publicCatalog.candidates[i]];
+  assert.throws(() => construirPlano({ key, manifestoBytes,
+    catalogoBytes: Buffer.from(JSON.stringify({ A: reordered, B: reordered })), codigoCommit,
+    referenceScale: 0.5, environment: 'ambiente fictício' }), /Ordem de classes/);
   const request = { registroBytes, registroHash: sha256(registroBytes), key, manifestoBytes, catalogoBytes, codigoCommit };
   assert.equal(verificarPlano(request).manifestoHash, plan.manifestoHash);
   plan.grade.margem[0] = 0.003;
