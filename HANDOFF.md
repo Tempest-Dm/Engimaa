@@ -1174,3 +1174,24 @@ congelamento efetivo antes da busca. Não afirmar que a infraestrutura atual já
 Suíte: **58/58**. Nenhum resultado experimental, limiar escolhido ou busca. Continuam
 pendentes manifesto privado, alocação balanceada, disjunção global e testes de isolamento,
 congelamento efetivo antes da calibração, diagnósticos restantes e execução R0.
+
+---
+
+## H1-A — manifesto privado em memória e teste de R0
+
+- `4c3ee70`: construtor determinístico de manifesto privado em memória, sem criação de
+  chave, arquivo, observações ou resultados. Fisher–Yates com amostragem por rejeição;
+  derivação HMAC separada por domínio; checagem global de sementes e fluxos e resolução
+  determinística de colisões. A alocação atual reserva desenvolvimento/calibração/teste
+  em A e apenas teste em B (avaliação com limiares de A). A interpretação do tamanho de B
+  como 500 por estrato deve ser revisada antes da execução; o manifesto não é experimento.
+- `493f45c`: testes sintéticos do controle R0 sobre 13 candidatos artificiais, incluindo
+  empate exato e margens escolhidas apenas para testes. Não executa R0 do catálogo real.
+
+A suíte passou **62/62**. Os testes usam chave fictícia. O manifesto contém metadados
+privados e não deve ser entregue ao identificador nem incluído no repositório público.
+Ainda faltam armazenamento privado seguro e persistente, geração de chave real somente
+quando autorizado, congelamento de artefatos e manifesto antes das observações, verificação
+real do isolamento, tratamento e teste de colisões forçadas, observação e diagnósticos
+numéricos restantes. A unicidade de fluxos não prova independência estatística dos ruídos.
+Nenhuma busca, limiar selecionado ou resultado H1 foi produzido.
