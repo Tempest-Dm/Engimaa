@@ -1325,3 +1325,42 @@ integrado ao avaliador, proteção e persistência privada fora deste sandbox, v
 independente integral dos novos componentes e das hipóteses estatísticas, teste de
 pareamento, auditoria de logs/descritores/canais, e uma revisão do desenho final. A
 classificação de fase da decisão 14 não foi implementada nem aprovada.
+
+---
+
+## REVIEW-08 — correções e limites (parecer, não autorização)
+
+O parecer examinou `730e6c1`: reportou 96 testes, 95 aprovados e um pulado no ambiente do
+revisor, e comparações sintéticas com SciPy. Estes números são do **revisor**, não uma
+reprodução local de toda a comparação de 1.404 limites. A decisão 14 e o tamanho aprovado
+de B não foram alterados. Nenhuma execução experimental foi autorizada ou realizada.
+
+1. `5f9d3a9` rejeita limiares textuais e não finitos no congelamento; `a07fed4` testa
+   compatibilidade sintética entre pré-calibração e identificador.
+2. `93fe0e1` exige ordem canônica das classes no plano. `4451986` reconstrói catálogos A/B
+   e detecta alterações inclusive troca de intensidades dentro da classe; `6f1dd65` combina
+   verificações locais de plano e reconstrução. A reconstrução usa o código local: não prova
+   que ele corresponde ao commit declarado nem que a EDO foi resolvida exatamente. Ainda não
+   há orquestração que obrigue seu uso.
+3. `71b1d79` renomeia o antigo verificador para `verificarVinculosHashLimitado`, explicitando
+   que não autoriza execução. `verificarPlanoParaExecucao` combina verificações locais, mas
+   não autentica hash, código, ambiente ou anterioridade e não substitui o isolamento real.
+4. `1043bad` retira a alegação errada de arredondamento rigorosamente conservador. O próprio
+   REVIEW-08 deu contraexemplo n=k=500, com erro ≈3,14×10⁻¹⁵. `0539025` amplia a
+   referência Decimal para extremos. Não há garantia formal nem regra aprovada para casos
+   inferenciais próximos de 5%; essa verificação independente permanece bloqueante.
+5. `1043bad` usa lista permitida na saída da inferência, sem espalhar entrada; `ea3f3d6`
+   testa ausência do marcador privado também no avaliador. Não prova ausência absoluta de
+   vazamentos na integração futura.
+6. `9bb12e9` verifica metadados privados de pareamento contra manifesto: posições únicas,
+   tamanhos, fase, partição, semente, fluxo, candidato e nível, em ambas as versões. Detecta
+   troca de posições, omissão, duplicação, partição ou fluxo alterados. A função supõe o
+   manifesto previamente validado e não prova que observações realmente consumiram o mesmo
+   vetor de ruído: payloads podem ser trocados mantendo metadados. Falta integração que gere
+   as versões a partir da identidade verificada e teste completo dos canais privados.
+7. Custódia, backup, fsync de diretório, tratamento de escrita parcial, publicação anterior,
+   isolamento real e bloqueios do fluxo permanecem incompletos. `O_EXCL` não resolve tudo.
+
+Suíte executada localmente após correções: **106/106**, zero pulados neste ambiente.
+O script Decimal local reproduziu os extremos n=500. Nenhuma chave experimental, busca,
+limiar selecionado ou resultado científico foi gerado. H1-A continua bloqueada para execução.
