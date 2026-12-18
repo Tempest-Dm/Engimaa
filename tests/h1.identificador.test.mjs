@@ -51,3 +51,21 @@ test('recusa dados privados, grades incorretas e catálogos incompletos', () => 
   y.publicCatalog.candidates.pop();
   assert.throws(() => identify(y), /13 candidatos/);
 });
+
+test('rejeita buracos, não finitos e tempos fora da janela mesmo dentro da tolerância', () => {
+  const x = entrada();
+  delete x.samplingTimes[0];
+  assert.throws(() => identify(x), /números finitos/);
+  const y = entrada();
+  y.samplingTimes[0] = 200 - 5e-10;
+  assert.throws(() => identify(y), /grade/);
+  const z = entrada();
+  z.samplingTimes[12] = NaN;
+  assert.throws(() => identify(z), /números finitos/);
+  const w = entrada();
+  delete w.observations[10];
+  assert.throws(() => identify(w), /números finitos/);
+  const v = entrada();
+  delete v.publicCatalog.candidates[1].trajectory[10];
+  assert.throws(() => identify(v), /números finitos/);
+});

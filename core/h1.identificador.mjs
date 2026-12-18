@@ -15,7 +15,8 @@ function keysExactly(object, allowed, name) {
 }
 
 function finiteVector(vector, length, name) {
-  if (!Array.isArray(vector) || vector.length !== length || !vector.every(Number.isFinite)) {
+  if (!Array.isArray(vector) || vector.length !== length ||
+      Array.from({ length }, (_, i) => Object.hasOwn(vector, i) && Number.isFinite(vector[i])).includes(false)) {
     throw new RangeError(`${name} deve conter ${length} números finitos.`);
   }
 }
@@ -27,7 +28,9 @@ export function identify(input) {
   finiteVector(samplingTimes, 1000, 'samplingTimes');
   // A grade é verificada por tempo, não por índice presumido da trajetória completa.
   for (let i = 0; i < 1000; i++) {
-    if (Math.abs(samplingTimes[i] - (200 + i * 0.2)) > 1e-9) {
+    if (samplingTimes[i] < 200 || samplingTimes[i] >= 400 ||
+        (i > 0 && samplingTimes[i] <= samplingTimes[i - 1]) ||
+        Math.abs(samplingTimes[i] - (200 + i * 0.2)) > 1e-9) {
       throw new RangeError('samplingTimes deve ser a grade [200,400) com passo 0,2.');
     }
   }
