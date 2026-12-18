@@ -4,7 +4,8 @@ import { gerarObservacao } from '../core/h1.observacao.mjs';
 import { indiceCandidato } from './h1.pareamento.mjs';
 
 export function gerarParObservacoes({ registro, canonical, refined }) {
-  if (!registro || !/^[0-9a-f]{16}$/.test(registro.seed) || !/^[0-9a-f]{16}$/.test(registro.stream) ||
+  if (!registro || typeof registro.seed !== 'string' || typeof registro.stream !== 'string' ||
+      !/^[0-9a-f]{16}$/.test(registro.seed) || !/^[0-9a-f]{16}$/.test(registro.stream) ||
       !Number.isInteger(registro.level) || registro.level < 1 || registro.level > 5) {
     throw new RangeError('Identidade privada inválida.');
   }

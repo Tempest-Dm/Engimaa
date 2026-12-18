@@ -35,4 +35,6 @@ test('rejeita identidade, intensidade e classe inválidas', () => {
   assert.throws(() => gerarParObservacoes(b), /identidade/i);
   const c = fixture(); c.refined.candidates[1].mechanism = 'C2';
   assert.throws(() => gerarParObservacoes(c), /correspondem/);
+  const d = fixture(); d.registro.seed = 1234567890123456;
+  assert.throws(() => gerarParObservacoes(d), /identidade/i);
 });
