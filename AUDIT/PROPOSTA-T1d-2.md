@@ -1,144 +1,145 @@
-# T1d-2 proposal — strengthening the test suite
+# Proposta de T1d-2 — fortalecimento da suíte de testes
 
-Status: **proposal**, unauthorized. No lines of `tests/model.test.mjs` were changed.
-Base: AUDIT-01 (remaining findings) and AUDIT-01-addendum (reconciliation).
+Status: **proposta**, não autorizada. Nenhuma linha de `tests/model.test.mjs` foi alterada.
+Base: AUDIT-01 (achados remanescentes) e AUDIT-01-adendo (reconciliação).
 
-## Principle
+## Princípio
 
-Each test below exists because **a concrete mutation passes the current suite**. A test whose
-failure cannot be caused by any plausible change to the code is noise. The table
-indicates, for each item, the mutation it detects.
+Cada teste abaixo existe porque **uma mutação concreta passa na suíte atual**. Um teste cuja
+falha não pode ser provocada por nenhuma alteração plausível do código é ruído. A tabela
+indica, para cada item, a mutação que ele detecta.
 
-## T1d-2.1 — Order of convergence of midpoint and RK4
+## T1d-2.1 — Ordem de convergência do ponto médio e do RK4
 
-**Rationale:** checks the *schema*, not just the distance to a reference. It's the only one
-test that distinguishes "I implemented the midpoint method" from "I implemented something close."
+**Justificativa:** verifica o *esquema*, não apenas a distância a uma referência. É o único
+teste que distingue "implementei o método do ponto médio" de "implementei algo próximo".
 
-**Procedure:** refine h → h/2 → h/4 (0.2 → 0.1 → 0.05 → 0.025), always comparing
-**by temporal coordinate** (§6.7 of SPEC), not by index.
+**Procedimento:** refinar h → h/2 → h/4 (0,2 → 0,1 → 0,05 → 0,025), comparando sempre
+**por coordenada temporal** (§6.7 do SPEC), não por índice.
 
-**Acceptance criteria:**
-- error ratio between consecutive halvings at **3.5 ≤ ρ ≤ 4.5** (order 2) for the midpoint;
-- **14 ≤ ρ ≤ 18** (order 4) for RK4;
-- evaluated in the nominal condition **e** at C1 k=0.5 and C2 k=0.5.
+**Critério de aceitação:**
+- razão de erro entre halvings consecutivos em **3,5 ≤ ρ ≤ 4,5** (ordem 2) para o ponto médio;
+- **14 ≤ ρ ≤ 18** (ordem 4) para o RK4;
+- avaliado na condição nominal **e** em C1 k=0,5 e C2 k=0,5.
 
-**Mutation detected:**`midpointStep ` evaluating k2 in`t ` instead of`t+h/2`(today passes);
-`rk4Step ` with k2 using`h ` instead of`h/2`(today it passes and is not even tested).
+**Mutação detectada:** `midpointStep` avaliando k2 em `t` em vez de `t+h/2` (hoje passa);
+`rk4Step` com k2 usando `h` em vez de `h/2` (hoje passa e nem é testado).
 
-## T1d-2.2 — Integrator used in warm-up
+## T1d-2.2 — Integrador usado no aquecimento
 
-**Justification:** today `warmUp` can be exchanged for `rk4Step` and the suite passes, because the
-tolerance of 5 × 10⁻³ swallows the difference of 3.7 × 10⁻⁵.
+**Justificativa:** hoje `warmUp` pode ser trocado para `rk4Step` e a suíte passa, porque a
+tolerância de 5 × 10⁻³ engole a diferença de 3,7 × 10⁻⁵.
 
-**Procedure:** compare `warmUp()` with the constant `OFFICIAL_INITIAL`.
+**Procedimento:** comparar `warmUp()` com a constante `OFFICIAL_INITIAL`.
 
-**Acceptance criteria:** maximum difference **≤ 4 ulp** (≈ 1.1 × 10⁻¹⁵), documented as
-approximate match (§7.4), never exact equality. Additionally, check that
-`warmUp` performs exactly 15 000 midpoint steps of h = 0.2 (instrumented counter
-or verification that the result is bit-identical to that of a reference implementation
-inline in the test).
+**Critério de aceitação:** diferença máxima **≤ 4 ulp** (≈ 1,1 × 10⁻¹⁵), documentada como
+correspondência aproximada (§7.4), nunca igualdade exata. Adicionalmente, verificar que
+`warmUp` executa exatamente 15 000 passos de ponto médio de h = 0,2 (contador instrumentado
+ou verificação de que o resultado é bit-idêntico ao de uma implementação de referência
+inline no teste).
 
-**Mutation detected:**`warmUp ` calling`rk4Step `; ` warmUp`with duration other than 3000.
+**Mutação detectada:** `warmUp` chamando `rk4Step`; `warmUp` com duração diferente de 3000.
 
-## T1d-2.3 — Effective effect of C1 and C2
+## T1d-2.3 — Efeito efetivo de C1 e de C2
 
-**Justification:** today there is no **effect** test; only calculated parameters. One
-`alteredParameters ` that returns`p ` to`drive` passes the entire suite.
+**Justificativa:** hoje não há teste de **efeito**; só de parâmetros calculados. Um
+`alteredParameters` que devolvesse `p` para `drive` passa em toda a suíte.
 
-**Procedure:** for each mechanism and each k ∈ {0.25; 0.5; 0.75; 1}, compare to
-trajectory changed with the nominal in the window [200, 400).
+**Procedimento:** para cada mecanismo e cada k ∈ {0,25; 0,5; 0,75; 1}, comparar a
+trajetória alterada com a nominal na janela [200, 400).
 
-**Acceptance criteria:**
-- C1:`max|E_alt − E_ref|`≥ 1 × 10⁻² in k = 0.25 and monotonically increasing in k up to 5 × 10⁻¹;
-- C2:`max|E_alt − E_ref|`≥ 1 × 10⁻² at k = 0.25;
-- C0: exact identity (`reference ` with k=0 produces`makeParameters(p)` without change);
-- before t = 200, changed trajectory **bit-identical** to nominal.
+**Critério de aceitação:**
+- C1: `max|E_alt − E_ref|` ≥ 1 × 10⁻² em k = 0,25 e monotônica crescente em k até 5 × 10⁻¹;
+- C2: `max|E_alt − E_ref|` ≥ 1 × 10⁻² em k = 0,25;
+- C0: identidade exata (`reference` com k=0 produz `makeParameters(p)` sem alteração);
+- antes de t = 200, trajetória alterada **bit-idêntica** à nominal.
 
-**Mutation detected:** C1 no-op, C2 no-op, change applied before t=200.
+**Mutação detectada:** C1 no-op, C2 no-op, alteração aplicada antes de t=200.
 
-## T1d-2.4 — Nominal periodicity of 2T
+## T1d-2.4 — Periodicidade nominal de 2T
 
-**Justification:** is the central fact discovered by AUDIT-01 and is not protected by testing.
+**Justificativa:** é o fato central descoberto pelo AUDIT-01 e não está protegido por teste.
 
-**Procedure:** RK4 h = 0.01, integrating from `OFFICIAL_INITIAL` up to 4200 UT;
-compare s(4000) with s(4100) and s(4200).
+**Procedimento:** RK4 h = 0,01, integrando a partir de `OFFICIAL_INITIAL` até 4200 UT;
+comparar s(4000) com s(4100) e s(4200).
 
-**Acceptance criteria:**
-- \|s(t+100) − s(t)\| ≥ 1 × 10⁻¹ (periodicity T is **not** valid);
-- \|s(t+200) − s(t)\| ≤ 1 × 10⁻⁵ (2T periodicity is valid);
-- the ratio between the two quantities ≥ 1 × 10⁴.
+**Critério de aceitação:**
+- \|s(t+100) − s(t)\| ≥ 1 × 10⁻¹ (periodicidade T **não** vale);
+- \|s(t+200) − s(t)\| ≤ 1 × 10⁻⁵ (periodicidade 2T vale);
+- a razão entre as duas grandezas ≥ 1 × 10⁴.
 
-**Mutation detected:** change of τI, change of wII, or any change that alters the
-period.
+**Mutação detectada:** troca de τI, alteração de wII, ou qualquer mudança que altere o
+período.
 
-## T1d-2.5 — Temporal equivalence between A and B
+## T1d-2.5 — Equivalência temporal entre A e B
 
-**Procedure:** compare the trajectory starting at B with the trajectory starting at A
-shifted by 100 UT, in the window [0, 100].
+**Procedimento:** comparar a trajetória iniciada em B com a trajetória iniciada em A
+deslocada de 100 UT, na janela [0, 100].
 
-**Acceptance criteria:**`max|s_B(t) − s_A(t+100)| ≤ 1 × 10⁻⁵`; and
+**Critério de aceitação:** `max|s_B(t) − s_A(t+100)| ≤ 1 × 10⁻⁵`; e
 `max|s_B(t) − s_A(t)| ≥ 1 × 10⁻¹`.
 
-**Mutation detected:** any change that causes B to stop being a phase of A.
+**Mutação detectada:** qualquer alteração que faça B deixar de ser fase de A.
 
-## T1d-2.6 — Agreement between integrators on changed conditions
+## T1d-2.6 — Concordância entre integradores nas condições alteradas
 
-**Procedure:** the comparison of §7.2 of SPEC, with explicit i ↔ 20i alignment and `|t_PM(i) − t_RK(20i)| ≤ 1 × 10⁻⁹` check before comparing.
+**Procedimento:** a comparação de §7.2 do SPEC, com alinhamento i ↔ 20i explícito e
+verificação de `|t_PM(i) − t_RK(20i)| ≤ 1 × 10⁻⁹` antes de comparar.
 
-**Acceptance criteria:**`max|E|, |I| ≤ 5 × 10⁻³` in C1 and C2, all k. The value
-expected is ≤ 6.6 × 10⁻⁴; the 0.005 tolerance is that of the SPEC and should not be changed.
+**Critério de aceitação:** `max|E|, |I| ≤ 5 × 10⁻³` em C1 e C2, todos os k. O valor
+esperado é ≤ 6,6 × 10⁻⁴; a tolerância de 0,005 é a do SPEC e não deve ser trocada.
 
-**Mutation detected:** comparison misalignment (the AUDIT-01 bug itself — the test
-would fail with an error of 4.2 × 10⁻¹).
+**Mutação detectada:** desalinhamento de comparação (o próprio bug do AUDIT-01 — o teste
+falharia com erro de 4,2 × 10⁻¹).
 
-## T1d-2.7 — Phase descriptor non-degeneracy
+## T1d-2.7 — Não degenerescência do descritor de fase
 
-**Justification:** a descriptor that does not distinguish A from B is useless for H1.
+**Justificativa:** um descritor que não distingue A de B é inútil para H1.
 
-**Procedure:** calculate the vector (RMS, A(1/(2T)), A(1/T), θ(1/(2T)), θ(1/T)) for A and
-for B, window half-open.
+**Procedimento:** calcular o vetor (RMS, A(1/(2T)), A(1/T), θ(1/(2T)), θ(1/T)) para A e
+para B, janela semiaberta.
 
-**Acceptance criteria:**
-- θ(1/T) differs by **less** than 1 × 10⁻⁶ rad between A and B (documents degeneracy);
-- θ(1/(2T)) differs from **π** within 1 × 10⁻³ rad;
-- the test **fails** if someone chooses θ(1/T) as the only descriptor of H1, by assertion
-  explicit degeneracy.
+**Critério de aceitação:**
+- θ(1/T) difere de **menos** de 1 × 10⁻⁶ rad entre A e B (documenta a degenerescência);
+- θ(1/(2T)) difere de **π** dentro de 1 × 10⁻³ rad;
+- o teste **falha** se alguém escolher θ(1/T) como único descritor de H1, por asserção
+  explícita da degenerescência.
 
-**Mutation detected:** adoption of degenerate descriptor in H1.
+**Mutação detectada:** adoção de descritor degenerado em H1.
 
-## T1d-2.8 — Invariance b − θE with non-representable pair
+## T1d-2.8 — Invariância b − θE com par não representável
 
-**Procedure:** compare (b=0.1; θE=2.6), (b=0.3; θE=2.8), (b=0.7; θE=3.2) with the nominal.
+**Procedimento:** comparar (b=0,1; θE=2,6), (b=0,3; θE=2,8), (b=0,7; θE=3,2) com o nominal.
 
-**Acceptance criteria:** maximum difference ≤ 1 × 10⁻¹² (today: exactly 0).
+**Critério de aceitação:** diferença máxima ≤ 1 × 10⁻¹² (hoje: exatamente 0).
 
-**Mutation detected:** use of `b` and `θE` separately in the equation.
+**Mutação detectada:** uso de `b` e `θE` separadamente na equação.
 
-## Summary of currently undetected mutations
+## Resumo de mutações hoje não detectadas
 
-| mutation | detected today | detected after T1d-2 |
+| mutação | detectada hoje | detectada após T1d-2 |
 |---|---|---|
-| `warmUp ` with`rk4Step`| no | yes (2.2) |
-| `midpointStep` with k2 in t | no | yes (2.1) |
-| `rk4Step` with k2 in h | no | yes (2.1) |
-| C1 no-op | no | yes (2.3) |
-| C2 with coefficient 0.55 | **yes** | yes |
-| early change | **yes** | yes |
+| `warmUp` com `rk4Step` | não | sim (2.2) |
+| `midpointStep` com k2 em t | não | sim (2.1) |
+| `rk4Step` com k2 em h | não | sim (2.1) |
+| C1 no-op | não | sim (2.3) |
+| C2 com coeficiente 0,55 | **sim** | sim |
+| alteração antecipada | **sim** | sim |
 
-## Suggested execution order
+## Ordem de execução sugerida
 
-1. 2.1 and 2.6 (protect against errors of the type committed in the audit);
-2. 2.2 and 2.3 (mutations invisible today);
-3. 2.4, 2.5, 2.8 (protect the discovered facts);
-4. 2.7 (depends on decision 14 on the descriptor).
+1. 2.1 e 2.6 (protegem contra erro do tipo cometido na auditoria);
+2. 2.2 e 2.3 (mutações hoje invisíveis);
+3. 2.4, 2.5, 2.8 (protegem os fatos descobertos);
+4. 2.7 (depende de decisão 14 sobre o descritor).
 
-## Restrictions
+## Restrições
 
-- Does not change SPEC tolerances.
-- Does not change `core/model.mjs`,` tools/gerar_fixture.py`or the fixture.
-- Maintains `node:test`, without dependencies.
-- Size: estimated at +180 lines in `tests/model.test.mjs`(from 169 to ~350). This
-  **exceeds** the protocol's ~300 line limit, which applies to readable code. Two
-  options require a decision from the maintainer: (a) authorize exception; (b) divide into
-  `tests/model.numerico.test.mjs ` and`tests/model.contrato.test.mjs`, both below 300
-  and automatically discovered by `node --test`.
+- Não altera tolerâncias do SPEC.
+- Não altera `core/model.mjs`, `tools/gerar_fixture.py` nem a fixture.
+- Mantém `node:test`, sem dependências.
+- Tamanho: estimado em +180 linhas em `tests/model.test.mjs` (de 169 para ~350). Isso
+  **excede** o limite de ~300 linhas do protocolo, que se aplica a código legível. Duas
+  opções precisam de decisão do mantenedor: (a) autorizar exceção; (b) dividir em
+  `tests/model.numerico.test.mjs` e `tests/model.contrato.test.mjs`, ambos abaixo de 300
+  e descobertos automaticamente por `node --test`.
