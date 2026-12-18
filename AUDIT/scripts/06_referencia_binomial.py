@@ -30,5 +30,5 @@ def bound(n, k, upper):
     return hi if upper else lo
 
 
-for n, k in [(200, 0), (200, 1), (200, 100), (200, 199), (500, 1), (500, 250), (500, 499)]:
+for n, k in [(200, 0), (200, 1), (200, 100), (200, 199), (200, 200), (500, 0), (500, 1), (500, 250), (500, 499), (500, 500)]:
     print(n, k, format(bound(n, k, False), '.16g'), format(bound(n, k, True), '.16g'))
