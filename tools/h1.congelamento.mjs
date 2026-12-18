@@ -46,6 +46,8 @@ export function serializarCongelamento(artifact) {
     }
   }
   // Sem seleção, etapas posteriores não estão autorizadas por este registro.
-  return JSON.stringify({ versao: 1, commit, criterio, sementes, pares, escolhido,
+  return JSON.stringify({ versao: 1, commit, criterio, sementes,
+    pares: pares.map(({ fit, margin, cobertura, risco }) => ({ fit, margin, cobertura, risco })),
+    escolhido: escolhido === null ? null : { fit: escolhido.fit, margin: escolhido.margin },
     status: eligible.length ? 'PAR_ESCOLHIDO' : 'SEM_PAR_ELEGIVEL' }, null, 2) + '\n';
 }

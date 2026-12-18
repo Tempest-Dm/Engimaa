@@ -63,3 +63,9 @@ test('artefato público rejeita campos de semente privada e hash inválido', () 
   const b = exemplo(); b.sementes.hashManifesto = 'não é hash';
   assert.throws(() => serializarCongelamento(b), /manifesto privado/);
 });
+
+test('campos extras dos pares e da escolha não são publicados', () => {
+  const a = exemplo(); a.pares[4].privateSeed = 'privada'; a.escolhido.rotulo = 'privado';
+  const texto = serializarCongelamento(a);
+  assert.equal(texto.includes('privad'), false);
+});
