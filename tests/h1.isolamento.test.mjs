@@ -60,3 +60,30 @@ test('campos privados proibidos são recusados em vez de ignorados', () => {
     assert.throws(() => identify({ ...caso().public, [key]: 'x' }), /não permitido/);
   }
 });
+
+test('previsões independem da ordem de execução após reassociação externa', () => {
+  const observations = [0, 1, 2, 5, 9];
+  const jobs = observations.map((value, i) => {
+    const record = caso();
+    record.public.observations.fill(value);
+    record.private.id = `privado-${i}`;
+    return record;
+  });
+  const avaliar = ordered => Object.fromEntries(ordered.map(record =>
+    [record.private.id, identify(publicMessage(record))]));
+  const normal = avaliar(jobs);
+  const reverse = avaliar([...jobs].reverse());
+  const permuted = avaliar([jobs[2], jobs[4], jobs[0], jobs[3], jobs[1]]);
+  assert.deepEqual(reverse, normal);
+  assert.deepEqual(permuted, normal);
+});
+
+test('marcadores privados não aparecem na mensagem nem na saída serializada', () => {
+  const record = caso();
+  record.private.trueMechanism = 'MARCADOR_PRIVADO_EXCLUSIVO';
+  record.private.filename = '/privado/MARCADOR_PRIVADO_EXCLUSIVO';
+  const message = JSON.stringify(publicMessage(record));
+  const answer = JSON.stringify(identify(JSON.parse(message)));
+  assert.equal(message.includes('MARCADOR_PRIVADO_EXCLUSIVO'), false);
+  assert.equal(answer.includes('MARCADOR_PRIVADO_EXCLUSIVO'), false);
+});
