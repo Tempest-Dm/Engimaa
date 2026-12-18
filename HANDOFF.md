@@ -1531,3 +1531,26 @@ Suíte local **130/130**, sem skips neste ambiente. A rota nova é protótipo lo
 orquestração autorizada. Persistência privada e backup, âncoras anteriores independentes,
 isolamento real e vinculação entre processos, revisão independente, e verificação real de
 completude seguem bloqueantes. Não houve chave experimental, busca, limiares ou resultados.
+
+---
+
+## REVIEW-12 — completude sintética e denominadores
+
+O revisor inspecionou a rota até `c156913`, sem reproduzir o conjunto completo, e não
+identificou nesse caminho injeção externa de previsão, troca posterior dos limiares,
+duplicação de posição ou finalização com omissão. Não autorizou H1-A. Sua análise não
+comprova isolamento nem anterioridade das âncoras.
+
+`233edd1` testa a rota verdadeira até `finalizar()` para 65 estratos com n=200 e n=500,
+substituindo **todo o contexto** por um dublê que fabrica diagnósticos, classes, erros e
+três tipos de discordância. Verifica denominações por estrato e totais, contagens de
+discordância, repetição, omissão e finalização única. É um teste de controle de fluxo,
+não executa o gerador/identificador H1 e não valida cálculos, integridade das âncoras ou
+o fluxo completo com o contexto verdadeiro. Usa o recurso experimental de mock de módulos
+do Node; a suíte local Node 22 passou **131/131**, sem skips.
+
+A inferência ainda aceita contagens diretamente; portanto não há garantia de que somente
+contagens da rota a alimentem. Permanecem bloqueantes âncoras independentes anteriores,
+custódia e backup, código/processos vinculados e isolamento do identificador. Não foram
+gerados dados experimentais, busca, limiares ou resultados científicos. Decisão 14
+inalterada.
