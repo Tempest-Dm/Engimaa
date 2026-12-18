@@ -12,7 +12,7 @@ function fixture() {
   const refined = structuredClone(canonical);
   refined.referenceScale = 999; // deve ser ignorada para isolar a resolução.
   refined.candidates[1].trajectory.fill(1.25);
-  return { registro: { seed: '000000000000002a', stream: '0000000000000036', mechanism: 'C1', intensity: 0.25, level: 2 }, canonical, refined };
+  return { registro: { phase: 'A', partition: 'teste', position: 0, seed: '000000000000002a', stream: '0000000000000036', mechanism: 'C1', intensity: 0.25, level: 2 }, canonical, refined };
 }
 
 test('ambas versões usam mesma identidade, escala canônica e consumo de ruído', () => {
@@ -37,4 +37,8 @@ test('rejeita identidade, intensidade e classe inválidas', () => {
   assert.throws(() => gerarParObservacoes(c), /correspondem/);
   const d = fixture(); d.registro.seed = 1234567890123456;
   assert.throws(() => gerarParObservacoes(d), /identidade/i);
+  for (const change of [{ phase: 'INVALID' }, { partition: 'INVALID' }, { position: -1 }, { phase: 'B', partition: 'calibracao' }]) {
+    const x = fixture(); Object.assign(x.registro, change);
+    assert.throws(() => gerarParObservacoes(x), /identidade/i);
+  }
 });
