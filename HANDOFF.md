@@ -1387,3 +1387,35 @@ Suíte **110/110**, sem testes pulados neste ambiente. Não houve chave experime
 limiar selecionado ou resultados científicos. Pendentes: integração obrigatória de manifesto,
 pareamento e catálogos; pipeline isolado com bloqueios; armazenamento privado persistente e
 backup; comprovação de anterioridade; verificação numérica próxima do limiar e revisão.
+
+---
+
+## REVIEW-09 — pareamento e fronteira numérica
+
+Parecer independente examinou `01664aa`, executou seis testes específicos e quatro
+comparações com referência racional externa; não executou suíte completa nem autorizou
+H1-A. Suas comparações e conclusões são atribuídas ao revisor, não reproduzidas aqui
+integralmente. O operador de ruído pareado foi confirmado nos exemplos examinados; isso não
+prova independência matemática do PRNG nem igualdade universal de `Math` entre ambientes.
+Decisão 14 intocada.
+
+`57007f4`: operador agora rejeita fase, partição e posição inválidas, incluindo reservas
+inexistentes de B. `5cd1ae7`: testes em todos os cinco níveis com mesmo Z e escala canônica.
+`fd4680d`: reconstrói catálogos tanto em h=0,01 quanto em h=0,005, detectando passo errado
+e troca dentro da mesma classe. Essas funções **não estão integradas a uma cadeia de
+custódia imutável**: chamar o operador diretamente ainda aceita catálogos arbitrários,
+e metadados verificados não garantem a origem dos vetores. Persistência de payloads e
+cobertura exata das identidades continuam pendentes.
+
+`dde4d0e`/`a476bed`: diagnóstico separado de D=20 U_barra−L_barra usando inteiros exatos,
+bisseção diádica e α=1/2600. Aceita orçamento em bits como parâmetro computacional; não
+altera a regra, não adiciona epsilon, não governa a decisão JS e não inicia experimento.
+Retorna intervalo racional de D, cobertura zero exata ou inconclusão quando o intervalo
+cruza a fronteira. Testes: formas fechadas, frações independentes em n pequeno, exemplos
+fictícios acima/abaixo, orçamento insuficiente, permutação e n=200/500. Ainda exige revisão
+independente do código, análise de custo nos 65 estratos heterogêneos e decisão formal
+sobre procedimento/budget e tratamento de inconclusão antes de integrá-lo ao relatório.
+
+Suíte local **118/118**, sem skips neste ambiente. Nenhuma chave experimental, busca,
+limiar ou resultado científico. Custódia privada persistente/backup, prova de anterioridade,
+isolamento real, orquestração e verificações do pipeline continuam bloqueantes.
