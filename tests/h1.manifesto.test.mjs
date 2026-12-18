@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { criarManifestoPrivado } from '../tools/h1.manifesto.mjs';
+import { criarManifestoPrivado, embaralharLista } from '../tools/h1.manifesto.mjs';
 import { derivarIdentidade } from '../tools/h1.sementes.mjs';
 
 // Só chave e dados sintéticos; nenhum ruído, resultado ou limiar H1 é gerado.
@@ -36,4 +36,24 @@ test('reprodutibilidade e ordem da alocação são determinísticas; chave é ob
   const second = criarManifestoPrivado(key);
   assert.deepEqual(second, first);
   assert.throws(() => criarManifestoPrivado(Buffer.alloc(31)), RangeError);
+});
+
+test('Fisher–Yates controlado rejeita máximo uint32 para intervalo de tamanho três', () => {
+  const words = [0xffffffff, 1, 0];
+  const result = embaralharLista(['a', 'b', 'c'], () => words.shift());
+  assert.deepEqual(result, ['c', 'a', 'b']);
+  assert.equal(words.length, 0);
+  assert.throws(() => embaralharLista([0, 1], () => -1), RangeError);
+});
+
+test('alocação corresponde a vetor de referência independente e detecta ausência de embaralhamento', () => {
+  // Referência: HMAC-SHA-256 e Fisher–Yates independentes em Python hashlib/hmac;
+  // chave = 42 repetido 32 vezes, fase A, desenvolvimento, primeiras 12 posições.
+  const first = criarManifestoPrivado(key).executions.slice(0, 12)
+    .map(({ mechanism, intensity, level }) => [mechanism, intensity, level]);
+  assert.deepEqual(first, [
+    ['C3', 0.75, 4], ['C1', 0.75, 2], ['C3', 0.25, 3], ['C1', 0.5, 4],
+    ['C3', 0.75, 2], ['C1', 0.5, 3], ['C2', 0.75, 2], ['C3', 0.75, 5],
+    ['C2', 0.5, 3], ['C2', 0.75, 2], ['C3', 0.5, 2], ['C3', 1, 4],
+  ]);
 });

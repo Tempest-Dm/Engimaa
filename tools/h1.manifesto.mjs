@@ -7,6 +7,23 @@ const PHASES = ['A', 'B'];
 const PARTITIONS = [['desenvolvimento', 100], ['calibracao', 200], ['teste', 500]];
 const CANDIDATES = [['C0', 0], ...['C1', 'C2', 'C3'].flatMap(c => [0.25, 0.5, 0.75, 1].map(k => [c, k]))];
 
+// Sorteios são injetáveis para testes; produção usa somente a fonte HMAC abaixo.
+export function embaralharLista(list, next32) {
+  const result = [...list];
+  for (let i = result.length - 1; i > 0; i--) {
+    const range = i + 1;
+    const limit = Math.floor(0x100000000 / range) * range;
+    let word;
+    do {
+      word = next32();
+      if (!Number.isInteger(word) || word < 0 || word > 0xffffffff) throw new RangeError('Sorteio uint32 inválido.');
+    } while (word >= limit);
+    const j = word % range;
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
 function shuffledStrata(key, phase, partition, count) {
   const list = CANDIDATES.flatMap(([mechanism, intensity]) =>
     [1, 2, 3, 4, 5].flatMap(level => Array.from({ length: count }, () => ({ mechanism, intensity, level }))));
@@ -23,16 +40,7 @@ function shuffledStrata(key, phase, partition, count) {
     offset += 4;
     return value;
   }
-  // Sorteio por rejeição elimina viés de módulo; Fisher–Yates decrescente.
-  for (let i = list.length - 1; i > 0; i--) {
-    const range = i + 1;
-    const limit = Math.floor(0x100000000 / range) * range;
-    let word;
-    do { word = uint32(); } while (word >= limit);
-    const j = word % range;
-    [list[i], list[j]] = [list[j], list[i]];
-  }
-  return list;
+  return embaralharLista(list, uint32);
 }
 
 export function criarManifestoPrivado(key) {
