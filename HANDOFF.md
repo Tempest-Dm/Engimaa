@@ -1478,3 +1478,26 @@ segurança do ambiente; dependência injetável é usada nos testes e não é co
 Não se deve executar H1 ou apresentar resultados enquanto esses requisitos permanecerem
 abertos. Decisão 14 intocada. Suíte local **126/126**, zero skips; nenhuma chave experimental,
 busca, limiar selecionado ou resultado científico.
+
+---
+
+## H1-A — bloqueio local de conjuntos reservados e integridade Git
+
+`f16bb2f`/`659c833`: contextos de calibração e teste agora exigem artefato de seleção
+estruturalmente válido, com par elegível, contagens e hash esperado; os limiares são
+extraídos do artefato e congelados em memória. O teste de desenvolvimento não exige
+seleção. Testes fictícios cobrem ausência de artefato, hash divergente e aceitação de um
+artefato válido. Isso é um **bloqueio local**, não uma prova de anterioridade: o hash
+esperado deve vir de fonte confiável fixada externamente. Também não comprova execução
+isolada nem impede que alguém contorne a API chamando módulos de baixo nível.
+
+`9669a57`: verificador Git local exige raiz e HEAD esperados, índice/arquivos rastreados
+limpos e ausência de arquivos não rastreados não ignorados; testes usam repositório
+fictício e mudanças não rastreadas/rastreadas/indexadas. Não autentica origem remota,
+runtime, arquivos ignorados nem garante ausência de modificações após a checagem. Ainda
+não está integrado a uma orquestração experimental.
+
+Suíte: **128/128**, sem skips aqui. Continuam bloqueantes custódia privada persistente e
+backup, anterioridade dos compromissos, isolamento real integrado, vínculo autenticado de
+payloads e uma orquestração que imponha os controles. Não foram gerados chave experimental,
+busca, limiar selecionado ou resultados científicos; decisão 14 permanece pendente.
