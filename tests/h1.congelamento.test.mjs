@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { serializarCongelamento } from '../tools/h1.congelamento.mjs';
+
+// Dados de brinquedo para validar o formato; não são execuções do experimento.
+function exemplo() {
+  const pares = [];
+  for (let i = 0; i <= 50; i++) for (const margin of [0, 0.0025, 0.005, 0.01, 0.02]) {
+    pares.push({ fit: i / 100, margin, cobertura: 0, risco: null });
+  }
+  Object.assign(pares[4], { cobertura: 0.4, risco: 0.02 });
+  return { commit: 'a'.repeat(40), criterio: 'pontuação e desempate de 13.6.2',
+    sementes: { descricao: 'exemplo fictício, não é protocolo' }, pares, escolhido: { fit: 0, margin: 0.02 } };
+}
+
+test('serializa artefato sintético completo sem escrever arquivo ou executar busca', () => {
+  const a = exemplo();
+  const decoded = JSON.parse(serializarCongelamento(a));
+  assert.equal(decoded.versao, 1);
+  assert.deepEqual(decoded.pares, a.pares);
+  assert.deepEqual(decoded.escolhido, a.escolhido);
+});
+
+test('rejeita grade incompleta, duplicada e risco indefinido codificado como zero', () => {
+  const a = exemplo(); a.pares.pop();
+  assert.throws(() => serializarCongelamento(a), /255/);
+  const b = exemplo(); b.pares[0] = b.pares[1];
+  assert.throws(() => serializarCongelamento(b), /duplicado/);
+  const c = exemplo(); c.pares[0].risco = 0;
+  assert.throws(() => serializarCongelamento(c), /risco/);
+});
+
+test('rejeita seleção inválida e desempate contrário ao critério', () => {
+  const a = exemplo(); a.escolhido = { fit: 0, margin: 0 };
+  assert.throws(() => serializarCongelamento(a), /elegível/);
+  const b = exemplo();
+  Object.assign(b.pares[9], { cobertura: 0.5, risco: 0.02 });
+  assert.throws(() => serializarCongelamento(b), /critério/);
+  const c = exemplo();
+  Object.assign(c.pares[3], { cobertura: 0.4, risco: 0.02 });
+  c.escolhido = { fit: 0, margin: 0.01 };
+  assert.throws(() => serializarCongelamento(c), /desempate/);
+});

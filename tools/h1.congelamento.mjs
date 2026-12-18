@@ -1,0 +1,41 @@
+// Estrutura do artefato de 13.6.5; não executa a busca nem escreve arquivos.
+// Validação estrutural não prova disjunção de sementes, integridade ou aprovação do protocolo.
+const MARGENS = [0, 0.0025, 0.005, 0.01, 0.02];
+const FITS = Array.from({ length: 51 }, (_, i) => i / 100);
+const PAIRS = new Set(FITS.flatMap(fit => MARGENS.map(margin => `${fit}|${margin}`)));
+
+export function serializarCongelamento(artifact) {
+  if (!artifact || typeof artifact !== 'object' || Array.isArray(artifact)) throw new TypeError('Artefato inválido.');
+  const { pares, escolhido, sementes, criterio, commit } = artifact;
+  if (typeof commit !== 'string' || !/^[0-9a-f]{40}$/.test(commit)) throw new RangeError('Commit deve ser um hash completo.');
+  if (typeof criterio !== 'string' || !criterio.trim()) throw new RangeError('Registre critério e desempate.');
+  if (!sementes || typeof sementes !== 'object' || Array.isArray(sementes) || !Object.keys(sementes).length) {
+    throw new RangeError('Registre as sementes e sua derivação.');
+  }
+  if (!Array.isArray(pares) || pares.length !== 255) throw new RangeError('São necessários 255 pares.');
+  const seen = new Set();
+  for (const p of pares) {
+    if (!p || typeof p !== 'object') throw new RangeError('Métrica de par inválida.');
+    const key = `${p.fit}|${p.margin}`;
+    if (!PAIRS.has(key) || seen.has(key)) throw new RangeError('Grade incompleta ou par duplicado.');
+    seen.add(key);
+    if (!Number.isFinite(p.cobertura) || p.cobertura < 0 || p.cobertura > 1 ||
+        (p.cobertura === 0 ? p.risco !== null : !Number.isFinite(p.risco) || p.risco < 0 || p.risco > 1)) {
+      throw new RangeError('Cobertura ou risco inválidos.');
+    }
+  }
+  if (!escolhido || !seen.has(`${escolhido.fit}|${escolhido.margin}`)) throw new RangeError('Par escolhido ausente.');
+  const selected = pares.find(p => p.fit === escolhido.fit && p.margin === escolhido.margin);
+  if (selected.cobertura === 0 || selected.risco > 0.05) throw new RangeError('Par escolhido não é elegível.');
+  const eligible = pares.filter(p => p.cobertura > 0 && p.risco <= 0.05);
+  for (const p of eligible) {
+    const score = p.cobertura - p.risco;
+    const chosenScore = selected.cobertura - selected.risco;
+    if (score > chosenScore || (score === chosenScore &&
+        (p.margin > selected.margin || (p.margin === selected.margin && p.fit < selected.fit)))) {
+      throw new RangeError('Par escolhido não segue o critério e desempate do SPEC.');
+    }
+  }
+  // JSON permite registrar somente dados, não funções ou valores BigInt implícitos.
+  return JSON.stringify({ versao: 1, commit, criterio, sementes, pares, escolhido }, null, 2) + '\n';
+}
