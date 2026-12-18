@@ -6,9 +6,9 @@ function strata(aceitos, errors) {
   return Array.from({ length: 65 }, (_, i) => ({ candidato: Math.floor(i / 5), nivel: i % 5 + 1,
     aceitos, erros: i < errors ? 1 : 0 }));
 }
-function check(estratos, bits) {
+function check(estratos, bits, n = 200) {
   const p = spawnSync('python3', ['AUDIT/scripts/08_intervalos_racionais.py'], {
-    input: JSON.stringify({ n: 200, bits, estratos }), encoding: 'utf8', timeout: 60000,
+    input: JSON.stringify({ n, bits, estratos }), encoding: 'utf8', timeout: 60000,
   });
   assert.equal(p.status, 0, p.stderr);
   return JSON.parse(p.stdout);
@@ -50,4 +50,14 @@ test('estratos permutados preservam as cotas e a execução rejeita duplicatas',
   });
   assert.notEqual(p.status, 0);
   assert.match(p.stderr, /duplicado/);
+});
+
+test('n=500 aceita contagens heterogêneas e refinar estreita o intervalo', () => {
+  const sample = strata(500, 0);
+  sample[0].aceitos = 250; sample[0].erros = 1;
+  const a = check(sample, 8, 500), b = check(sample, 16, 500);
+  const alo = BigInt(a.d_min_numerador), ahi = BigInt(a.d_max_numerador), aden = BigInt(a.denominador);
+  const blo = BigInt(b.d_min_numerador), bhi = BigInt(b.d_max_numerador), bden = BigInt(b.denominador);
+  assert.ok(blo * aden >= alo * bden);
+  assert.ok(bhi * aden <= ahi * bden);
 });
