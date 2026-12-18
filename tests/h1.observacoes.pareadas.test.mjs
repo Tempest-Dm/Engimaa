@@ -42,3 +42,16 @@ test('rejeita identidade, intensidade e classe inválidas', () => {
     assert.throws(() => gerarParObservacoes(x), /identidade/i);
   }
 });
+
+test('o mesmo vetor Z alimenta as duas versões em todos os cinco níveis', () => {
+  for (const [level, rho] of [0.01, 0.025, 0.05, 0.1, 0.2].entries()) {
+    const input = fixture(); input.registro.level = level + 1;
+    const output = gerarParObservacoes(input);
+    const rng = createPcg32(42n, 54n);
+    for (let i = 0; i < 1000; i++) {
+      const noise = rho * 0.5 * rng.normal();
+      assert.equal(output.observations[i], 1 + noise);
+      assert.equal(output.refinedObservations[i], 1.25 + noise);
+    }
+  }
+});
