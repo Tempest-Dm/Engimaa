@@ -30,6 +30,9 @@ test('rota fictícia mantém âncoras, previsão interna e completude vinculadas
   const altered = structuredClone(congelamento); altered.criterio = 'alterado';
   assert.throws(() => criarRotaReservada({ ancora, parametros: { ...parametros, congelamento: altered } }), /Hash/);
   const route = criarRotaReservada({ ancora, parametros });
+  // Demonstra a limitação: se o próprio chamador troca artefato e âncora, a checagem local aceita.
+  const novaAncora = { ...ancora, selecao: sha256(Buffer.from(serializarCongelamento(altered))) };
+  assert.doesNotThrow(() => criarRotaReservada({ ancora: novaAncora, parametros: { ...parametros, congelamento: altered } }));
   assert.deepEqual(Object.keys(route).sort(), ['executar', 'finalizar']);
   assert.throws(() => route.executar(0, { status: 'IDENTIFIED', mechanism: 'C0' }), /somente a posição/);
   assert.equal(route.executar(0), undefined);
