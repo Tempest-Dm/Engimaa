@@ -69,3 +69,25 @@ test('rejeita buracos, não finitos e tempos fora da janela mesmo dentro da tole
   delete v.publicCatalog.candidates[1].trajectory[10];
   assert.throws(() => identify(v), /números finitos/);
 });
+
+test('empate de intensidades da mesma classe não força ambiguidade entre classes', () => {
+  const x = entrada();
+  x.publicCatalog.candidates[2].trajectory.fill(1);
+  const result = identify(x);
+  assert.equal(result.status, 'IDENTIFIED');
+  assert.equal(result.mechanism, 'C1');
+});
+
+test('as fronteiras de ajuste e de margem são respeitadas nos dois lados', () => {
+  const x = entrada();
+  x.observations.fill(0.5);
+  x.calibration = { tauFit: 0.5 - 1e-6, tauMargin: 0 };
+  assert.equal(identify(x).status, 'NO_COMPATIBLE_MODEL');
+  x.calibration.tauFit = 0.5 + 1e-6;
+  assert.equal(identify(x).status, 'AMBIGUOUS');
+  x.observations.fill(1);
+  x.calibration = { tauFit: 0, tauMargin: 1 - 1e-6 };
+  assert.equal(identify(x).status, 'IDENTIFIED');
+  x.calibration.tauMargin = 1 + 1e-6;
+  assert.equal(identify(x).status, 'AMBIGUOUS');
+});
