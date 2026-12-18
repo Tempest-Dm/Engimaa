@@ -19,9 +19,17 @@ test('inspeciona commit e sujeira em repositório fictício, sem modificar o pro
     git(dir, ['config', 'user.name', 'Teste']);
     git(dir, ['config', 'user.email', 'teste@example.invalid']);
     writeFileSync(join(dir, 'x.txt'), 'original\n');
-    git(dir, ['add', 'x.txt']);
+    writeFileSync(join(dir, '.gitignore'), 'ignored.cjs\n');
+    git(dir, ['add', 'x.txt', '.gitignore']);
     git(dir, ['commit', '-q', '-m', 'fixture']);
     const commit = git(dir, ['rev-parse', 'HEAD']);
+    assert.equal(verificarArvoreGit({ directory: dir, commit }), true);
+    // Demonstração de LIMITE: arquivo ignorado pode influenciar processo mesmo após a checagem.
+    writeFileSync(join(dir, 'ignored.cjs'), 'process.stdout.write("antes")');
+    assert.equal(verificarArvoreGit({ directory: dir, commit }), true);
+    writeFileSync(join(dir, 'ignored.cjs'), 'process.stdout.write("depois")');
+    const child = spawnSync(process.execPath, [join(dir, 'ignored.cjs')], { encoding: 'utf8' });
+    assert.equal(child.stdout, 'depois');
     assert.equal(verificarArvoreGit({ directory: dir, commit }), true);
     assert.throws(() => verificarArvoreGit({ directory: dir, commit: '0'.repeat(40) }), /divergente/);
     writeFileSync(join(dir, 'novo.txt'), 'untracked');
@@ -31,6 +39,11 @@ test('inspeciona commit e sujeira em repositório fictício, sem modificar o pro
     assert.throws(() => verificarArvoreGit({ directory: dir, commit }), /limpa/);
     git(dir, ['add', 'x.txt']);
     assert.throws(() => verificarArvoreGit({ directory: dir, commit }), /limpa/);
+    git(dir, ['commit', '-q', '-m', 'outro commit']);
+    const outroCommit = git(dir, ['rev-parse', 'HEAD']);
+    assert.throws(() => verificarArvoreGit({ directory: dir, commit }), /divergente/);
+    // Fornecer o novo hash pelo chamador passa: a confiança deve vir de uma âncora externa.
+    assert.equal(verificarArvoreGit({ directory: dir, commit: outroCommit }), true);
     mkdirSync(join(dir, 'sub'));
     assert.throws(() => verificarArvoreGit({ directory: join(dir, 'sub'), commit }), /Raiz/);
   } finally {
