@@ -930,6 +930,13 @@ busca reaberta) — e isso é auditável pelo artefato de congelamento de 13.6.5
 Desenvolvimento 100 / calibração 200 / teste final 500 realizações por candidato e nível.
 Total em A: 13 × 5 × 800 = **52.000 observações**.
 
+**Referência B — confirmado pelo mantenedor.** B usa exclusivamente teste com **500
+realizações em cada um dos 65 estratos**, totalizando **32.500**. Não há seleção ou
+calibração em B. Usam-se catálogo em B, escala nominal A e limiares congelados em A; a
+inferência de §13.6.4 é aplicada separadamente em B. A reserva conjunta é de 84.500
+realizações (52.000 em A e 32.500 em B). Referência de fase B não é a etapa experimental
+H1-B de independência numérica.
+
 **Ressalva obrigatória (decisão do mantenedor, 13/12/2026):** 52.000 realizações de ruído
 sobre as mesmas trajetórias medem incerteza estatística, **não generalização**. Nenhum
 relatório pode apresentar esse volume como evidência de generalização para outros

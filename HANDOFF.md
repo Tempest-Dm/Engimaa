@@ -1230,3 +1230,13 @@ calibração. Identificador em processo separado sob mesmo usuário não garante
 real de arquivos. Faltam custódia privada efetiva, commits de compromisso, bloqueio de
 transições, negação real de acesso, testes de ambiente/descritores/logs e do pipeline.
 Nenhuma chave experimental, limiar ou resultado foi gerado. Suíte **67/67**.
+
+---
+
+## Referência de fase B — tamanho do teste confirmado
+
+O mantenedor respondeu **"Eu confirmo"** à proposta de referência B: apenas teste, 500
+realizações em cada um dos 65 estratos (32.500); nenhuma seleção ou calibração em B;
+catálogo em B, escala nominal A e limiares congelados em A; inferência separada. Registrado
+em §13.7. A confirmação resolve a ambiguidade apontada no REVIEW-07, não autoriza por si
+só execução, geração de chave ou busca. Referência de fase B não é etapa H1-B.
