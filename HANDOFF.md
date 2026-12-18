@@ -1447,3 +1447,13 @@ com limite fixado antes dos dados e sem decisão inferencial definitiva se incon
 Qualquer regra de conclusão deve manter igualdade aprovada e não alterar a meta. Decisão 14
 e tamanho de B mantidos. Suíte local **120/120**, sem skips neste ambiente. Não foram
 gerados chave experimental, limiar escolhido ou resultados de H1-A.
+
+---
+
+## Aprovação do orçamento racional
+
+O mantenedor respondeu **"aprovo, e pode levar um limite total de 15 minutos"** à proposta
+8 → 16 → 32 → 64 bits, limite total e inconclusão sem aprovação/reprovação automática.
+Registrado em §13.14 com **15 minutos cumulativos por verificação**, não por etapa. A
+igualdade e a meta de 5% permanecem inalteradas. Erro de execução não é resultado
+estatístico. A aprovação não autoriza execução experimental nem modifica decisão 14.

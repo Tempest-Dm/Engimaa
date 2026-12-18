@@ -1145,3 +1145,24 @@ refinada é comparada separadamente. Avaliar gerador e efeito conjunto como diag
 separados com o mesmo ruído padronizado, sem contar versões pareadas como novas réplicas.
 O procedimento detalhado, sementes, isolamento e artefato de congelamento efetivo ainda
 precisam ser implementados e testados antes da busca.
+
+### 13.14 Procedimento aprovado para verificação racional da fronteira
+
+O mantenedor aprovou a sequência proposta e alterou seu orçamento total: **"aprovo, e
+pode levar um limite total de 15 minutos"**. Para cada verificação, tentar os orçamentos
+**8, 16, 32 e 64 bits, nessa ordem**, com limite total cumulativo de **15 minutos**. A
+sequência e o limite são fixados antes dos dados; não se escolhe uma precisão em função de
+qual resultado favorece a conclusão.
+
+Com intervalos racionais obtidos por comparações binomiais exatas, verificar a desigualdade
+D = 20 U_barra − L_barra: com cobertura inferior comprovadamente positiva, D ≤ 0 satisfaz
+a condição de risco; D > 0 não a satisfaz. A igualdade permanece incluída. Cobertura zero
+exata não satisfaz a condição de cobertura. Se o intervalo não resolver o sinal ao fim da
+sequência, ou se o tempo total terminar, registrar **verificação inconclusiva**, sem declarar
+aprovação ou reprovação estatística automática. Falha de execução não é resultado
+estatístico e também impede conclusão automática. Não adicionar epsilon, não excluir casos
+e não alterar a meta de 5%.
+
+A aprovação deste procedimento **não autoriza a execução experimental** nem resolve, por
+si, custódia privada, comprovação de anterioridade ou isolamento. A decisão 14 permanece
+pendente e inalterada.
