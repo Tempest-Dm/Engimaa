@@ -1364,3 +1364,26 @@ de B não foram alterados. Nenhuma execução experimental foi autorizada ou rea
 Suíte executada localmente após correções: **106/106**, zero pulados neste ambiente.
 O script Decimal local reproduziu os extremos n=500. Nenhuma chave experimental, busca,
 limiar selecionado ou resultado científico foi gerado. H1-A continua bloqueada para execução.
+
+---
+
+## H1-A — ruído pareado e precisão independente
+
+`83728f0`/`57e2826`/`1ed98f4`: operador privado que usa o mesmo par de semente e fluxo,
+consumo PCG e escala canônica para gerar as duas observações de uma realização em dois
+catálogos. Os testes usam identidades fictícias e verificam o ruído ponto a ponto, inclusive
+que a escala refinada não substitui a canônica. O retorno contém apenas as duas observações,
+sem os metadados privados. Ainda é responsabilidade do chamador validar o manifesto, a fase,
+as intensidades e a origem dos catálogos; este componente isolado não constitui uma
+orquestração segura nem autentica seus argumentos.
+
+`de74c30`: diagnóstico independente em Python Decimal, a 50 e 80 dígitos, dos limites e da
+razão agregada. Não acrescenta epsilon, não altera a meta nem toma decisão. Testado com
+contagens fictícias contra o código JS, incluindo cobertura zero e exclusão de metadado
+privado. Concordância em dois cálculos não é aritmética intervalar nem garantia rigorosa;
+ainda falta definir e validar como tratar decisão perto de 5% sem alterar a regra aprovada.
+
+Suíte **110/110**, sem testes pulados neste ambiente. Não houve chave experimental, busca,
+limiar selecionado ou resultados científicos. Pendentes: integração obrigatória de manifesto,
+pareamento e catálogos; pipeline isolado com bloqueios; armazenamento privado persistente e
+backup; comprovação de anterioridade; verificação numérica próxima do limiar e revisão.
