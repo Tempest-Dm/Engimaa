@@ -1069,3 +1069,30 @@ Para revisão independente, levantar a regra precisa de alocação de sementes s
 vazamento por rótulo, o tratamento de nenhum par elegível na busca e a regra
 operacional de verificação numérica próxima aos limiares, antes de rodar o experimento.
 A decisão 14 continua pendente; nenhuma classificação de fase foi implementada.
+
+---
+
+## H1-A — contratos e infraestrutura de congelamento
+
+Orientação recebida: avançar em contratos, isolamento e artefato de congelamento;
+fechar sementes e estabilidade antes da busca; não modificar decisão 14; não gerar
+limiares ou resultados enquanto os pontos estiverem indefinidos. **Orientação técnica,
+não aprovação formal de alteração normativa.**
+
+- `09f69c0`: validação de vetores densos e finitos; tempos dentro de [200,400),
+  crescentes e alinhados à grade. Vetores esparsos antes passavam em `every`.
+- `9c8385d`: testes de contrato, inclusive processo separado com mensagem JSON pública,
+  permutação do catálogo, empate e recusa de campos privados. A projeção de dados privados
+  nesses testes é sintética; não comprova o isolamento da futura cadeia de observação nem
+  ausência absoluta de vazamento. Alterar a semente no teste altera apenas metadados,
+  preservando a observação, e não pretende provar invariância ao regenerar ruído.
+- `dbeeb0b`: serialização e verificação estrutural de 255 pares, risco indefinido, escolha
+  e desempate com dados sintéticos. Não cria arquivo de congelamento, nem executa busca;
+  verificação estrutural não garante integridade, disjunção de sementes, procedência,
+  nem versionamento antes do teste. O protocolo de sementes e a execução permanecem abertos.
+
+Suíte: **47/47**. Nenhum limiar ou resultado experimental de H1 foi gerado. Falta concluir
+protocolo de sementes, procedimento de estabilidade, gerador de observações e avaliação;
+políticas que alterem decisões numéricas e eventual revisão da expectativa de R0 requerem
+aprovação do mantenedor. A comparação h=0,01 versus h=0,005 é evidência empírica, não uma
+cota rigorosa automática do erro.
