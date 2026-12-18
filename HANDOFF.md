@@ -1419,3 +1419,31 @@ sobre procedimento/budget e tratamento de inconclusão antes de integrá-lo ao r
 Suíte local **118/118**, sem skips neste ambiente. Nenhuma chave experimental, busca,
 limiar ou resultado científico. Custódia privada persistente/backup, prova de anterioridade,
 isolamento real, orquestração e verificações do pipeline continuam bloqueantes.
+
+---
+
+## REVIEW-10 — integração e orçamento racional
+
+Parecer independente sobre `d5366f5`: não encontrou defeito demonstrado nos sentidos das
+caudas, cotas ou estados do diagnóstico racional. Reportou benchmarks de até 56,18 s em
+n=500/64 bits naquele ambiente e exemplos heterogêneos; **não** é limite máximo nem medição
+local desta implementação. O parecer não aprovou procedimento e não autorizou H1-A.
+
+`6121531` adiciona contexto pareado em memória: copia os buffers, valida localmente plano,
+manifesto e reconstrução dos catálogos canônico e refinado, toma os registros do manifesto,
+congela objetos internos e devolve vetores imutáveis. Rastreia posição única e recusa
+substituição de objeto, reuso e conclusão com registros não consumidos. Testado com chave
+fictícia: falha de hash e troca de intensidade refinada bloqueiam a construção; alteração
+posterior dos buffers não muda as cópias. O contexto não executa o experimento nem
+comprova anterioridade do compromisso, identidade do código efetivamente executado,
+custódia, OS sandbox, publicação externa ou que o chamador não contorne suas funções.
+A verificação por identidade de objeto não equivale a protocolo serializado entre processos
+ou rastreamento autenticado de payloads persistidos. Falta integrá-lo e testá-lo no pipeline
+real isolado; nunca se deve afirmar isolamento completo com base nesse teste.
+
+O orçamento de bits e de tempo do diagnóstico racional e o tratamento operacional de
+inconclusão **ainda não foram aprovados**. Proposta do revisor: sequência 8/16/32/64 bits,
+com limite fixado antes dos dados e sem decisão inferencial definitiva se inconclusivo.
+Qualquer regra de conclusão deve manter igualdade aprovada e não alterar a meta. Decisão 14
+e tamanho de B mantidos. Suíte local **120/120**, sem skips neste ambiente. Não foram
+gerados chave experimental, limiar escolhido ou resultados de H1-A.
