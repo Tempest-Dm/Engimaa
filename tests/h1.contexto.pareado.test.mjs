@@ -39,6 +39,8 @@ test('contexto vincula cópias verificadas, rejeita substituição e duplicaçã
     pares, escolhido: { fit: 0, margin: 0.02 } };
   const congelamentoHash = sha256(Buffer.from(serializarCongelamento(congelamento)));
   const reserved = criarContextoPareado({ ...params, partition: 'calibracao', congelamento, congelamentoHash });
+  assert.throws(() => criarContextoPareado({ ...params, partition: 'calibracao', congelamento,
+    congelamentoHash: '0'.repeat(64) }), /Hash do congelamento/);
   assert.deepEqual(reserved.calibration, { tauFit: 0, tauMargin: 0.02 });
   assert.ok(Object.isFrozen(reserved.calibration));
   assert.equal(reserved.total, 13000);
