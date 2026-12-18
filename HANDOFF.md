@@ -1554,3 +1554,22 @@ contagens da rota a alimentem. Permanecem bloqueantes âncoras independentes ant
 custódia e backup, código/processos vinculados e isolamento do identificador. Não foram
 gerados dados experimentais, busca, limiares ou resultados científicos. Decisão 14
 inalterada.
+
+---
+
+## H1-A — ligação local de contagens ao relatório
+
+`60bec5d` congela a lista e os registros produzidos pela finalização da rota reservada e
+registra sua identidade com o respectivo n em `WeakMap` privado. A nova função
+`relatarResultadoReservado` só encaminha ao relatório o objeto concluído nessa instância
+do módulo, recuperando n internamente; rejeita cópias, objetos inventados e mudanças na
+lista ou nos registros. O relatório mantém separadas aproximação e conclusão racional.
+
+O teste de fluxo completo usa contexto **e relatório simulados** para n=200 e n=500:
+verifica identidade, n correto, rejeição de cópia e imutabilidade. Não mede a integração
+real com o subprocesso racional; os testes do relatório existente continuam separados.
+Suíte local **131/131**, sem skips. Isso é vínculo de identidade em memória, não uma
+fronteira de segurança: não persiste entre processos, não autentica âncoras nem ambiente,
+e funções de inferência e relatório de baixo nível ainda aceitam contagens arbitrárias.
+A fonte confiável de âncoras, custódia/backup, isolamento e identificação do código
+executado continuam bloqueantes. Nenhuma execução experimental ou alteração da decisão 14.
