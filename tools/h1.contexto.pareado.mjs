@@ -3,6 +3,7 @@
 import { verificarPlanoParaExecucao } from './h1.verificacao.execucao.mjs';
 import { verificarCatalogosCanonicos } from './h1.vinculo.catalogo.mjs';
 import { gerarParObservacoes } from './h1.observacoes.pareadas.mjs';
+import { verificarPreCalibracao } from './h1.compromissos.mjs';
 
 function freezeDeep(value) {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) {
@@ -13,14 +14,24 @@ function freezeDeep(value) {
 }
 
 export function criarContextoPareado({ phase, partition, key, manifestoBytes, catalogoBytes,
-  refinadoBytes, registroBytes, registroHash, codigoCommit }) {
+  refinadoBytes, registroBytes, registroHash, codigoCommit, congelamento, congelamentoHash }) {
   if (!['A', 'B'].includes(phase) || !['desenvolvimento', 'calibracao', 'teste'].includes(partition) ||
       (phase === 'B' && partition !== 'teste')) throw new RangeError('Fase ou conjunto inválido.');
+  if (partition !== 'desenvolvimento' && (!congelamento || typeof congelamentoHash !== 'string' ||
+      !/^[0-9a-f]{64}$/.test(congelamentoHash))) throw new Error('Conjunto reservado exige congelamento verificado.');
   // Tomar cópias ANTES da verificação para evitar trocar buffers em posse do chamador.
   const manifest = Buffer.from(manifestoBytes), catalog = Buffer.from(catalogoBytes);
   const refined = Buffer.from(refinadoBytes), plan = Buffer.from(registroBytes), secret = Buffer.from(key);
-  verificarPlanoParaExecucao({ key: secret, manifestoBytes: manifest, catalogoBytes: catalog,
+  const comprovante = verificarPlanoParaExecucao({ key: secret, manifestoBytes: manifest, catalogoBytes: catalog,
     registroBytes: plan, registroHash, codigoCommit });
+  let calibration = null;
+  if (partition !== 'desenvolvimento') {
+    // O hash esperado deve ser obtido de compromisso confiável anterior, fora deste módulo.
+    const frozen = structuredClone(congelamento);
+    const result = verificarPreCalibracao({ comprovante, registroHashAnterior: registroHash, congelamento: frozen });
+    if (result.congelamentoHash !== congelamentoHash) throw new Error('Hash do congelamento divergente.');
+    calibration = Object.freeze({ tauFit: frozen.escolhido.fit, tauMargin: frozen.escolhido.margin });
+  }
   verificarCatalogosCanonicos(refined, 0.005);
   const canonical = freezeDeep(JSON.parse(catalog.toString('utf8'))[phase]);
   const refinado = freezeDeep(JSON.parse(refined.toString('utf8'))[phase]);
@@ -49,5 +60,5 @@ export function criarContextoPareado({ phase, partition, key, manifestoBytes, ca
   }
   // O identificador deve receber apenas observação, tempos, catálogo público e calibração.
   return Object.freeze({ gerar, consumir, verificarCompleto, samplingTimes: canonical.samplingTimes,
-    publicCatalog: canonical.publicCatalog, total: records.length });
+    publicCatalog: canonical.publicCatalog, calibration, total: records.length });
 }

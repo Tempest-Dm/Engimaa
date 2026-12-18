@@ -4,6 +4,7 @@ import { createCatalog } from '../core/h1.catalogo.mjs';
 import { serializarManifestoPrivado } from '../tools/h1.manifesto.verificacao.mjs';
 import { construirPlano } from '../tools/h1.plano.mjs';
 import { sha256 } from '../tools/h1.compromissos.mjs';
+import { serializarCongelamento } from '../tools/h1.congelamento.mjs';
 import { criarContextoPareado } from '../tools/h1.contexto.pareado.mjs';
 
 // Chave fictícia: somente teste de contrato; não é execução experimental.
@@ -26,6 +27,21 @@ test('contexto vincula cópias verificadas, rejeita substituição e duplicaçã
     [swapped.A.publicCatalog.candidates[2], swapped.A.publicCatalog.candidates[1]];
   assert.throws(() => criarContextoPareado({ ...params, refinadoBytes: Buffer.from(JSON.stringify(swapped)) }), /diferem/);
   assert.equal(ctx.total, 6500);
+  assert.equal(ctx.calibration, null);
+  // Congelamento inteiramente fictício para testar o contrato de etapa reservada.
+  const pares = [];
+  for (let i = 0; i <= 50; i++) for (const margin of [0, 0.0025, 0.005, 0.01, 0.02]) {
+    pares.push({ fit: i / 100, margin, cobertura: 0, risco: null, aceitos: 0, erros: 0, total: 6500 });
+  }
+  Object.assign(pares[4], { cobertura: 0.4, risco: 0.02, aceitos: 2600, erros: 52 });
+  const congelamento = { commit: codigoCommit, criterio: 'fictício',
+    sementes: { protocolo: 'fictício', algoritmo: 'fictício', hashManifesto: sha256(manifestoBytes) },
+    pares, escolhido: { fit: 0, margin: 0.02 } };
+  const congelamentoHash = sha256(Buffer.from(serializarCongelamento(congelamento)));
+  const reserved = criarContextoPareado({ ...params, partition: 'calibracao', congelamento, congelamentoHash });
+  assert.deepEqual(reserved.calibration, { tauFit: 0, tauMargin: 0.02 });
+  assert.ok(Object.isFrozen(reserved.calibration));
+  assert.equal(reserved.total, 13000);
   assert.ok(Object.isFrozen(ctx.publicCatalog.candidates[1].trajectory));
   assert.throws(() => { ctx.publicCatalog.candidates[1].trajectory[0] = 123; }, TypeError);
   // Alterar bytes recebidos depois de construir o contexto não troca seus dados.
@@ -41,4 +57,11 @@ test('contexto vincula cópias verificadas, rejeita substituição e duplicaçã
 
 test('falha anterior à geração para fase inválida', () => {
   assert.throws(() => criarContextoPareado({ phase: 'X', partition: 'teste' }), /Fase/);
+});
+
+test('calibração e teste não criam contexto sem congelamento', () => {
+  for (const params of [{ phase: 'A', partition: 'calibracao' }, { phase: 'A', partition: 'teste' },
+    { phase: 'B', partition: 'teste' }]) {
+    assert.throws(() => criarContextoPareado(params), /congelamento verificado/);
+  }
 });
