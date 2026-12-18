@@ -9,8 +9,13 @@ export function serializarCongelamento(artifact) {
   const { pares, escolhido, sementes, criterio, commit } = artifact;
   if (typeof commit !== 'string' || !/^[0-9a-f]{40}$/.test(commit)) throw new RangeError('Commit deve ser um hash completo.');
   if (typeof criterio !== 'string' || !criterio.trim()) throw new RangeError('Registre critério e desempate.');
-  if (!sementes || typeof sementes !== 'object' || Array.isArray(sementes) || !Object.keys(sementes).length) {
-    throw new RangeError('Registre as sementes e sua derivação.');
+  // A estrutura pública não aceita sementes nem associação a rótulos: ambos ficam no manifesto privado.
+  if (!sementes || typeof sementes !== 'object' || Array.isArray(sementes) ||
+      Object.keys(sementes).sort().join('|') !== 'algoritmo|hashManifesto|protocolo' ||
+      typeof sementes.protocolo !== 'string' || !sementes.protocolo.trim() ||
+      typeof sementes.algoritmo !== 'string' || !sementes.algoritmo.trim() ||
+      typeof sementes.hashManifesto !== 'string' || !/^[0-9a-f]{64}$/.test(sementes.hashManifesto)) {
+    throw new RangeError('Informe apenas protocolo, algoritmo e hash SHA-256 do manifesto privado.');
   }
   if (!Array.isArray(pares) || pares.length !== 255) throw new RangeError('São necessários 255 pares.');
   const seen = new Set();

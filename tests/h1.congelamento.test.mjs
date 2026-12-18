@@ -10,7 +10,8 @@ function exemplo() {
   }
   Object.assign(pares[4], { cobertura: 0.4, risco: 0.02 });
   return { commit: 'a'.repeat(40), criterio: 'pontuação e desempate de 13.6.2',
-    sementes: { descricao: 'exemplo fictício, não é protocolo' }, pares, escolhido: { fit: 0, margin: 0.02 } };
+    sementes: { protocolo: 'exemplo fictício', algoritmo: 'fictício', hashManifesto: 'b'.repeat(64) },
+    pares, escolhido: { fit: 0, margin: 0.02 } };
 }
 
 test('serializa artefato sintético completo sem escrever arquivo ou executar busca', () => {
@@ -54,4 +55,11 @@ test('sem par elegível registra ausência de escolha, sem inventar risco ou lim
   assert.throws(() => serializarCongelamento(a), /deve ser null/);
   const b = exemplo(); b.escolhido = null;
   assert.throws(() => serializarCongelamento(b), /ausente/);
+});
+
+test('artefato público rejeita campos de semente privada e hash inválido', () => {
+  const a = exemplo(); a.sementes.semente = '123';
+  assert.throws(() => serializarCongelamento(a), /manifesto privado/);
+  const b = exemplo(); b.sementes.hashManifesto = 'não é hash';
+  assert.throws(() => serializarCongelamento(b), /manifesto privado/);
 });
