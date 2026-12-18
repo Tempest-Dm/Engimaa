@@ -38,3 +38,15 @@ test('recusa R0, duplicatas e tamanhos incorretos', () => {
   const c = estratos(); c[0].realizacoes.pop();
   assert.throws(() => selecionarDesenvolvimento(c), /inválido/);
 });
+
+test('contagens sintéticas da seleção são preservadas no artefato estrutural', async () => {
+  const { serializarCongelamento } = await import('../tools/h1.congelamento.mjs');
+  const result = selecionarDesenvolvimento(estratos());
+  const payload = { ...result, commit: 'a'.repeat(40), criterio: 'exemplo de teste',
+    sementes: { protocolo: 'fictício', algoritmo: 'fictício', hashManifesto: 'b'.repeat(64) } };
+  const parsed = JSON.parse(serializarCongelamento(payload));
+  assert.deepEqual(parsed.escolhido, result.escolhido);
+  assert.deepEqual(parsed.pares, result.pares);
+  payload.pares[0].total = 1;
+  assert.throws(() => serializarCongelamento(payload), /Contagens/);
+});

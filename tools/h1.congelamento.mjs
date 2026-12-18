@@ -19,6 +19,10 @@ export function serializarCongelamento(artifact) {
   }
   if (!Array.isArray(pares) || pares.length !== 255) throw new RangeError('São necessários 255 pares.');
   const seen = new Set();
+  const withCounts = pares.every(p => p && Number.isSafeInteger(p.aceitos) && Number.isSafeInteger(p.erros) && Number.isSafeInteger(p.total));
+  if (!withCounts && pares.some(p => p && ('aceitos' in p || 'erros' in p || 'total' in p))) {
+    throw new RangeError('Contagens devem estar presentes em todos os pares ou em nenhum.');
+  }
   for (const p of pares) {
     if (!p || typeof p !== 'object') throw new RangeError('Métrica de par inválida.');
     const key = `${p.fit}|${p.margin}`;
@@ -28,8 +32,12 @@ export function serializarCongelamento(artifact) {
         (p.cobertura === 0 ? p.risco !== null : !Number.isFinite(p.risco) || p.risco < 0 || p.risco > 1)) {
       throw new RangeError('Cobertura ou risco inválidos.');
     }
+    if (withCounts && (p.total !== 6500 || p.aceitos < 0 || p.aceitos > p.total || p.erros < 0 || p.erros > p.aceitos ||
+        p.cobertura !== p.aceitos / p.total || p.risco !== (p.aceitos ? p.erros / p.aceitos : null))) {
+      throw new RangeError('Contagens de desenvolvimento inconsistentes.');
+    }
   }
-  const eligible = pares.filter(p => p.cobertura > 0 && p.risco <= 0.05);
+  const eligible = pares.filter(p => withCounts ? p.aceitos > 0 && p.erros * 20 <= p.aceitos : p.cobertura > 0 && p.risco <= 0.05);
   if (eligible.length === 0) {
     if (escolhido !== null) throw new RangeError('Sem par elegível, escolhido deve ser null.');
   } else {
@@ -37,9 +45,16 @@ export function serializarCongelamento(artifact) {
     const selected = pares.find(p => p.fit === escolhido.fit && p.margin === escolhido.margin);
     if (selected.cobertura === 0 || selected.risco > 0.05) throw new RangeError('Par escolhido não é elegível.');
     for (const p of eligible) {
-      const score = p.cobertura - p.risco;
-      const chosenScore = selected.cobertura - selected.risco;
-      if (score > chosenScore || (score === chosenScore &&
+      let comparison;
+      if (withCounts) {
+        const a = BigInt(p.aceitos), b = BigInt(selected.aceitos), n = BigInt(p.total);
+        const lhs = (a * a - BigInt(p.erros) * n) * b;
+        const rhs = (b * b - BigInt(selected.erros) * n) * a;
+        comparison = lhs > rhs ? 1 : lhs < rhs ? -1 : 0;
+      } else {
+        comparison = Math.sign((p.cobertura - p.risco) - (selected.cobertura - selected.risco));
+      }
+      if (comparison > 0 || (comparison === 0 &&
           (p.margin > selected.margin || (p.margin === selected.margin && p.fit < selected.fit)))) {
         throw new RangeError('Par escolhido não segue o critério e desempate do SPEC.');
       }
@@ -47,7 +62,8 @@ export function serializarCongelamento(artifact) {
   }
   // Sem seleção, etapas posteriores não estão autorizadas por este registro.
   return JSON.stringify({ versao: 1, commit, criterio, sementes,
-    pares: pares.map(({ fit, margin, cobertura, risco }) => ({ fit, margin, cobertura, risco })),
+    pares: pares.map(({ fit, margin, cobertura, risco, aceitos, erros, total }) =>
+      withCounts ? { fit, margin, cobertura, risco, aceitos, erros, total } : { fit, margin, cobertura, risco }),
     escolhido: escolhido === null ? null : { fit: escolhido.fit, margin: escolhido.margin },
     status: eligible.length ? 'PAR_ESCOLHIDO' : 'SEM_PAR_ELEGIVEL' }, null, 2) + '\n';
 }
