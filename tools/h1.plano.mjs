@@ -31,3 +31,16 @@ export function construirPlano({ key, manifestoBytes, catalogoBytes, codigoCommi
     reservas: { A: { desenvolvimento: 6500, calibracao: 13000, teste: 32500 }, B: { teste: 32500 } } };
   return Buffer.from(JSON.stringify(plan) + '\n', 'utf8');
 }
+
+// Verifica todos os campos fixos reconstruindo o plano com os bytes e chave recebidos.
+// A origem confiável e anterior do hash precisa ser assegurada externamente.
+export function verificarPlano({ registroBytes, registroHash, key, manifestoBytes, catalogoBytes, codigoCommit }) {
+  if (!Buffer.isBuffer(registroBytes) || typeof registroHash !== 'string' || !/^[0-9a-f]{64}$/.test(registroHash) ||
+      createHash('sha256').update(registroBytes).digest('hex') !== registroHash) throw new Error('Hash do plano divergente.');
+  let parsed;
+  try { parsed = JSON.parse(registroBytes.toString('utf8')); } catch { throw new Error('Plano inválido.'); }
+  const expected = construirPlano({ key, manifestoBytes, catalogoBytes, codigoCommit,
+    referenceScale: parsed.referenceScale, environment: parsed.environment });
+  if (!registroBytes.equals(expected)) throw new Error('Plano divergente dos parâmetros congelados.');
+  return { registroHash, manifestoHash: parsed.manifestoHash, codigoCommit };
+}

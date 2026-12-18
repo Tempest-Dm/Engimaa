@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { construirPlano, compromissoChave } from '../tools/h1.plano.mjs';
+import { construirPlano, compromissoChave, verificarPlano } from '../tools/h1.plano.mjs';
 import { serializarManifestoPrivado } from '../tools/h1.manifesto.verificacao.mjs';
 import { verificarPreObservacao, sha256 } from '../tools/h1.compromissos.mjs';
 
@@ -19,6 +19,11 @@ test('compromisso sintético vincula manifesto, catálogo, commit e grade sem pu
   assert.ok(!registroBytes.toString('utf8').includes(key.toString('hex')));
   const checked = verificarPreObservacao({ registroBytes, registroHash: sha256(registroBytes), manifestoBytes, catalogoBytes, codigoCommit });
   assert.equal(checked.manifestoHash, plan.manifestoHash);
+  const request = { registroBytes, registroHash: sha256(registroBytes), key, manifestoBytes, catalogoBytes, codigoCommit };
+  assert.equal(verificarPlano(request).manifestoHash, plan.manifestoHash);
+  plan.grade.margem[0] = 0.003;
+  const changed = Buffer.from(JSON.stringify(plan) + '\n');
+  assert.throws(() => verificarPlano({ ...request, registroBytes: changed, registroHash: sha256(changed) }), /divergente/);
 });
 
 test('não aceita manifesto incompatível ou chave inválida', () => {
