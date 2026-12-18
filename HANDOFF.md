@@ -1157,3 +1157,20 @@ A decisão 14 permanece intocada. O parecer em si continua não sendo aprovaçã
 é a resposta direta do mantenedor. Nenhuma busca ou resultado experimental foi produzido.
 Faltam implementação e testes do protocolo de sementes, do diagnóstico numérico e do
 congelamento efetivo antes da busca. Não afirmar que a infraestrutura atual já os garante.
+
+### Implementação posterior à aprovação
+
+- `b6e4c75`: diagnóstico pareado do identificador com observação e escala canônicas
+  fixas. Relata resíduos, distâncias aos limiares e discordância de estado ou classe
+  identificada; não muda a decisão nem faz inferência. A API verifica ordem de classes,
+  mas **não prova a identidade de intensidades nem de estados iniciais** dos catálogos:
+  é responsabilidade da futura orquestração verificar esses contratos. Faltam diagnósticos
+  do gerador, conjunto e seleção, além de agregação por estrato.
+- `9101f79`: componente de derivação de identidades PCG por HMAC-SHA-256 com chave de
+  32 bytes, separação de domínios e codificação documentada. Os testes usam chave fictícia.
+  Não cria chave real, não aloca estratos, não resolve colisões nem cria/protege manifestos;
+  portanto o protocolo completo **não está fechado ou validado**.
+
+Suíte: **58/58**. Nenhum resultado experimental, limiar escolhido ou busca. Continuam
+pendentes manifesto privado, alocação balanceada, disjunção global e testes de isolamento,
+congelamento efetivo antes da calibração, diagnósticos restantes e execução R0.
