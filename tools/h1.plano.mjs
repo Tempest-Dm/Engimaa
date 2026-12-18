@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { PROTOCOLO } from './h1.sementes.mjs';
 import { PCG32_VERSION } from '../core/pcg32.mjs';
 import { verificarManifestoPrivado } from './h1.manifesto.verificacao.mjs';
+import { identify } from '../core/h1.identificador.mjs';
 
 const FIT = Array.from({ length: 51 }, (_, i) => i / 100);
 const MARGEM = [0, 0.0025, 0.005, 0.01, 0.02];
@@ -22,6 +23,22 @@ export function construirPlano({ key, manifestoBytes, catalogoBytes, codigoCommi
     throw new RangeError('Commit, escala ou ambiente inválido.');
   }
   verificarManifestoPrivado(key, manifestoBytes);
+  let catalogs;
+  try { catalogs = JSON.parse(catalogoBytes.toString('utf8')); } catch { throw new RangeError('Catálogos A/B inválidos.'); }
+  if (!catalogs || Object.keys(catalogs).sort().join('|') !== 'A|B') throw new RangeError('Informe catálogos A e B.');
+  for (const phase of ['A', 'B']) {
+    const c = catalogs[phase];
+    if (!c || c.publicCatalog?.referenceScale !== referenceScale || c.publicCatalog.candidates?.[0]?.mechanism !== 'C0') {
+      throw new RangeError('Escala ou candidato de referência inválido.');
+    }
+    // Valida grade, dados públicos e estrutura; não prova identidade dos parâmetros.
+    identify({ observations: c.publicCatalog.candidates[0].trajectory, samplingTimes: c.samplingTimes,
+      publicCatalog: c.publicCatalog, calibration: { tauFit: 0, tauMargin: 0 } });
+  }
+  const a = catalogs.A.publicCatalog.candidates[0].trajectory;
+  const computedScale = Math.sqrt(a.reduce((sum, x) => sum + x * x, 0) / a.length);
+  if (computedScale !== referenceScale || catalogs.A.publicCatalog.candidates.some((c, i) =>
+      c.mechanism !== catalogs.B.publicCatalog.candidates[i].mechanism)) throw new RangeError('Catálogos ou escala A inconsistentes.');
   const hash = bytes => createHash('sha256').update(bytes).digest('hex');
   const plan = { versao: 1, codigoCommit, protocolo: PROTOCOLO, gerador: PCG32_VERSION,
     compromissoChave: compromissoChave(key), manifestoHash: hash(manifestoBytes), catalogoHash: hash(catalogoBytes),
