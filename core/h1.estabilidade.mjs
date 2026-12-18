@@ -24,3 +24,20 @@ export function compararCatalogos({ observations, samplingTimes, calibration, ca
     discordant: a.status !== b.status ||
       (a.status === 'IDENTIFIED' && b.status === 'IDENTIFIED' && a.mechanism !== b.mechanism) };
 }
+
+// Diagnósticos pareados; o chamador deve produzir y_h e y_h/2 com o MESMO ruído
+// padronizado e escala canônica. Esta função não valida a origem desse pareamento.
+export function compararGeradorECatalogo({ observations, refinedObservations, samplingTimes, calibration, canonical, refined }) {
+  const catalogo = compararCatalogos({ observations, samplingTimes, calibration, canonical, refined });
+  const gerador = compararCatalogos({ observations: refinedObservations, samplingTimes, calibration,
+    canonical, refined: canonical });
+  const bothRefined = compararCatalogos({ observations: refinedObservations, samplingTimes, calibration,
+    canonical, refined });
+  const initial = catalogo.canonical;
+  const generator = gerador.canonical;
+  const joint = bothRefined.refined;
+  const differs = (a, b) => a.status !== b.status ||
+    (a.status === 'IDENTIFIED' && b.status === 'IDENTIFIED' && a.mechanism !== b.mechanism);
+  return { catalogo, gerador: { canonical: initial, refined: generator, discordant: differs(initial, generator) },
+    conjunto: { canonical: initial, refined: joint, discordant: differs(initial, joint) } };
+}

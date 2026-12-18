@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compararCatalogos } from '../core/h1.estabilidade.mjs';
+import { compararCatalogos, compararGeradorECatalogo } from '../core/h1.estabilidade.mjs';
 
 // Dados fictícios; o teste não executa o experimento H1.
 function caso() {
@@ -42,4 +42,15 @@ test('detecta mudança de estado e mudança de classe identificada', () => {
 test('rejeita catálogos que não preservam ordem de classe', () => {
   const x = caso(); x.refined.candidates.reverse();
   assert.throws(() => compararCatalogos(x), /mesmas classes/);
+});
+
+test('diagnósticos de gerador, catálogo e conjunto são separados', () => {
+  const x = caso();
+  x.refined.candidates[0].trajectory.fill(1);
+  const result = compararGeradorECatalogo({ ...x, refinedObservations: Array(1000).fill(0) });
+  assert.equal(result.catalogo.discordant, true);
+  assert.equal(result.gerador.discordant, true);
+  assert.ok(typeof result.conjunto.discordant === 'boolean');
+  assert.equal(result.catalogo.canonical.mechanism, 'C1');
+  assert.equal(result.gerador.refined.mechanism, 'C0');
 });
