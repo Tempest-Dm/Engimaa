@@ -61,3 +61,20 @@ test('sem contagens exatas a calibração é bloqueada mesmo com formato legado'
   for (const p of payload.pares) { delete p.aceitos; delete p.erros; delete p.total; }
   assert.throws(() => verificarPreCalibracao({ comprovante, registroHashAnterior: x.registroHash, congelamento: payload }), /Contagens completas/);
 });
+
+test('limiares aceitos na pré-calibração satisfazem o contrato do identificador', async () => {
+  const { identify } = await import('../core/h1.identificador.mjs');
+  const x = exemplo();
+  const proof = verificarPreObservacao(x);
+  verificarPreCalibracao({ comprovante: proof, registroHashAnterior: x.registroHash, congelamento: x.congelamento });
+  const candidates = [];
+  for (const [mechanism, values] of Object.entries({ C0: [0], C1: [1,2,3,4], C2: [5,6,7,8], C3: [9,10,11,12] })) {
+    for (const v of values) candidates.push({ mechanism, trajectory: Array(1000).fill(v) });
+  }
+  const { fit, margin } = x.congelamento.escolhido;
+  assert.doesNotThrow(() => identify({ observations: Array(1000).fill(1),
+    samplingTimes: Array.from({ length: 1000 }, (_, i) => 200 + 0.2 * i),
+    publicCatalog: { referenceScale: 1, candidates }, calibration: { tauFit: fit, tauMargin: margin } }));
+  x.congelamento.escolhido.margin = String(margin);
+  assert.throws(() => verificarPreCalibracao({ comprovante: proof, registroHashAnterior: x.registroHash, congelamento: x.congelamento }), /numérico/);
+});
