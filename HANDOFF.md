@@ -1457,3 +1457,24 @@ O mantenedor respondeu **"aprovo, e pode levar um limite total de 15 minutos"** 
 Registrado em §13.14 com **15 minutos cumulativos por verificação**, não por etapa. A
 igualdade e a meta de 5% permanecem inalteradas. Erro de execução não é resultado
 estatístico. A aprovação não autoriza execução experimental nem modifica decisão 14.
+
+### Implementação do procedimento aprovado
+
+`41d0748`: verificador sequencial em subprocessos isolados de ambiente Python com 8, 16,
+32 e 64 bits e prazo **cumulativo de 900 segundos** medido por relógio monotônico. Se o
+prazo esgota, devolve inconclusão; se as quatro precisões não resolvem, devolve inconclusão;
+erro de subprocesso é falha, não resultado estatístico. Testes fictícios usam relógio e
+subprocesso simulados para verificar timeout e sequência, além de casos racionais reais de
+brinquedo. A simulação só substitui dependências de teste; não executa experimento H1.
+
+`2ef4a77`: componente de relatório separa status aproximado JS e conclusão condicionada à
+verificação racional. Falha ou inconclusão racional bloqueia conclusão automática mesmo se
+JS sugerir meta demonstrada. Entrada ao subprocesso contém somente contagens e os campos
+repassados são limitados. Os testes exercitam ambos os lados da fronteira e falha sintética.
+
+Esses módulos ainda não estão ligados a custódia, manifesto autenticado, isolamento real,
+ou pipeline experimental. A saída do subprocesso não é prova de origem das contagens ou de
+segurança do ambiente; dependência injetável é usada nos testes e não é controle de acesso.
+Não se deve executar H1 ou apresentar resultados enquanto esses requisitos permanecerem
+abertos. Decisão 14 intocada. Suíte local **126/126**, zero skips; nenhuma chave experimental,
+busca, limiar selecionado ou resultado científico.
