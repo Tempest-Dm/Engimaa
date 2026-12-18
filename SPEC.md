@@ -716,8 +716,13 @@ PCG32, implementação versionada, ou alternativa equivalente declarada. Registr
 algoritmo, versão, semente principal, identificador de fluxo, derivação de sementes,
 transformação uniforme→gaussiana, ordem de consumo, commit.
 
-Proibido depender de `Math.random()`. Sementes de calibração e de teste devem ser
-disjuntas, e a partição não pode permitir inferir o rótulo pela semente.
+Proibido depender de `Math.random()`. Sementes de desenvolvimento, calibração e teste
+são disjuntas. A semente não codifica diretamente o rótulo; sementes e sua associação aos
+rótulos ficam restritas durante a avaliação e não chegam ao identificador. A divulgação
+posterior dessa associação para auditoria é permitida, não obrigatória: depois de publicada,
+a associação pode ser recuperada, e não se afirma segredo permanente. A implementação e os
+manifestos devem permitir auditar a partição; detalhes operacionais precisam ser fechados e
+testados antes da busca.
 
 Testes exigidos: reprodutibilidade bit a bit com mesma semente; disjunção de sementes;
 independência da ordem de execução; sanidade de média e variância.
@@ -862,12 +867,22 @@ R0 (ρ = 0) **não entra** na busca, na calibração nem na certificação de R1
 tem probabilidade de aceite no sentido dos outros níveis, e misturá-lo aos estratos tornaria
 a média ponderada uma combinação de grandezas diferentes.
 
-R0 permanece como **controle determinístico**: as 13 execuções, uma por candidato, com
-expectativa declarada —
+R0 permanece fora da busca e inferência de R1–R5: são **13 controles determinísticos**,
+um por candidato. No controle de identidade, a observação coincide numericamente com a
+trajetória do candidato verdadeiro no catálogo: seu resíduo deve ser zero, e
+**NO_COMPATIBLE_MODEL é falha de implementação**, não resultado esperado.
 
-- para candidatos **separáveis** na janela, o procedimento deve **recuperar** a verdade;
-- em **empates legítimos** (dois candidatos com o mesmo resíduo dentro da tolerância), a
-  abstenção é a resposta **correta**, não falha.
+Com as regras de decisão inalteradas, quando a diferença entre os menores resíduos de
+classes distintas supera τ_margin, a saída deve ser IDENTIFIED com a classe verdadeira;
+quando a margem é menor ou igual a τ_margin, deve ser AMBIGUOUS, inclusive para margem
+positiva. Um empate entre intensidades da mesma classe não é ambiguidade entre classes.
+Um empate em ponto flutuante não prova equivalência matemática contínua. Comparações de
+resoluções diferentes são diagnósticos numéricos separados, não o controle de identidade.
+
+Reportar identificação correta, identificação errada, ambiguidade e rejeição por ajuste,
+cada uma com denominador 13; as quatro contagens somam 13. Risco entre identificados é
+indefinido se não houver identificados. Não construir intervalos binomiais a partir
+destas execuções determinísticas.
 
 Em R0, **Z = 0 é matematicamente indefinido** (6.6a caso 1). Para coeficientes pequenos mas
 não nulos, não se usa o critério de r_α (que colapsa em σ = 0): usa-se **refinamento
@@ -1094,3 +1109,32 @@ Efeitos normativos:
 O registro acima foi redigido pela auditoria a partir de instrução direta do mantenedor.
 Nenhuma IA aprovou em nome dele.
 
+
+### 13.13 Revisão aprovada após REVIEW-06 — estabilidade numérica e denominadores
+
+O mantenedor aprovou explicitamente as três alterações submetidas após o REVIEW-06, com
+as palavras **"Aprovo, totalmente"**: controle R0 (13.6.6), tratamento de estabilidade
+numérica e divulgação de sementes (13.3). O parecer independente não é, por si só, uma
+aprovação. A decisão 14 permanece pendente e inalterada.
+
+Todas as realizações previstas permanecem nos denominadores: n=100 em desenvolvimento,
+200 em calibração e 500 no teste por estrato. A inferência usa exclusivamente o
+procedimento numérico canônico congelado: a_j identificados e e_j identificados errados,
+ambos contados sobre todas as n_j realizações. Não remover casos instáveis, nem alterar
+suas saídas, nem dividir a probabilidade conjunta de erro por a_j.
+
+A comparação com o catálogo refinado é diagnóstico adicional; reportar discordâncias por
+estrato u_j/n_j, sem ajustar limiares nem modificar o identificador. Discordância é mudança
+de estado ou mudança de classe quando ambos os resultados são IDENTIFIED. Não declarar
+verificada a estabilidade das decisões afetadas. O resultado estatístico canônico pode ser
+reportado, condicionado à implementação; a conclusão conjunta de desempenho estatístico
+e estabilidade permanece não demonstrada enquanto houver discordâncias sem tratamento
+previamente aprovado. A concordância de duas resoluções é evidência empírica, não uma
+cota rigorosa do erro nem prova de solução exata.
+
+Para isolar o catálogo, manter fixos observação, tempos, inicial, escala nominal A
+canônica, limiares e cálculo de decisão, variando somente suas trajetórias. A escala
+refinada é comparada separadamente. Avaliar gerador e efeito conjunto como diagnósticos
+separados com o mesmo ruído padronizado, sem contar versões pareadas como novas réplicas.
+O procedimento detalhado, sementes, isolamento e artefato de congelamento efetivo ainda
+precisam ser implementados e testados antes da busca.

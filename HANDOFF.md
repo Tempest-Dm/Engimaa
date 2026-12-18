@@ -1142,3 +1142,18 @@ Suíte: **52/52**. Antes da busca ainda faltam protocolo de sementes e isolament
 congelamento efetivo de código e catálogo antes da calibração, diagnóstico numérico e
 harmonização formal de R0. Permanecem propostas sem aprovação as regras normativas de R0,
 diagnóstico/alegação de estabilidade e divulgação da associação semente–rótulo.
+
+---
+
+## Aprovação formal das três alterações após REVIEW-06
+
+Após apresentação das três propostas, o mantenedor respondeu **"Aprovo, totalmente"**.
+Registrado no SPEC: §13.6.6 harmoniza o controle R0 de identidade e as contagens sobre 13;
+§13.13 determina denominadores completos e diagnóstico de discordância sem mudar a saída
+canônica; §13.3 mantém associação sementes–rótulos restrita durante a avaliação e permite
+publicação posterior para auditoria. Não se infere segredo permanente após divulgação.
+
+A decisão 14 permanece intocada. O parecer em si continua não sendo aprovação; a aprovação
+é a resposta direta do mantenedor. Nenhuma busca ou resultado experimental foi produzido.
+Faltam implementação e testes do protocolo de sementes, do diagnóstico numérico e do
+congelamento efetivo antes da busca. Não afirmar que a infraestrutura atual já os garante.
