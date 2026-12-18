@@ -1046,3 +1046,26 @@ H1-A (autorizada, não iniciada) e H1-B/C/C2/P.
 PCG32 versionado (13.3), catálogo de 13 candidatos pré-computado, resíduo normalizado na
 janela [200,400), três estados com dois limiares congelados, e os seis testes de não vazamento
 NV-01 a NV-06 (13.8). *Inverse crime* declarado em 13.1, com a conclusão admissível restrita.
+
+---
+
+## H1-A — catálogo e identificador iniciados
+
+Após a aprovação formal da §13, foram adicionados o gerador PCG32 versionado
+(`core/pcg32.mjs`), o identificador puro por resíduos (`core/h1.identificador.mjs`)
+e o catálogo (`core/h1.catalogo.mjs`). O catálogo usa RK4 com h=0,01 ou h=0,005,
+amostra [200,400) a cada 0,2 UT e contém 13 candidatos. A fórmula de C3 foi
+implementada no próprio catálogo de H1 segundo §5, sem alterar `core/model.mjs`.
+B usa a escala de referência calculada em A. A comparação entre passos é um teste
+de refinamento de trajetórias, **não** uma certificação da estabilidade das decisões.
+
+A suíte executada após a inclusão do catálogo passou **39/39**. O teste protegido
+`tests/model.test.mjs` não foi alterado por esta etapa. H1-A **não está completa**:
+faltam desenho e verificação das partições de sementes, gerador de observações,
+busca/congelamento, calibração, certificação, avaliação B e testes NV completos.
+Não foram calculados limiares nem resultados experimentais de H1-A.
+
+Para revisão independente, levantar a regra precisa de alocação de sementes sem
+vazamento por rótulo, o tratamento de nenhum par elegível na busca e a regra
+operacional de verificação numérica próxima aos limiares, antes de rodar o experimento.
+A decisão 14 continua pendente; nenhuma classificação de fase foi implementada.
