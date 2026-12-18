@@ -1257,3 +1257,21 @@ tratá-lo como credencial de segurança. Não executar H1 com base só nesses ve
 
 Suíte **72/72**; sem chave experimental, limiares ou resultados de H1. Confirmação de B
 não revoga a interdição de execução enquanto os demais pontos estiverem abertos.
+
+---
+
+## H1-A — validação reproduzível do manifesto privado
+
+`908eaa4` acrescenta serialização determinística em memória (JSON compacto, UTF-8,
+LF final) e verificação por reconstrução a partir da chave e comparação dos bytes. Os
+testes usam apenas chave fictícia: aceitam manifesto correspondente e rejeitam alteração,
+truncamento e chave diferente. O manifesto reconstruído é privado e contém rótulos e
+identidades PCG; nunca deve ser passado ao identificador nem publicado prematuramente.
+
+A verificação confirma correspondência com **esta implementação versionada**, não prova
+que ela seja cientificamente correta, que a chave tenha entropia, que os arquivos estejam
+protegidos ou que um compromisso seja anterior à execução. Ela ainda não está integrada
+à orquestração: os verificadores anteriores de compromisso não a invocam. Também faltam
+custódia privada persistente e backup, gravação sem sobrescrita, comprovação remota,
+isolamento real do processo, diagnóstico numérico completo e pipeline de observação.
+Nenhuma chave experimental, busca, limiar ou resultado H1 foi gerado. Suíte: **74/74**.
