@@ -1,287 +1,287 @@
-# AUDIT-01 · ADDENDUM — reconciliation after implementer counter-review
+# AUDIT-01 · ADENDO — reconciliação após a contrarrevisão do implementador
 
-| Field | Value |
+| Campo | Valor |
 |---|---|
-| Date | 2026-12-11 |
-| Refers to | `AUDIT/AUDIT-01.md`(preserved, unedited) |
-| Counter-review answered | implementer's counter-review on PR nº 1 |
-| Scripts | `AUDIT/scripts/01 `–`04 `(` node --test`is unaffected; nothing from the suite was played) |
-| Addendum verdict | **A-3 and part of A-2 removed. A-1 confirmed and reclassified. A-2 reduced.** |
-| Impact on T1 | Continues **failed** for closure, due to documentary scope of A-1 and testing gaps (A-7), **not** due to core numerical error |
+| Data | 2026-12-11 |
+| Refere-se a | `AUDIT/AUDIT-01.md` (preservado, não editado) |
+| Contrarrevisão respondida | contrarrevisão do implementador sobre o PR nº 1 |
+| Scripts | `AUDIT/scripts/01`–`04` (`node --test` não é afetado; nada da suíte foi tocado) |
+| Veredito do adendo | **A-3 e parte de A-2 retirados. A-1 confirmado e reclassificado. A-2 reduzido.** |
+| Impacto na T1 | Continua **reprovada** para encerramento, por escopo documental de A-1 e por lacunas de teste (A-7), **não** por erro numérico do núcleo |
 
-This addendum does not delete the original report. Recording an audit error is part of the
-value of an audit. The AUDIT-01 numbers that were removed are identified here,
-with the technical cause of each one.
+Este adendo não apaga o relatório original. O registro de um erro de auditoria é parte do
+valor de uma auditoria. Os números do AUDIT-01 que foram retirados ficam aqui identificados,
+com a causa técnica de cada um.
 
 ---
 
-## 1. A-3 — WITHDRAWN. Error in the audit method, not the implementer
+## 1. A-3 — RETIRADO. Erro de método da auditoria, não do implementador
 
-**What AUDIT-01 stated:** integrator error between 65% and 256% of the mechanism effect,
-under changed conditions.
+**O que o AUDIT-01 afirmou:** erro do integrador entre 65% e 256% do efeito do mecanismo,
+nas condições alteradas.
 
-**What is true:** the integrator error under changed conditions is **0.003% to 0.152%**
-of the effect of the mechanism. The implementer's table is correct in all eight cases.
+**O que é verdade:** o erro do integrador nas condições alteradas é de **0,003% a 0,152%**
+do efeito do mecanismo. A tabela do implementador está correta em todos os oito casos.
 
-**Technical cause, identified and measured.** The audit compared **index i with index i** between
-two different pitch grids:
+**Causa técnica, identificada e medida.** A auditoria comparou **índice i com índice i** entre
+duas grades de passo diferente:
 
-- midpoint h = 0.2 → samples at t = 200; 200.2; 200.4; …
-- RK4 h = 0.01 → samples at t = 200; 200.01; 200.02; …
+- ponto médio h = 0,2 → amostras em t = 200; 200,2; 200,4; …
+- RK4 h = 0,01 → amostras em t = 200; 200,01; 200,02; …
 
-The position *i* in the array of one series corresponds to *20·i* in the other. The 500 point index
-medium is at t = 300; the RK4 index 500 is at t = 205. Compare the two trajectories
-as if they were the same instant, it measures the **difference of the response in 95 UT**, not the error of
-discretization.
+A posição *i* no array de uma série corresponde a *20·i* na outra. O índice 500 do ponto
+médio está em t = 300; o índice 500 do RK4 está em t = 205. Comparar as duas trajetórias
+como se fossem o mesmo instante mede a **diferença da resposta em 95 UT**, não o erro de
+discretização.
 
-| comparison | maximum error in C1 k = 0.25 |
+| comparação | erro máximo em C1 k = 0,25 |
 |---|---|
-| index *i* against index *i* (wrong method) | 4.228 × 10⁻¹ |
-| index *i* against index 20*i* (correct) | **2.513 × 10⁻⁴** |
-| inflation introduced | **1682×** |
+| índice *i* contra índice *i* (método errado) | 4,228 × 10⁻¹ |
+| índice *i* contra índice 20*i* (correto) | **2,513 × 10⁻⁴** |
+| inflação introduzida | **1682×** |
 
-Exact reproduction of the implementer's table, with the first 7 digits coinciding in the
-eight cases (`AUDIT/scripts/01_reconciliacao_a3.mjs`):
+Reprodução exata da tabela do implementador, com os 7 primeiros dígitos coincidentes nos
+oito casos (`AUDIT/scripts/01_reconciliacao_a3.mjs`):
 
-| mechanism | k | max error E | max error I |
+| mecanismo | k | erro máx E | erro máx I |
 |---|---|---|---|
-| C1 | 0.25 | 2.513314e-4 | 1.839790e-4 |
-| C1 | 0.50 | 3.889125e-4 | 2.549670e-4 |
-| C1 | 0.75 | 5.542323e-4 | 3.479524e-4 |
-| C1 | 1.00 | 6.578390e-4 | 4.118872e-4 |
-| C2 | 0.25 | 5.830678e-4 | 4.776113e-4 |
-| C2 | 0.50 | 1.737862e-4 | 1.298710e-4 |
-| C2 | 0.75 | 4.209189e-5 | 4.730009e-5 |
-| C2 | 1.00 | 3.072275e-5 | 4.939226e-5 |
+| C1 | 0,25 | 2,513314e-4 | 1,839790e-4 |
+| C1 | 0,50 | 3,889125e-4 | 2,549670e-4 |
+| C1 | 0,75 | 5,542323e-4 | 3,479524e-4 |
+| C1 | 1,00 | 6,578390e-4 | 4,118872e-4 |
+| C2 | 0,25 | 5,830678e-4 | 4,776113e-4 |
+| C2 | 0,50 | 1,737862e-4 | 1,298710e-4 |
+| C2 | 0,75 | 4,209189e-5 | 4,730009e-5 |
+| C2 | 1,00 | 3,072275e-5 | 4,939226e-5 |
 
-**Reasoning error that accompanied the index error.** The audit also misstated the
-inference: even with the inflated number, it would already be within 0.005. The conclusion
-"the test is insensitive because the tolerance is loose" was not supported by this path.
+**Erro de raciocínio que acompanhava o erro de índice.** A auditoria também errou a
+inferência: mesmo com o número inflado, ele já estaria dentro de 0,005. A conclusão
+"o teste é insensível porque a tolerância é frouxa" não se sustentava por esse caminho.
 
-**Test that would have detected.** Step refinement (h → h/2), which does not require alignment of
-indexes and reveals the order of the schema (`AUDIT/scripts/04_convergencia_passo.mjs`):
+**Teste que teria detectado.** Refinamento de passo (h → h/2), que dispensa alinhamento de
+índices e revela a ordem do esquema (`AUDIT/scripts/04_convergencia_passo.mjs`):
 
-| mechanism | e(h) | e(h/2) | e(h/4) | reason | order |
+| mecanismo | e(h) | e(h/2) | e(h/4) | razão | ordem |
 |---|---|---|---|---|---|
-| nominal | 1.172e-4 | 3.001e-5 | 7,591e-6 | 3.91 / 3.95 | 2 |
-| C1 k=0.5 | 2.888e-4 | 7.471e-5 | 1.899e-5 | 3.87 / 3.93 | 2 |
-| C2 k=0.5 | 1.291e-4 | 3.334e-5 | 8.466e-6 | 3.87 / 3.94 | 2 |
+| nominal | 1,172e-4 | 3,001e-5 | 7,591e-6 | 3,91 / 3,95 | 2 |
+| C1 k=0,5 | 2,888e-4 | 7,471e-5 | 1,899e-5 | 3,87 / 3,93 | 2 |
+| C2 k=0,5 | 1,291e-4 | 3,334e-5 | 8,466e-6 | 3,87 / 3,94 | 2 |
 
-If the 4.2e-1 error was from discretization, it would drop ~4× per halving. He doesn't fall - the
-difference is one of physical instant. **This is the test that T1d-2 should incorporate.**
+Se o erro de 4,2e-1 fosse de discretização, ele cairia ~4× por halving. Ele não cai — a
+diferença é de instante físico. **Este é o teste que a T1d-2 deve incorporar.**
 
-**Revised severity: A-3 changes from P1 to no findings.** The statement is withdrawn. What
-remains is a **test gap** (SPEC does not require aligned comparison under conditions
-amended), reclassified within A-7 [P2].
+**Severidade revisada: A-3 passa de P1 para nenhum achado.** A afirmação é retirada. O que
+permanece é uma **lacuna de teste** (o SPEC não exige comparação alinhada nas condições
+alteradas), reclassificada dentro de A-7 [P2].
 
 ---
 
-## 2. A-2 — PARTIALLY WITHDRAWN. Normalization error and window convention
+## 2. A-2 — PARCIALMENTE RETIRADO. Erro de normalização e convenção de janela
 
-**What AUDIT-01 stated:** power fraction in 1/T of 16.79% (AC) or 3.68% (DC+AC);
-phase drift of 2.53 × 10⁻³ rad; 1/(2T) as "dominant descriptor"; 1/T non-monotonic.
+**O que o AUDIT-01 afirmou:** fração de potência em 1/T de 16,79% (AC) ou 3,68% (DC+AC);
+drift de fase de 2,53 × 10⁻³ rad; 1/(2T) como "descritor dominante"; 1/T não monotônica.
 
-**Error 1 — power normalization (factor 2).** The audit calculated power as
-(Re² + Im²)/N², which is **A²/4**; the correct definition, with Re and Im normalized by 2/N, is
-**A²/2**. The AUDIT-01 fractions are exactly **half** of the correct ones.
+**Erro 1 — normalização de potência (fator 2).** A auditoria calculou a potência como
+(Re² + Im²)/N², que é **A²/4**; a definição correta, com Re e Im normalizados por 2/N, é
+**A²/2**. As frações do AUDIT-01 são exatamente **metade** das corretas.
 
-**Error 2 — window.** AUDIT-01 used the closed window [200,400] with 1001 samples
-while discussing a semi-open definition.
+**Erro 2 — janela.** O AUDIT-01 usou a janela fechada [200,400] com 1001 amostras
+enquanto discutia uma definição semiaberta.
 
-Correct values, reproduced with 10 digits equal to those of the implementer
+Valores corretos, reproduzidos com 10 dígitos iguais aos do implementador
 (`AUDIT/scripts/02_espectro_e_potencia.mjs`):
 
-| greatness | AUDIT-01 | correct |
+| grandeza | AUDIT-01 | correto |
 |---|---|---|
-| 1/T, AC fraction | 16.79% | **33.52%** |
-| 1/T, DC+AC fraction | 3.68% | **7.35%** |
-| 1/(2T), AC fraction | 0.63% | **1.32%** |
-| phase drift 1/T, PM h=0.2 vs RK4 h=0.005 | 2.53e-3 rad | **1.65e-4 rad** |
-| phase difference A vs B in 1/T | 3.62e-3 rad | **4.9e-9 rad** |
+| 1/T, fração AC | 16,79% | **33,52%** |
+| 1/T, fração DC+AC | 3,68% | **7,35%** |
+| 1/(2T), fração AC | 0,63% | **1,32%** |
+| drift de fase 1/T, PM h=0,2 vs RK4 h=0,005 | 2,53e-3 rad | **1,65e-4 rad** |
+| diferença de fase A vs B em 1/T | 3,62e-3 rad | **4,9e-9 rad** |
 
-The 2.53e-3 rad drift was also an alignment artifact; the actual value, 1.65e-4 rad, is
-**16× smaller** than the original claim.
+O drift de 2,53e-3 rad também era artefato de alinhamento; o valor real, 1,65e-4 rad, é
+**16× menor** que a alegação original.
 
-### 2.1 The implementer is right about the 10% threshold in 1/(2Q) — it was a real defect in the proposal
+### 2.1 O implementador está certo sobre o limiar de 10% em 1/(2T) — era defeito real da proposta
 
-Proposal v1.2 placed the "indefinite phase" threshold at 1/(2T). With 1.32% power
-AC in the fundamental component, **the 10% threshold would declare the phase undefined even in the condition
-nominal**. The proposal was wrong and is corrected (see §4).
+A proposta v1.2 colocava o limiar de "fase indefinida" sobre 1/(2T). Com 1,32% de potência
+AC na componente fundamental, **o limiar de 10% declararia a fase indefinida até na condição
+nominal**. A proposta estava errada e é corrigida (ver §4).
 
-### 2.2 Fundamental ≠ greater breadth — distinct concepts, as the implementer pointed out
+### 2.2 Fundamental ≠ maior amplitude — conceitos distintos, como o implementador apontou
 
-Full spectrum of the nominal reference (half-open window):
+Espectro completo da referência nominal (janela semiaberta):
 
-| frequency | amplitude | AC fraction |
+| frequência | amplitude | fração AC |
 |---|---|---|
-| 1/(4T) = 0.0025 | 2.394e-2 | 1.77% |
-| **1/(2T) = 0.0050 (fundamental)** | **2.065e-2** | **1.32%** |
-| 3/(4T) = 0.0075 | 8.590e-2 | 22.78% |
-| 1/T = 0.0100 | 1.042e-1 | 33.52% |
-| 3/(2T) = 0.0150 | 1.283e-1 | 50.79% |
-| 2/T = 0.0200 | 5.139e-2 | 8.16% |
+| 1/(4T) = 0,0025 | 2,394e-2 | 1,77% |
+| **1/(2T) = 0,0050 (fundamental)** | **2,065e-2** | **1,32%** |
+| 3/(4T) = 0,0075 | 8,590e-2 | 22,78% |
+| 1/T = 0,0100 | 1,042e-1 | 33,52% |
+| 3/(2T) = 0,0150 | 1,283e-1 | 50,79% |
+| 2/T = 0,0200 | 5,139e-2 | 8,16% |
 
-The **fundamental frequency** of the orbit is 1/(2T); the **largest amplitude component** is
-3/(2T), with 50.8% of power. The fundamental frequency is determined by the period, not
-by amplitude — and the decomposition into harmonics of 1/(2T) **is not sparse** (the first 20
-harmonics add up to 100% of the AC power). AUDIT-01 treated the two concepts as one.
-Removed statement that 1/(2T) is "the dominant descriptor".
+A **frequência fundamental** da órbita é 1/(2T); a **componente de maior amplitude** é
+3/(2T), com 50,8% da potência. A frequência fundamental é determinada pelo período, não
+pela amplitude — e a decomposição em harmônicos de 1/(2T) **não é esparsa** (os 20 primeiros
+harmônicos somam 100% da potência AC). O AUDIT-01 tratou os dois conceitos como um só.
+Retirada a afirmação de que 1/(2T) é "o descritor dominante".
 
-### 2.3 What's left of A-2, and why it still matters
+### 2.3 O que sobra de A-2, e why ainda importa
 
-Two statements survive, and are independent of convention:
+Duas afirmações sobrevivem, e são independentes de convenção:
 
-**(a) The sign is even, and this makes the phase a degenerate descriptor.** Measured: the phase in 1/T
-of A and B is identical at 4.9 × 10⁻⁹ rad, and the amplitudes identical at 2.0 × 10⁻¹⁰. That is,
-**A and B are indistinguishable by amplitude and by phase in 1/T**. The only signature that
-separates is the phase at 1/(2T), which differs by π (3.142 rad). Hard methodological consequence: if
-the H1 descriptor is phase in 1/T, the system **cannot distinguish two conditions
-physically distinct** — which contradicts the central thesis of the project.
+**(a) O sinal é par, e isso torna a fase um descritor degenerado.** Medido: a fase em 1/T
+de A e de B é idêntica a 4,9 × 10⁻⁹ rad, e as amplitudes idênticas a 2,0 × 10⁻¹⁰. Ou seja,
+**A e B são indistinguíveis por amplitude e por fase em 1/T**. A única assinatura que os
+separa é a fase em 1/(2T), que difere em π (3,142 rad). Consequência metodológica dura: se
+o descritor de H1 for fase em 1/T, o sistema **não consegue distinguir duas condições
+fisicamente distintas** — o que contradiz a tese central do projeto.
 
-**(b) The phase in 1/T is not monotonic, and the implementer is right about the status.**
-The audit proposed monotonicity as an acceptance criterion. This **has no basis
-mathematics**: nonlinear systems admit legitimate nonmonotonic relations, and a
-Monotonicity criterion could mask a real negative result. The criterion is
-**withdrawn** and downgraded to experimental observation.
+**(b) A fase em 1/T não é monotônica, e o implementador tem razão sobre o status.**
+A auditoria propôs monotonicidade como critério de aceitação. Isso **não tem fundamentação
+matemática**: sistemas não lineares admitem relações não monotônicas legítimas, e um
+critério de monotonicidade poderia mascarar um resultado negativo real. O critério é
+**retirado** e rebaixado a observação experimental.
 
-Descriptive measurement (`AUDIT/scripts/03_fase_monotonicidade.mjs`), presented without judgment
-normative: the phase in 1/T and in 1/(2T) exhibits inversions in C1 and C2 along k, with
-regime changes around k = 0.3 (C2). There is no basis for demanding monotonicity.
+Medição descritiva (`AUDIT/scripts/03_fase_monotonicidade.mjs`), apresentada sem juízo
+normativo: a fase em 1/T e em 1/(2T) exibe inversões em C1 e em C2 ao longo de k, com
+mudanças de regime em torno de k = 0,3 (C2). Não há base para exigir monotonicidade.
 
-**Revised severity: A-2 goes from P1 to P2**, with content restricted to points
-2.1–2.3. The numerical error is removed.
-
----
-
-## 3. A-1 — CONFIRMED, but with the wording corrected
-
-The implementer reproduced the three numbers from A-1 (0.3733; 1.682e-8; 1.121e-8) and agrees
-with interpretation. The audit accepts the objection — which is correct and that AUDIT-01 itself
-already noted in §4.9 — that **there is no proof of global uniqueness**: 36 grid conditions
-200 more quasi-random samples do not constitute an exhaustive mapping of the state space.
-
-The wording of the reports and the SPEC has already been adjusted accordingly in the proposed v1.2
-(`SPEC.md`§4.9 and §12). The finding remains **P0** because the problem is not the uniqueness
-global: is that SPEC v1.1 **stated the existence of two attractors of period T**, and this
-statement is **false as stated** — there is an orbit of period 2T, and A and B are phases of it.
-No degree of certainty about global uniqueness changes this.
-
-**P0 severity remains**, and the reason is documentary and scientific: a formal decision
-(13) was approved about an incorrectly described object. The correction is textual, not
-numeric.
+**Severidade revisada: A-2 passa de P1 para P2**, com o conteúdo restrito aos pontos
+2.1–2.3. O erro numérico é retirado.
 
 ---
 
-## 4. Arithmetic errors in SPEC v1.2 — fully accepted
+## 3. A-1 — CONFIRMADO, mas com a redação corrigida
 
-The implementer is right on both counts. Both are fixed in PR #1.
+O implementador reproduziu os três números de A-1 (0,3733; 1,682e-8; 1,121e-8) e concorda
+com a interpretação. A auditoria aceita a objeção — que é correta e que a própria AUDIT-01
+já registrava em §4.9 — de que **não há prova de unicidade global**: 36 condições da grade
+mais 200 amostras quase-aleatórias não constituem mapeamento exaustivo do espaço de estados.
 
-**Sample Count.** v1.2 wrote "1001 samples on 0.2 UT grid (n = 1000 to
-2000, excluding n = 2001)". Wrong: [200,400) contains n = 1000 to 1999, for a total of **1000**
-samples. At h = 0.01, that's **20000** samples (n = 20000 to 39999), not 20001.
+A redação dos relatórios e do SPEC já foi ajustada nesse sentido na v1.2 proposta
+(`SPEC.md` §4.9 e §12). O achado permanece **P0** porque o problema não é a unicidade
+global: é que o SPEC v1.1 **afirmava a existência de dois atratores de período T**, e essa
+afirmação é **falsa como enunciada** — há uma órbita de período 2T, e A e B são fases dela.
+Nenhum grau de certeza sobre unicidade global muda isso.
 
-**Spectral resolution.** With a 200 UT window, the resolution is 1/200 = 0.005 UT⁻¹; soon
-1/(2T) is the **bin k = 1** and 1/T is the **bin k = 2**. The original justification for evaluating
-exact frequency ("1/T = 10 is not an integer") was **incorrect**: bins are multiples of
-0.005, and 1/(2T) and 1/T fall exactly on bins. Direct assessment remains preferable,
-but for another reason — it is independent of sample count and sample parity.
-window**, and does not require the window to be a multiple of the period in length. The justification
-is rewritten.
-
----
-
-## 5. The unresolved point: the 10% threshold and the choice of descriptor
-
-The implementer asked for justification, not an arbitrary reduction. The position of the audit,
-after review:
-
-**Do not propose unique descriptor now.** The evidence shows that any choice of phase
-isolated is vulnerable: 1/(2T) has 1.3% of the power (threshold of 10% would fail the nominal);
-1/T is degenerate between A and B (does not distinguish) and is not monotonic. **The 10% criterion
-inherited from v1.1 has no derived justification — it is an arbitrary number.**
-
-Proposal for decision by the maintainer, without yet establishing:
-
-1. **Replace "phase" with vector of descriptors** — (RMS, amplitudes in 1/(2T) and 1/T,
-   phases in 1/(2T) and 1/T), with all components reported. There is no scientific gain in
-   collapse into a scalar before knowing which one discriminates.
-2. **Reformulate the "undefined" criterion** in terms of **signal-to-noise ratio of
-   estimation**, not of power fraction: the phase is undefined when the standard error of the
-   coefficient estimate is of the order of the amplitude itself (e.g. amplitude
-   divided by sqrt(N) of the window exceeds the harmonic amplitude). This is based
-   statistical and does not depend on an arbitrary threshold of 10%.
-3. **Explicitly test A/B degeneracy** as a descriptor sanity test:
-   any metric that does not distinguish A from B is ruled out by construction, because A and B are
-   physically different conditions in the simulations.
-
-Item 3 is objective and verifiable. Items 1 and 2 are proposals, not decisions.
+**A severidade P0 se mantém**, e a razão é documental e científica: uma decisão formal
+(13) foi aprovada sobre um objeto descrito incorretamente. A correção é textual, não
+numérica.
 
 ---
 
-## 6. Revised severity of findings
+## 4. Erros aritméticos no SPEC v1.2 — aceitos integralmente
 
-| find | AUDIT-01 | revised | remaining content |
+O implementador está certo nos dois pontos. Ambos são corrigidos no PR nº 1.
+
+**Contagem de amostras.** A v1.2 escreveu "1001 amostras na grade de 0,2 UT (n = 1000 a
+2000, excluindo n = 2001)". Errado: [200,400) contém n = 1000 a 1999, num total de **1000**
+amostras. Em h = 0,01, são **20000** amostras (n = 20000 a 39999), não 20001.
+
+**Resolução espectral.** Com janela de 200 UT, a resolução é 1/200 = 0,005 UT⁻¹; logo
+1/(2T) é o **bin k = 1** e 1/T é o **bin k = 2**. A justificativa original para avaliar na
+frequência exata ("1/T = 10 não é inteiro") era **incorreta**: os bins são múltiplos de
+0,005, e 1/(2T) e 1/T caem exatamente sobre bins. A avaliação direta continua preferível,
+mas por outro motivo — ela é **independente da contagem de amostras e da paridade da
+janela**, e não exige que a janela tenha comprimento múltiplo do período. A justificativa
+é reescrita.
+
+---
+
+## 5. O ponto não resolvido: o limiar de 10% e a escolha do descritor
+
+O implementador pediu fundamentação, e não redução arbitrária. A posição da auditoria,
+após a revisão:
+
+**Não propor descritor único agora.** A evidência mostra que qualquer escolha de fase
+isolada é vulnerável: 1/(2T) tem 1,3% da potência (limiar de 10% falharia no nominal);
+1/T é degenerada entre A e B (não distingue) e não é monotônica. **O critério de 10%
+herdado da v1.1 não tem justificativa derivada — é um número arbitrário.**
+
+Proposta para decisão do mantenedor, sem fixar ainda:
+
+1. **Substituir "fase" por vetor de descritores** — (RMS, amplitudes em 1/(2T) e 1/T,
+   fases em 1/(2T) e 1/T), com todos os componentes reportados. Não há ganho científico em
+   colapsar em um escalar antes de saber qual discrimina.
+2. **Reformular o critério de "indefinida"** em termos de **razão sinal-ruído de
+   estimação**, não de fração de potência: a fase é indefinida quando o erro padrão da
+   estimativa do coeficiente é da ordem da própria amplitude (por exemplo, amplitude
+   dividida por sqrt(N) da janela supera a amplitude do harmônico). Isso tem base
+   estatística e não depende de um limiar arbitrário de 10%.
+3. **Testar a degenerescência A/B explicitamente** como teste de sanidade do descritor:
+   qualquer métrica que não distinga A de B está descartada por construção, porque A e B são
+   condições fisicamente distintas nas simulações.
+
+O item 3 é objetivo e verificável. Os itens 1 e 2 são propostas, não decisões.
+
+---
+
+## 6. Severidade revisada dos achados
+
+| achado | AUDIT-01 | revisado | conteúdo remanescente |
 |---|---|---|---|
-| A-1 period 2Q | P0 | **P0** | false statement in SPEC v1.1; decision 13 on incorrect object |
-| A-2 phase metric | P1 | **P2** | A/B degeneracy in 1/T; 10% threshold without justification; fundamental ≠ largest amplitude |
-| A-3 signal/error | P1 | **removed** | it was an audit alignment error; turns test gap into A-7 |
-| A-4 initial state | P2 | **P2** | unchanged (1.5–2 ulp; text says "=" instead of "≈") |
-| A-5 SPEC §10 outdated | P2 | **P2** | unchanged; already corrected in proposed v1.2 |
-| A-6 approvals traceability | P3 | **P3** | unchanged |
-| A-7 testing gaps | P2 | **P2** | expanded: includes order of convergence and effect of mechanisms |
-| A-8 assignment "5,1e-5" | P2 | **P2** | unchanged |
-| A-9 (new) SPEC v1.2 arithmetic | — | **P2** | sample count and spectral resolution |
+| A-1 período 2T | P0 | **P0** | enunciado falso no SPEC v1.1; decisão 13 sobre objeto incorreto |
+| A-2 métrica de fase | P1 | **P2** | degenerescência A/B em 1/T; limiar de 10% sem fundamentação; fundamental ≠ maior amplitude |
+| A-3 sinal/erro | P1 | **retirado** | era erro de alinhamento da auditoria; vira lacuna de teste em A-7 |
+| A-4 estado inicial | P2 | **P2** | inalterado (1,5–2 ulp; texto diz "=" em vez de "≈") |
+| A-5 SPEC §10 desatualizado | P2 | **P2** | inalterado; já corrigido na v1.2 proposta |
+| A-6 rastreabilidade de aprovações | P3 | **P3** | inalterado |
+| A-7 lacunas de testes | P2 | **P2** | ampliado: inclui ordem de convergência e efeito de mecanismos |
+| A-8 atribuição "5,1e-5" | P2 | **P2** | inalterado |
+| A-9 (novo) aritmética do SPEC v1.2 | — | **P2** | contagem de amostras e resolução espectral |
 
 ---
 
-## 7. Reproduction Required: What the Implementer Should Do
+## 7. Reprodução exigida: o que o implementador deve fazer
 
-The scripts are in `AUDIT/scripts/` and import `../../core/model.mjs`, without copying. Each
-prints the values used in this addendum.
+Os scripts estão em `AUDIT/scripts/` e importam `../../core/model.mjs`, sem cópia. Cada um
+imprime os valores usados neste adendo.
 
-| script | check |
+| script | verifica |
 |---|---|
-| `01_reconciliacao_a3.mjs`| i↔20i alignment, error table, effect vs error |
-| `02_espectro_e_potencia.mjs`| amplitudes, phases, power normalization, A vs B |
-| `03_fase_monotonicidade.mjs`| phase along k, inversion count |
-| `04_convergencia_passo.mjs`| order 2 of the midpoint by refinement, independent of indices |
+| `01_reconciliacao_a3.mjs` | alinhamento i↔20i, tabela de erro, efeito vs erro |
+| `02_espectro_e_potencia.mjs` | amplitudes, fases, normalização de potência, A vs B |
+| `03_fase_monotonicidade.mjs` | fase ao longo de k, contagem de inversões |
+| `04_convergencia_passo.mjs` | ordem 2 do ponto médio por refinamento, independente de índices |
 
-Command:`node AUDIT/scripts/01_reconciliacao_a3.mjs`(idem for 02, 03, 04), from
-repository root, in the `arena/47423194-engimaa` branch commit.
-
----
-
-## 8. Methodological lesson, recorded because it is useful for the project
-
-A-3's error was not a mathematical one: it was a **comparison between objects indexed in a way
-different**. It is exactly the type of failure that §26 of the protocol predicts ("indices",
-"time grid consistency"). Three measurements are now valid for all comparisons
-future numeric number in the project, including for the implementer:
-
-1. **Never compare by position in an array.** Compare by physical coordinate (time), with
-   explicit check that the difference is ≤ 10⁻⁹.
-2. **Validate the comparison tool before trusting the result**: a test of
-   step refinement should return the expected order of the scheme (2 for midpoint).
-3. **Any large divergence must be investigated as a suspected measurement bug before
-   be reported as a finding** — which the audit did not do in the first version.
-
-The audit fully accepts these three rules for itself.
+Comando: `node AUDIT/scripts/01_reconciliacao_a3.mjs` (idem para 02, 03, 04), a partir da
+raiz do repositório, no commit da branch `arena/47423194-engimaa`.
 
 ---
 
-## 9. Status of T1 after this addendum
+## 8. Lição metodológica, registrada porque é útil ao projeto
 
-**T1 continues to be rejected for closure**, for two reasons that **do not** depend on an error
-numeric:
+O erro de A-3 não foi de matemática: foi de **comparação entre objetos indexados de forma
+diferente**. É exatamente o tipo de falha que o §26 do protocolo prevê ("índices",
+"consistência das grades temporais"). Três medidas passam a valer para toda comparação
+numérica futura no projeto, inclusive para o implementador:
 
-1. A-1 [P0]: SPEC v1.1 states a false dynamic object, and decision 13 was passed on
-   him. The correction is textual and is already proposed in PR nº 1.
-2. A-7 [P2]: the suite does not cover order of convergence, effect of mechanisms or direct RK4.
+1. **Nunca comparar por posição em array.** Comparar por coordenada física (tempo), com
+   verificação explícita de que a diferença é ≤ 10⁻⁹.
+2. **Validar a ferramenta de comparação antes de confiar no resultado**: um teste de
+   refinamento de passo deve devolver a ordem esperada do esquema (2 para ponto médio).
+3. **Toda divergência grande deve ser investigada como suspeita de bug de medição antes de
+   ser reportada como achado** — o que a auditoria não fez na primeira versão.
 
-**The computational core is correct** — the audit explicitly rectifies the impression
-contrast that AUDIT-01 could have left. Convergence orders confirm point
-medium of order 2 and RK4 of order 4; agreement between integrators is 10⁻⁴ in nominal
-and from 3e-5 to 6.6e-4 under altered conditions, always within 0.005.
+A auditoria aceita integralmente essas três regras para si.
 
-The audit does not change tolerances, does not change the core, does not change the fixture and does not touch the
-suite at this stage.
+---
+
+## 9. Estado da T1 após este adendo
+
+**T1 continua reprovada para encerramento**, por dois motivos que **não** dependem de erro
+numérico:
+
+1. A-1 [P0]: o SPEC v1.1 enuncia um objeto dinâmico falso, e a decisão 13 foi aprovada sobre
+   ele. A correção é textual e já está proposta no PR nº 1.
+2. A-7 [P2]: a suíte não cobre ordem de convergência, efeito de mecanismos nem RK4 direto.
+
+**O núcleo computacional está correto** — a auditoria retifica explicitamente a impressão
+contrária que o AUDIT-01 poderia ter deixado. As ordens de convergência confirmam ponto
+médio de ordem 2 e RK4 de ordem 4; a concordância entre integradores é de 10⁻⁴ no nominal
+e de 3e-5 a 6,6e-4 nas condições alteradas, sempre dentro de 0,005.
+
+A auditoria não altera tolerâncias, não altera o núcleo, não altera a fixture e não toca a
+suíte nesta etapa.
