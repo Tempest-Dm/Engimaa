@@ -69,3 +69,12 @@ test('campos extras dos pares e da escolha não são publicados', () => {
   const texto = serializarCongelamento(a);
   assert.equal(texto.includes('privad'), false);
 });
+
+test('limiares textuais, não finitos ou de tipo diferente são rejeitados', () => {
+  const a = exemplo(); a.pares[4].fit = '0';
+  assert.throws(() => serializarCongelamento(a), /numérico/);
+  const b = exemplo(); b.escolhido.margin = '0.02';
+  assert.throws(() => serializarCongelamento(b), /numérico/);
+  const c = exemplo(); c.pares[4].margin = NaN;
+  assert.throws(() => serializarCongelamento(c), /numérico/);
+});

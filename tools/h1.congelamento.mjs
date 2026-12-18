@@ -24,7 +24,9 @@ export function serializarCongelamento(artifact) {
     throw new RangeError('Contagens devem estar presentes em todos os pares ou em nenhum.');
   }
   for (const p of pares) {
-    if (!p || typeof p !== 'object') throw new RangeError('Métrica de par inválida.');
+    if (!p || typeof p !== 'object' || !Number.isFinite(p.fit) || !Number.isFinite(p.margin)) {
+      throw new RangeError('Métrica ou limiar numérico inválido.');
+    }
     const key = `${p.fit}|${p.margin}`;
     if (!PAIRS.has(key) || seen.has(key)) throw new RangeError('Grade incompleta ou par duplicado.');
     seen.add(key);
@@ -41,7 +43,8 @@ export function serializarCongelamento(artifact) {
   if (eligible.length === 0) {
     if (escolhido !== null) throw new RangeError('Sem par elegível, escolhido deve ser null.');
   } else {
-    if (!escolhido || !seen.has(`${escolhido.fit}|${escolhido.margin}`)) throw new RangeError('Par escolhido ausente.');
+    if (!escolhido || !Number.isFinite(escolhido.fit) || !Number.isFinite(escolhido.margin) ||
+        !seen.has(`${escolhido.fit}|${escolhido.margin}`)) throw new RangeError('Par escolhido ausente ou não numérico.');
     const selected = pares.find(p => p.fit === escolhido.fit && p.margin === escolhido.margin);
     if (selected.cobertura === 0 || selected.risco > 0.05) throw new RangeError('Par escolhido não é elegível.');
     for (const p of eligible) {
