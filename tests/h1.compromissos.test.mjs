@@ -11,9 +11,9 @@ function exemplo() {
     manifestoHash: sha256(manifestoBytes), catalogoHash: sha256(catalogoBytes) }));
   const pares = [];
   for (let i = 0; i <= 50; i++) for (const margin of [0, 0.0025, 0.005, 0.01, 0.02]) {
-    pares.push({ fit: i / 100, margin, cobertura: 0, risco: null });
+    pares.push({ fit: i / 100, margin, cobertura: 0, risco: null, aceitos: 0, erros: 0, total: 6500 });
   }
-  Object.assign(pares[4], { cobertura: 0.4, risco: 0.02 });
+  Object.assign(pares[4], { cobertura: 0.4, risco: 0.02, aceitos: 2600, erros: 52 });
   return { registroBytes, registroHash: sha256(registroBytes), manifestoBytes, catalogoBytes, codigoCommit,
     congelamento: { commit: codigoCommit, criterio: 'fictício',
       sementes: { protocolo: 'fictício', algoritmo: 'fictício', hashManifesto: sha256(manifestoBytes) },
@@ -49,7 +49,15 @@ test('ausência de seleção ou divergência de manifesto impede calibração', 
   changed.sementes.hashManifesto = '1'.repeat(64);
   assert.throws(() => verificarPreCalibracao({ comprovante, registroHashAnterior: x.registroHash, congelamento: changed }), /Manifesto/);
   const none = structuredClone(x.congelamento);
-  for (const p of none.pares) { p.cobertura = 0; p.risco = null; }
+  for (const p of none.pares) { p.cobertura = 0; p.risco = null; p.aceitos = 0; p.erros = 0; }
   none.escolhido = null;
   assert.throws(() => verificarPreCalibracao({ comprovante, registroHashAnterior: x.registroHash, congelamento: none }), /bloqueada/);
+});
+
+test('sem contagens exatas a calibração é bloqueada mesmo com formato legado', () => {
+  const x = exemplo();
+  const comprovante = verificarPreObservacao(x);
+  const payload = structuredClone(x.congelamento);
+  for (const p of payload.pares) { delete p.aceitos; delete p.erros; delete p.total; }
+  assert.throws(() => verificarPreCalibracao({ comprovante, registroHashAnterior: x.registroHash, congelamento: payload }), /Contagens completas/);
 });

@@ -36,5 +36,8 @@ export function verificarPreCalibracao({ comprovante, registroHashAnterior, cong
   const result = JSON.parse(texto);
   if (result.sementes.hashManifesto !== comprovante.manifestoHash) throw new Error('Manifesto da seleção divergente.');
   if (result.status !== 'PAR_ESCOLHIDO') throw new Error('Nenhum par elegível; calibração bloqueada.');
+  if (!result.pares.every(p => Number.isSafeInteger(p.aceitos) && Number.isSafeInteger(p.erros) && p.total === 6500)) {
+    throw new Error('Contagens completas do desenvolvimento são obrigatórias antes da calibração.');
+  }
   return Object.freeze({ registroHashAnterior, congelamentoHash: sha256(Buffer.from(texto, 'utf8')) });
 }
