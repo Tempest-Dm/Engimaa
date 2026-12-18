@@ -1096,3 +1096,49 @@ protocolo de sementes, procedimento de estabilidade, gerador de observações e 
 políticas que alterem decisões numéricas e eventual revisão da expectativa de R0 requerem
 aprovação do mantenedor. A comparação h=0,01 versus h=0,005 é evidência empírica, não uma
 cota rigorosa automática do erro.
+
+---
+
+## REVIEW-06 — parecer técnico anterior à busca (não aprovado formalmente)
+
+Parecer recebido do mantenedor por encaminhamento. Não é auditoria nova do HEAD nem
+aprovação normativa. A decisão 14 não foi alterada. Nenhuma busca, calibração ou teste
+final de H1 foi executado; valores de testes unitários são fictícios.
+
+**Correção de proposta anterior da implementação:** sugerir excluir casos numericamente
+instáveis da certificação era inadequado: pode alterar denominadores e introduzir viés.
+O REVIEW-06 propõe manter todas as realizações nos denominadores, calcular a inferência
+para o procedimento canônico, reportar discordâncias separadamente e não alegar
+estabilidade conjunta sem tratamento aprovado. É proposta normativa, não regra aprovada.
+
+R0: identificou-se conflito entre recuperação obrigatória de candidatos separáveis e
+margem positiva. O parecer propõe manter um controle de identidade numérica: resíduo
+verdadeiro zero, NO_COMPATIBLE_MODEL como falha; recuperar classe se margem superar
+limiar e AMBIGUOUS caso contrário. Contagens sobre 13 e sem inferência binomial. Alterar
+a expectativa da §13.6.6 requer aprovação do mantenedor. Nenhuma mudança na SPEC.
+
+Protocolo de sementes proposto, ainda não implementado nem fechado: chave privada, HMAC
+com separação de domínios, alocação embaralhada sem viés, fluxos PCG individuais,
+manifestações privadas e hash público, testes de disjunção e isolamento. Divulgar
+posteriormente a associação semente–rótulo permite auditoria mas não segredo permanente;
+a política de divulgação precisa ser decidida. PCG e testes não demonstram independência
+matemática, e Gaussianas bit a bit dependem de ambiente matemático versionado.
+
+Comparação numérica proposta: manter observações, tempos, inicial, escala canônica A e
+limiares fixos, refinando só catálogo para diagnóstico do identificador; examinar gerador
+separadamente com o mesmo ruído padronizado. Atenção: `createCatalog({h: 0.005})`
+recalcula atualmente a escala de referência. **Não usar diretamente a escala retornada
+pelo catálogo refinado como se fosse fixa**. Ainda falta uma interface de comparação e
+seus testes, assim como diagnóstico da seleção; duas resoluções não fornecem cota rigorosa.
+
+Trabalhos com dados sintéticos: `2806b94` registra ausência de par elegível sem escolha;
+`0fea089` separa metadados públicos de manifesto privado e `c9ec0a8` restringe campos
+serializados dos pares; `96a825e` testa fronteiras e empates dentro da classe. A estrutura
+pública verifica apenas forma e não garante ausência de segredo em campos textuais,
+integridade real do manifesto, aprovação do protocolo ou bloqueio automático de etapas.
+A ausência de par elegível deve impedir calibração e teste na futura orquestração.
+
+Suíte: **52/52**. Antes da busca ainda faltam protocolo de sementes e isolamento reais,
+congelamento efetivo de código e catálogo antes da calibração, diagnóstico numérico e
+harmonização formal de R0. Permanecem propostas sem aprovação as regras normativas de R0,
+diagnóstico/alegação de estabilidade e divulgação da associação semente–rótulo.
