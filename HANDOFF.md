@@ -1195,3 +1195,38 @@ quando autorizado, congelamento de artefatos e manifesto antes das observações
 real do isolamento, tratamento e teste de colisões forçadas, observação e diagnósticos
 numéricos restantes. A unicidade de fluxos não prova independência estatística dos ruídos.
 Nenhuma busca, limiar selecionado ou resultado H1 foi produzido.
+
+---
+
+## REVIEW-07 — manifesto e congelamento (parecer, não aprovação)
+
+Parecer independente examina `70b3bd8`, não autoriza chave real nem busca, e aponta uma
+mutação não detectada: remover Fisher–Yates mantinha os dois testes existentes passando.
+A falha era de cobertura, não evidência de erro na alocação original. Registradas as
+limitações: fluxos únicos e testes não provam independência matemática, e comprimento
+da chave não prova entropia. Decisão 14 inalterada.
+
+`b6cd392` adiciona teste controlado de Fisher–Yates, inclusive rejeição de 0xffffffff
+para intervalo 3, e vetor com chave fictícia calculado independentemente em Python.
+Mutação em cópia temporária (`i > 0` para `i < 0`) produziu **1 falha em 1 teste**;
+o vetor independente é reproduzível com `AUDIT/scripts/05_referencia_alocacao.py`
+(`511acfa`). Não se afirma que teste de vetor prova ausência de viés.
+
+`eb76adc` extrai a reserva e testa colisões forçadas de semente, fluxo e ambos,
+tentativas sucessivas, partilha de reservas entre partições/fases e esgotamento das
+10.001 tentativas sem alterar os conjuntos. O construtor real continua sem injeção de
+fonte externa. Ainda falta teste de falha do construtor completo e ausência de
+publicação parcial, além de testes de reordenação após congelamento.
+
+B apenas em teste, 500 × 65 = 32.500, é interpretação razoável, não determinação
+textual inequívoca. **Aguardando confirmação explícita do mantenedor**, sem alterar SPEC.
+Não confundir referência B com etapa H1-B. Os outros pontos normativos aprovados — R0,
+denominadores e divulgação posterior opcional — não foram reabertos.
+
+Persistência continua sem implementação: chave/manifesto devem ficar privados e fora do
+repositório público; hashes não provam aleatoriedade nem anterioridade isoladamente.
+Congelamento tem duas etapas, antes das observações e após desenvolvimento/antes da
+calibração. Identificador em processo separado sob mesmo usuário não garante isolamento
+real de arquivos. Faltam custódia privada efetiva, commits de compromisso, bloqueio de
+transições, negação real de acesso, testes de ambiente/descritores/logs e do pipeline.
+Nenhuma chave experimental, limiar ou resultado foi gerado. Suíte **67/67**.
