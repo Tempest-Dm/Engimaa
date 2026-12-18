@@ -2,7 +2,7 @@
 // O manifesto deve ter sido reconstruído e validado antes desta chamada.
 const intensidades = [0.25, 0.5, 0.75, 1];
 
-function indice({ mechanism, intensity }) {
+export function indiceCandidato({ mechanism, intensity }) {
   if (mechanism === 'C0' && intensity === 0) return 0;
   const c = ['C1', 'C2', 'C3'].indexOf(mechanism), k = intensidades.indexOf(intensity);
   if (c < 0 || k < 0) throw new RangeError('Identidade científica inválida no manifesto.');
@@ -28,7 +28,7 @@ export function verificarPareamento({ manifesto, phase, partition, canonicas, re
     if (!a || !b || a.position !== b.position || seen.has(a.position)) throw new RangeError('Posições duplicadas ou não pareadas.');
     const e = byPosition.get(a.position);
     if (!e) throw new RangeError('Posição ausente no manifesto.');
-    const candidato = indice(e);
+    const candidato = indiceCandidato(e);
     for (const x of [a, b]) {
       if (x.phase !== phase || x.partition !== partition || x.seed !== e.seed || x.stream !== e.stream ||
           x.candidato !== candidato || x.nivel !== e.level) throw new RangeError('Identidade de realização divergente.');
