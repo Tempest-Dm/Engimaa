@@ -1240,3 +1240,20 @@ realizações em cada um dos 65 estratos (32.500); nenhuma seleção ou calibra�
 catálogo em B, escala nominal A e limiares congelados em A; inferência separada. Registrado
 em §13.7. A confirmação resolve a ambiguidade apontada no REVIEW-07, não autoriza por si
 só execução, geração de chave ou busca. Referência de fase B não é etapa H1-B.
+
+### Continuação após confirmação de B
+
+`6e086fc`: testes sintéticos de invariância da previsão à ordem com reassociação externa
+e de ausência de marcador privado na mensagem e saída. Não demonstram isolamento de
+arquivos, descritores, ambiente, logs reais ou do pipeline futuro.
+
+`ce6912d`: verificadores locais de hashes e vínculo entre compromisso inicial (manifesto,
+catálogo e commit) e registro da seleção; em testes fictícios, divergência e ausência de
+par elegível impedem a transição chamada pelo teste. **Não** são ainda uma orquestração
+segura: não há custódia, gravação sem sobrescrita, garantia de publicação/anterioridade,
+validação completa do protocolo/grade/manifesto, prova de legitimidade dos hashes ou
+bloqueio integrado ao gerador. O comprovante é um objeto local e pode ser forjado; não
+tratá-lo como credencial de segurança. Não executar H1 com base só nesses verificadores.
+
+Suíte **72/72**; sem chave experimental, limiares ou resultados de H1. Confirmação de B
+não revoga a interdição de execução enquanto os demais pontos estiverem abertos.
