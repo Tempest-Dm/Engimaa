@@ -43,6 +43,19 @@ function shuffledStrata(key, phase, partition, count) {
   return embaralharLista(list, uint32);
 }
 
+// A função de derivação injetável serve a testes; o construtor usa a implementação real.
+export function reservarIdentidade(key, request, seeds, streams, derive = derivarIdentidade) {
+  for (let attempt = 0; attempt <= 10000; attempt++) {
+    const identity = derive(key, { ...request, attempt });
+    if (!seeds.has(identity.seed.toString()) && !streams.has(identity.stream.toString())) {
+      seeds.add(identity.seed.toString());
+      streams.add(identity.stream.toString());
+      return { ...identity, attempt };
+    }
+  }
+  throw new Error('Não foi possível resolver colisão de identidade.');
+}
+
 export function criarManifestoPrivado(key) {
   if (!Buffer.isBuffer(key) || key.length !== 32) throw new RangeError('Chave deve ter 32 bytes.');
   const seeds = new Set();
@@ -54,15 +67,8 @@ export function criarManifestoPrivado(key) {
     if (phase === 'B' && partition !== 'teste') continue;
     const strata = shuffledStrata(key, phase, partition, count);
     for (let position = 0; position < strata.length; position++) {
-      let attempt = 0;
-      let identity;
-      while (true) {
-        identity = derivarIdentidade(key, { phase, partition, position, attempt });
-        if (!seeds.has(identity.seed.toString()) && !streams.has(identity.stream.toString())) break;
-        if (++attempt > 10000) throw new Error('Não foi possível resolver colisão de identidade.');
-      }
-      seeds.add(identity.seed.toString());
-      streams.add(identity.stream.toString());
+      const identity = reservarIdentidade(key, { phase, partition, position }, seeds, streams);
+      const { attempt } = identity;
       const { mechanism, intensity, level } = strata[position];
       executions.push({ phase, partition, position, attempt,
         seed: identity.seed.toString(16).padStart(16, '0'),

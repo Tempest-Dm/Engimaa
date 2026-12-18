@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { criarManifestoPrivado, embaralharLista } from '../tools/h1.manifesto.mjs';
+import { criarManifestoPrivado, embaralharLista, reservarIdentidade } from '../tools/h1.manifesto.mjs';
 import { derivarIdentidade } from '../tools/h1.sementes.mjs';
 
 // Só chave e dados sintéticos; nenhum ruído, resultado ou limiar H1 é gerado.
@@ -56,4 +56,36 @@ test('alocação corresponde a vetor de referência independente e detecta ausê
     ['C3', 0.75, 2], ['C1', 0.5, 3], ['C2', 0.75, 2], ['C3', 0.75, 5],
     ['C2', 0.5, 3], ['C2', 0.75, 2], ['C3', 0.5, 2], ['C3', 1, 4],
   ]);
+});
+
+test('reserva resolve colisão de semente, fluxo e ambos com tentativas consecutivas', () => {
+  const seeds = new Set(['1', '2']);
+  const streams = new Set(['3', '4']);
+  const choices = [{ seed: 1n, stream: 8n }, { seed: 8n, stream: 3n },
+    { seed: 2n, stream: 4n }, { seed: 9n, stream: 10n }];
+  const got = reservarIdentidade(key, { phase: 'A', partition: 'teste', position: 0 }, seeds, streams,
+    (_, { attempt }) => choices[attempt]);
+  assert.deepEqual(got, { seed: 9n, stream: 10n, attempt: 3 });
+  assert.ok(seeds.has('9') && streams.has('10'));
+});
+
+test('reservas compartilham conjuntos globais entre fases e conjuntos', () => {
+  const seeds = new Set(), streams = new Set();
+  const derive = (_, { attempt }) => ({ seed: BigInt(11 + attempt), stream: BigInt(21 + attempt) });
+  const a = reservarIdentidade(key, { phase: 'A', partition: 'desenvolvimento', position: 0 }, seeds, streams, derive);
+  const b = reservarIdentidade(key, { phase: 'A', partition: 'teste', position: 0 }, seeds, streams, derive);
+  const c = reservarIdentidade(key, { phase: 'B', partition: 'teste', position: 0 }, seeds, streams, derive);
+  assert.deepEqual([a.attempt, b.attempt, c.attempt], [0, 1, 2]);
+  assert.deepEqual(derive(key, { attempt: c.attempt }), { seed: c.seed, stream: c.stream });
+});
+
+test('colisão persistente esgota tentativas sem modificar reservas', () => {
+  const seeds = new Set(['1']), streams = new Set(['2']);
+  let calls = 0;
+  assert.throws(() => reservarIdentidade(key, {}, seeds, streams, () => {
+    calls++; return { seed: 1n, stream: 2n };
+  }), /colisão/);
+  assert.equal(calls, 10001);
+  assert.deepEqual([...seeds], ['1']);
+  assert.deepEqual([...streams], ['2']);
 });
