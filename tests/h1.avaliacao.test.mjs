@@ -34,3 +34,10 @@ test('exige diagnósticos presentes e os 65 estratos completos', () => {
   const dup = dados(); dup[1] = dup[0];
   assert.throws(() => avaliarPredicoes(dup, 200), /duplicado/);
 });
+
+test('avaliador não devolve metadados privados dos exemplos', () => {
+  const samples = dados();
+  samples[0].privateSeed = 'REVIEW08_PRIVATE_SENTINEL';
+  samples[0].predicoes[0].privateSeed = 'REVIEW08_PRIVATE_SENTINEL';
+  assert.equal(JSON.stringify(avaliarPredicoes(samples, 200)).includes('REVIEW08_PRIVATE_SENTINEL'), false);
+});
