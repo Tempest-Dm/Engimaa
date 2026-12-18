@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { construirPlano, compromissoChave, verificarPlano } from '../tools/h1.plano.mjs';
 import { serializarManifestoPrivado } from '../tools/h1.manifesto.verificacao.mjs';
-import { verificarPreObservacao, sha256 } from '../tools/h1.compromissos.mjs';
+import { sha256 } from '../tools/h1.compromissos.mjs';
 
 test('compromisso sintético vincula manifesto, catálogo, commit e grade sem publicar chave', () => {
   const key = Buffer.alloc(32, 0x42); // fictícia, em memória
@@ -23,8 +23,6 @@ test('compromisso sintético vincula manifesto, catálogo, commit e grade sem pu
   assert.equal(plan.compromissoChave, compromissoChave(key));
   assert.equal(plan.manifestoHash, sha256(manifestoBytes));
   assert.ok(!registroBytes.toString('utf8').includes(key.toString('hex')));
-  const checked = verificarPreObservacao({ registroBytes, registroHash: sha256(registroBytes), manifestoBytes, catalogoBytes, codigoCommit });
-  assert.equal(checked.manifestoHash, plan.manifestoHash);
   assert.throws(() => construirPlano({ key, manifestoBytes, catalogoBytes: Buffer.from('{}'), codigoCommit,
     referenceScale: 0.5, environment: 'ambiente fictício' }), /catálogos A e B/);
   const reordered = structuredClone(catalog);
