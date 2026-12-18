@@ -4,6 +4,7 @@ import { verificarPlanoParaExecucao } from './h1.verificacao.execucao.mjs';
 import { verificarCatalogosCanonicos } from './h1.vinculo.catalogo.mjs';
 import { gerarParObservacoes } from './h1.observacoes.pareadas.mjs';
 import { verificarPreCalibracao } from './h1.compromissos.mjs';
+import { compararGeradorECatalogo } from '../core/h1.estabilidade.mjs';
 
 function freezeDeep(value) {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) {
@@ -54,11 +55,18 @@ export function criarContextoPareado({ phase, partition, key, manifestoBytes, ca
     consumed.add(position);
     return payload;
   }
+  function diagnosticar(position, payload) {
+    if (!calibration || !generated.has(position) || generated.get(position) !== payload || consumed.has(position)) {
+      throw new Error('Diagnóstico exige payload reservado válido e não consumido.');
+    }
+    return compararGeradorECatalogo({ observations: payload.observations, refinedObservations: payload.refinedObservations,
+      samplingTimes: canonical.samplingTimes, calibration, canonical: canonical.publicCatalog, refined: refinado.publicCatalog });
+  }
   function verificarCompleto() {
     if (consumed.size !== records.length) throw new Error('Conjunto incompleto.');
     return true;
   }
   // O identificador deve receber apenas observação, tempos, catálogo público e calibração.
-  return Object.freeze({ gerar, consumir, verificarCompleto, samplingTimes: canonical.samplingTimes,
+  return Object.freeze({ gerar, consumir, diagnosticar, verificarCompleto, samplingTimes: canonical.samplingTimes,
     publicCatalog: canonical.publicCatalog, calibration, total: records.length });
 }

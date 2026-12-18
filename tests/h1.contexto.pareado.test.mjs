@@ -44,6 +44,12 @@ test('contexto vincula cópias verificadas, rejeita substituição e duplicaçã
   assert.deepEqual(reserved.calibration, { tauFit: 0, tauMargin: 0.02 });
   assert.ok(Object.isFrozen(reserved.calibration));
   assert.equal(reserved.total, 13000);
+  const reservada = reserved.gerar(0);
+  assert.throws(() => reserved.diagnosticar(0, structuredClone(reservada)), /válido/);
+  const diagnostico = reserved.diagnosticar(0, reservada);
+  assert.ok(['IDENTIFIED', 'AMBIGUOUS', 'NO_COMPATIBLE_MODEL'].includes(diagnostico.catalogo.canonical.status));
+  reserved.consumir(0, reservada);
+  assert.throws(() => reserved.diagnosticar(0, reservada), /válido/);
   assert.ok(Object.isFrozen(ctx.publicCatalog.candidates[1].trajectory));
   assert.throws(() => { ctx.publicCatalog.candidates[1].trajectory[0] = 123; }, TypeError);
   // Alterar bytes recebidos depois de construir o contexto não troca seus dados.
