@@ -1501,3 +1501,33 @@ Suíte: **128/128**, sem skips aqui. Continuam bloqueantes custódia privada per
 backup, anterioridade dos compromissos, isolamento real integrado, vínculo autenticado de
 payloads e uma orquestração que imponha os controles. Não foram gerados chave experimental,
 busca, limiar selecionado ou resultados científicos; decisão 14 permanece pendente.
+
+---
+
+## REVIEW-11 — rota reservada e limites de confiança
+
+O parecer foi **inspeção sem reprodução executável** no ambiente do revisor; não autorizou
+H1-A. A decisão 14 permanece pendente. Não se deve tratar suas hipóteses de teste como
+medições independentes executadas pelo revisor.
+
+`eb006b4` vincula diagnóstico às observações exatas do contexto reservado e aos limiares
+congelados, rejeitando payload trocado ou consumido. `34d08c9` cria rota local que mantém
+o contexto privado, não recebe previsões externas, gera/diagnostica/consome internamente e
+só retorna contagens após todas as posições. Conta discordâncias de catálogo, gerador e
+conjunto separadamente; não declara certificação. Testes fictícios checam tentativa de
+injetar previsão, repetição e finalização incompleta. **Não foi executado um conjunto
+inteiro** de 13.000/32.500 realizações; completude de ponta a ponta continua sem teste.
+A rota chama o identificador no mesmo processo, portanto não oferece sandbox do avaliador.
+
+`db05603` reproduz com dados fictícios o limite de confiança: alterar artefato e hash,
+ambos fornecidos pelo chamador, é aceito pela validação local. Uma âncora externa anterior
+e confiável ainda precisa ser implementada; não se afirma que a separação dos argumentos
+constitua tal âncora. `ea26554` demonstra que arquivo ignorado pode mudar código executado
+sem sujar status Git, e que um commit local novo é aceito se seu hash for fornecido como
+esperado. Verificação Git não prova autoria, origem, arquivos ignorados, runtime, ou
+integridade após a checagem; não está ligada ao processo efetivo de execução.
+
+Suíte local **130/130**, sem skips neste ambiente. A rota nova é protótipo local, não
+orquestração autorizada. Persistência privada e backup, âncoras anteriores independentes,
+isolamento real e vinculação entre processos, revisão independente, e verificação real de
+completude seguem bloqueantes. Não houve chave experimental, busca, limiares ou resultados.
