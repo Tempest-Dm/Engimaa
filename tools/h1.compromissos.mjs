@@ -14,8 +14,9 @@ function hashEqual(bytes, expected, label) {
   }
 }
 
+// Somente vínculos de hash, NÃO valida plano; NÃO usar como autorização de execução.
 // O chamador deve obter o hash esperado de registro confiável anterior à execução.
-export function verificarPreObservacao({ registroBytes, registroHash, manifestoBytes, catalogoBytes, codigoCommit }) {
+export function verificarVinculosHashLimitado({ registroBytes, registroHash, manifestoBytes, catalogoBytes, codigoCommit }) {
   hashEqual(registroBytes, registroHash, 'registro inicial');
   let record;
   try { record = JSON.parse(registroBytes.toString('utf8')); } catch { throw new Error('Registro inicial inválido.'); }

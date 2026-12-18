@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sha256, verificarPreObservacao, verificarPreCalibracao } from '../tools/h1.compromissos.mjs';
+import { sha256, verificarVinculosHashLimitado, verificarPreCalibracao } from '../tools/h1.compromissos.mjs';
 
 // Bytes e métricas fictícios: nenhuma chave ou observação experimental é gerada.
 function exemplo() {
@@ -22,7 +22,7 @@ function exemplo() {
 
 test('duas etapas validam vínculo entre compromissos sintéticos', () => {
   const x = exemplo();
-  const comprovante = verificarPreObservacao(x);
+  const comprovante = verificarVinculosHashLimitado(x);
   const final = verificarPreCalibracao({ comprovante, registroHashAnterior: x.registroHash, congelamento: x.congelamento });
   assert.match(final.congelamentoHash, /^[0-9a-f]{64}$/);
   assert.equal(final.registroHashAnterior, x.registroHash);
@@ -36,14 +36,14 @@ test('alterações, truncamento, hash e commit divergentes impedem transição',
     { codigoCommit: 'b'.repeat(40) },
   ]) {
     let geracoes = 0;
-    assert.throws(() => { verificarPreObservacao({ ...x, ...override }); geracoes++; });
+    assert.throws(() => { verificarVinculosHashLimitado({ ...x, ...override }); geracoes++; });
     assert.equal(geracoes, 0);
   }
 });
 
 test('ausência de seleção ou divergência de manifesto impede calibração', () => {
   const x = exemplo();
-  const comprovante = verificarPreObservacao(x);
+  const comprovante = verificarVinculosHashLimitado(x);
   assert.throws(() => verificarPreCalibracao({ comprovante, registroHashAnterior: '0'.repeat(64), congelamento: x.congelamento }));
   const changed = structuredClone(x.congelamento);
   changed.sementes.hashManifesto = '1'.repeat(64);
@@ -56,7 +56,7 @@ test('ausência de seleção ou divergência de manifesto impede calibração', 
 
 test('sem contagens exatas a calibração é bloqueada mesmo com formato legado', () => {
   const x = exemplo();
-  const comprovante = verificarPreObservacao(x);
+  const comprovante = verificarVinculosHashLimitado(x);
   const payload = structuredClone(x.congelamento);
   for (const p of payload.pares) { delete p.aceitos; delete p.erros; delete p.total; }
   assert.throws(() => verificarPreCalibracao({ comprovante, registroHashAnterior: x.registroHash, congelamento: payload }), /Contagens completas/);
@@ -65,7 +65,7 @@ test('sem contagens exatas a calibração é bloqueada mesmo com formato legado'
 test('limiares aceitos na pré-calibração satisfazem o contrato do identificador', async () => {
   const { identify } = await import('../core/h1.identificador.mjs');
   const x = exemplo();
-  const proof = verificarPreObservacao(x);
+  const proof = verificarVinculosHashLimitado(x);
   verificarPreCalibracao({ comprovante: proof, registroHashAnterior: x.registroHash, congelamento: x.congelamento });
   const candidates = [];
   for (const [mechanism, values] of Object.entries({ C0: [0], C1: [1,2,3,4], C2: [5,6,7,8], C3: [9,10,11,12] })) {
