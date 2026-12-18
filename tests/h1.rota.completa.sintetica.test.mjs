@@ -38,7 +38,12 @@ mock.module(contextoURL, { namedExports: {
     };
   }
 } });
-const { criarRotaReservada } = await import('./tools/h1.rota.reservada.mjs');
+const chamadas = [];
+mock.module(new URL('./tools/h1.relatorio.mjs', import.meta.url), { namedExports: {
+  relatarEstratos(estratos, n) { chamadas.push({ estratos, n }); return { sintetico: true }; }
+} });
+const { criarRotaReservada, relatarResultadoReservado } = await import('./tools/h1.rota.reservada.mjs');
+assert.throws(() => relatarResultadoReservado([]), /rota reservada concluída/);
 for (const [partition, n] of [['calibracao', 200], ['teste', 500]]) {
   const executions = [];
   for (let candidate = 0; candidate < 13; candidate++) for (let level = 1; level <= 5; level++) {
@@ -55,6 +60,13 @@ for (const [partition, n] of [['calibracao', 200], ['teste', 500]]) {
   assert.throws(() => route.finalizar(), /incompleto/);
   for (let i = 1; i < executions.length; i++) route.executar(i);
   const resultado = route.finalizar();
+  assert.ok(Object.isFrozen(resultado) && resultado.every(Object.isFrozen));
+  assert.throws(() => { resultado[0].aceitos = 0; }, TypeError);
+  assert.throws(() => { resultado[0] = {}; }, TypeError);
+  assert.throws(() => relatarResultadoReservado(structuredClone(resultado)), /rota reservada concluída/);
+  assert.deepEqual(relatarResultadoReservado(resultado), { sintetico: true });
+  assert.equal(chamadas.at(-1).estratos, resultado);
+  assert.equal(chamadas.at(-1).n, n);
   assert.equal(resultado.length, 65);
   for (const s of resultado) {
     assert.equal(s.aceitos + s.ambiguos + s.semModelo, n);

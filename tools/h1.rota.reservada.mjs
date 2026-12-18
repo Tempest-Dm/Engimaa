@@ -2,6 +2,16 @@
 // A origem independente e anterior das âncoras deve ser verificada pelo sistema de custódia.
 import { criarContextoPareado } from './h1.contexto.pareado.mjs';
 import { indiceCandidato } from './h1.pareamento.mjs';
+import { relatarEstratos } from './h1.relatorio.mjs';
+
+// Vínculo apenas nesta instância do módulo/processo: não é autenticação ou custódia.
+const resultadosConcluidos = new WeakMap();
+
+export function relatarResultadoReservado(resultado) {
+  const n = resultadosConcluidos.get(resultado);
+  if (!n) throw new Error('Resultado não pertence a uma rota reservada concluída nesta instância.');
+  return relatarEstratos(resultado, n);
+}
 
 export function criarRotaReservada({ ancora, parametros }) {
   if (!ancora || !parametros || !['calibracao', 'teste'].includes(parametros.partition) ||
@@ -52,8 +62,10 @@ export function criarRotaReservada({ ancora, parametros }) {
     context.verificarCompleto();
     const n = partition === 'calibracao' ? 200 : 500;
     if (counts.some(s => s.aceitos + s.ambiguos + s.semModelo !== n)) throw new Error('Estrato incompleto.');
+    const resultado = Object.freeze(counts.map(x => Object.freeze({ ...x })));
+    resultadosConcluidos.set(resultado, n);
     finalizado = true;
-    return counts.map(x => Object.freeze({ ...x }));
+    return resultado;
   }
   return Object.freeze({ executar, finalizar });
 }
