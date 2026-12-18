@@ -55,3 +55,16 @@ test('limites concordam com referência Decimal independente nos dois tamanhos',
     assert.ok(Math.abs(limiteSuperior(k, n) - hi) < 2e-12, `superior ${n}/${k}`);
   }
 });
+
+test('não propaga campos privados dos estratos', () => {
+  const sample = strata(0, 0);
+  sample[0].privateSeed = 'REVIEW08_PRIVATE_SENTINEL';
+  const output = avaliarEstratos(sample, 200);
+  assert.equal(JSON.stringify(output).includes('REVIEW08_PRIVATE_SENTINEL'), false);
+});
+
+test('extremos n=500 são aproximações próximas às formas fechadas', () => {
+  const alpha = 1 / 2600;
+  assert.ok(Math.abs(limiteInferior(500, 500) - alpha ** (1/500)) < 1e-12);
+  assert.ok(Math.abs(limiteSuperior(0, 500) - (1 - alpha ** (1/500))) < 1e-12);
+});

@@ -1,4 +1,4 @@
-// Limites exatos unilaterais de Clopper–Pearson, aproximação numérica por bisseção.
+// Aproximações numéricas dos limites unilaterais exatos de Clopper–Pearson.
 // A validação numérica independente e as salvaguardas de execução permanecem necessárias.
 const ALPHA = 0.05 / 130;
 
@@ -35,7 +35,7 @@ export function limiteInferior(k, n, alpha = ALPHA) {
     const mid = (lo + hi) / 2;
     if (probabilidadeFaixa(n, mid, k, n) < alpha) lo = mid; else hi = mid;
   }
-  return lo; // arredonda na direção conservadora observável da bisseção
+  return lo; // Aproximação: o erro da cauda pode impedir conservação rigorosa.
 }
 
 export function limiteSuperior(k, n, alpha = ALPHA) {
@@ -69,7 +69,15 @@ export function avaliarEstratos(strata, n) {
     const l = limiteInferior(s.aceitos, n), u = limiteSuperior(s.erros, n);
     lower += l / 65; upper += u / 65;
     accepted += s.aceitos; errors += s.erros;
-    detalhes.push({ ...s, n, limiteAceitacao: l, limiteErroConjunto: u });
+    const detalhe = { candidato: s.candidato, nivel: s.nivel, aceitos: s.aceitos, erros: s.erros,
+      n, limiteAceitacao: l, limiteErroConjunto: u };
+    for (const field of ['ambiguos', 'semModelo', 'discordantes']) {
+      if (Object.hasOwn(s, field)) {
+        if (!Number.isInteger(s[field]) || s[field] < 0 || s[field] > n) throw new RangeError('Contagem de diagnóstico inválida.');
+        detalhe[field] = s[field];
+      }
+    }
+    detalhes.push(detalhe);
   }
   const limiteRisco = lower > 0 ? upper / lower : null;
   return { detalhes, cobertura: accepted / (65 * n), risco: accepted ? errors / accepted : null,
