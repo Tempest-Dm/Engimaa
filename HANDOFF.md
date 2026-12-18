@@ -1275,3 +1275,53 @@ protegidos ou que um compromisso seja anterior à execução. Ela ainda não est
 custódia privada persistente e backup, gravação sem sobrescrita, comprovação remota,
 isolamento real do processo, diagnóstico numérico completo e pipeline de observação.
 Nenhuma chave experimental, busca, limiar ou resultado H1 foi gerado. Suíte: **74/74**.
+
+---
+
+## H1-A — implementação ampliada com dados de teste (sem execução científica)
+
+O mantenedor autorizou continuar e pediu avançar o máximo possível. A proibição de gerar
+chave experimental, limiares e resultados enquanto custódia e isolamento não estiverem
+fechados continua em vigor. Nenhum desses foi gerado.
+
+Implementações e testes, uma tarefa por commit:
+
+- `cab88b4`: operador de observação E + ρ S_ref Z, PCG32, seis níveis; R0 copia sem
+  consumir gerador; não recorta. Testes só com trajetórias e sementes artificiais.
+- `6a503c1`: seleção dos 255 pares em 65 estratos de 100, risco indefinido sem aceitos,
+  desempate especificado e comparação racional inteira das pontuações. `ea4bd15`
+  preserva contagens e usa comparação racional no artefato quando contagens presentes.
+  `7bf31ce` exige contagens completas no verificador de pré-calibração. Os exemplos
+  unitários não são buscas sobre observações experimentais.
+- `e2632eb`: limites unilaterais de Clopper–Pearson por estrato α=0,05/130 e agregação
+  ponderada 1/65. `afd9c49` acrescenta referência independente Python Decimal em alguns
+  casos de n=200 e 500. As comparações são numéricas, não uma prova rigorosa de erro
+  de arredondamento para todos os casos ou certificação do experimento.
+- `565d9ad`: avaliador separado conta todas as realizações, incluindo discordantes, e
+  relata diagnóstico de catálogo sem eliminá-las dos denominadores.
+- `2c8ac3c`: teste com arquivo fictício mostrou negação de acesso a processo como usuário
+  `nobody` neste ambiente. O teste é pulado quando Linux/sudo/nobody indisponíveis;
+  não configura o pipeline real e não prova ausência de canais laterais.
+- `f106913`: resumo dos resíduos públicos para seleção. `9c0aa34` compara diagnósticos
+  de catálogo, gerador e conjunto; o chamador deve assegurar pareamento do mesmo ruído,
+  identidades de candidato e condições iniciais. `1c42042` compara seleção canônica e
+  refinada, sem substituir o par canônico; também depende de pareamento externo.
+- `3557211`, `2a90d45`, `968a286`: construção e verificação em memória do compromisso
+  inicial, incluindo hash do manifesto, compromisso da chave, ambos catálogos, escala A,
+  código, grade, passos e reservas. Validação estrutural dos catálogos e escala não
+  comprova que seus parâmetros/identidades foram gerados corretamente. Não há prova de
+  publicação anterior nem ligação mandatória de todos os componentes ao fluxo real.
+- `19a2b86`: gravação privada exclusiva fora da árvore Git, com diretório do usuário sem
+  permissões de grupo/outros, `O_EXCL` e teste com dados fictícios em diretório temporário.
+  Não fornece criptografia, backup, durabilidade em falha ou proteção contra a própria
+  conta/administrador. **Nesta plataforma, arquivos fora da raiz do workspace não são
+  preservados automaticamente em snapshots**; não usar essa função para custódia real
+  sem armazenamento privado persistente e backup verificado.
+
+Suíte executada após as mudanças: **96/96**, zero falhas e zero testes pulados neste
+ambiente. H1-A **não está pronta para execução**: faltam orquestração real que imponha
+ambas as etapas e verifique todos os compromissos antes de gerar dados, isolamento OS
+integrado ao avaliador, proteção e persistência privada fora deste sandbox, verificação
+independente integral dos novos componentes e das hipóteses estatísticas, teste de
+pareamento, auditoria de logs/descritores/canais, e uma revisão do desenho final. A
+classificação de fase da decisão 14 não foi implementada nem aprovada.
